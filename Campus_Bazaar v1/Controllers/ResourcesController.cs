@@ -17,24 +17,25 @@ namespace Campus_Bazaar_v1.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<ApiResponse<List<ResourceResponseDto>>>> GetResources()
+        public async Task<ActionResult<ApiResponse<List<ResourceResponseDto>>>> GetResources(CancellationToken cancellationToken)
         {
-            var resources = await _context.Resources
-                .Include(r => r.Course)
-                .Where(r => r.Status == "Published")
+            List<ResourceResponseDto> resources = await _context.Resources
+                .AsNoTracking()
+                .Where(r => r.PublicationStatus == "Published")
+                .OrderByDescending(r => r.UploadDate)
                 .Select(r => new ResourceResponseDto
                 {
                     ResourceId = r.ResourceId,
                     Title = r.Title,
-                    Course = r.Course != null ? r.Course.CourseName : "Unassigned",
+                    Course = r.Course != null ? r.Course.CourseName : string.Empty,
                     FileType = r.FileType,
-                    UploadDate = r.CreatedAt
+                    UploadDate = r.UploadDate
                 })
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             return Ok(ApiResponse<List<ResourceResponseDto>>.SuccessResult(
                 resources,
-                "Resources retrieved successfully from database."
+                "Published resources retrieved successfully."
             ));
         }
     }
