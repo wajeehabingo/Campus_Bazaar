@@ -1,5 +1,4 @@
-﻿using System.Reflection.Emit;
-using Campus_Bazaar_v1.Models;
+﻿using Campus_Bazaar_v1.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace Campus_Bazaar_v1.Data
@@ -20,11 +19,75 @@ namespace Campus_Bazaar_v1.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            // Map entities to exact SQL Server table names
-            modelBuilder.Entity<Department>().ToTable("Departments");
-            modelBuilder.Entity<User>().ToTable("Users");
-            modelBuilder.Entity<Course>().ToTable("Courses");
-            modelBuilder.Entity<Resource>().ToTable("Resources");
+            modelBuilder.Entity<Department>(entity =>
+            {
+                entity.ToTable("Departments");
+                entity.HasKey(d => d.DepartmentId);
+                entity.Property(d => d.DepartmentName).HasMaxLength(100).IsRequired();
+                entity.Property(d => d.DepartmentCode).HasMaxLength(10).IsRequired();
+                entity.HasIndex(d => d.DepartmentCode).IsUnique();
+            });
+
+            modelBuilder.Entity<User>(entity =>
+            {
+                entity.ToTable("Users");
+                entity.HasKey(u => u.UserId);
+                entity.Property(u => u.FullName).HasMaxLength(100).IsRequired();
+                entity.Property(u => u.RegistrationNumber).HasMaxLength(20).IsRequired();
+                entity.Property(u => d => d.Email).HasMaxLength(150).IsRequired();
+                entity.Property(u => u.PasswordHash).IsRequired();
+                entity.Property(u => u.Role).HasMaxLength(20).IsRequired();
+                entity.Property(u => u.AccountStatus).HasMaxLength(20).IsRequired();
+                entity.Property(u => u.CreatedAt).IsRequired();
+
+                entity.HasIndex(u => u.RegistrationNumber).IsUnique();
+                entity.HasIndex(u => u.Email).IsUnique();
+
+                entity.HasOne(u => u.Department)
+                    .WithMany(d => d.Users)
+                    .HasForeignKey(u => u.DepartmentId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<Course>(entity =>
+            {
+                entity.ToTable("Courses");
+                entity.HasKey(c => c.CourseId);
+                entity.Property(c => c.CourseName).HasMaxLength(150).IsRequired();
+                entity.Property(c => c.CourseCode).HasMaxLength(20).IsRequired();
+
+                entity.HasIndex(c => c.CourseCode).IsUnique();
+
+                entity.HasOne(c => c.Department)
+                    .WithMany(d => d.Courses)
+                    .HasForeignKey(c => c.DepartmentId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<Resource>(entity =>
+            {
+                entity.ToTable("Resources");
+                entity.HasKey(r => r.ResourceId);
+                entity.Property(r => r.Title).HasMaxLength(200).IsRequired();
+                entity.Property(r => r.Description).HasMaxLength(1000);
+                entity.Property(r => r.FilePath).HasMaxLength(500).IsRequired();
+                entity.Property(r => r.FileType).HasMaxLength(20).IsRequired();
+                entity.Property(r => r.PublicationStatus).HasColumnName("PublicationStatus").HasMaxLength(30).IsRequired();
+                entity.Property(r => r.UploadDate).HasColumnName("UploadDate").IsRequired();
+
+                entity.HasIndex(r => r.PublicationStatus);
+                entity.HasIndex(r => r.UploadDate);
+
+                entity.HasOne(r => r.Course)
+                    .WithMany(c => c.Resources)
+                    .HasForeignKey(r => r.CourseId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(r => r.Uploader)
+                    .WithMany(u => u.UploadedResources)
+                    .HasForeignKey(r => r.UploaderId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
         }
     }
 }
