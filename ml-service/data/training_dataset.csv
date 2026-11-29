@@ -1,0 +1,81 @@
+text,department,category
+"SE-211 Software Requirement Engineering functional and non functional requirements elicitation SRS document",SE,Notes
+"SE-222 Software Design and Architecture UML class diagrams sequence diagrams MVC and design patterns",SE,Notes
+"SE-323 Software Construction and Development clean code refactoring defensive programming and version control",SE,Notes
+"SE-331 Software Quality Engineering verification validation black box white box testing and ISO standards",SE,Notes
+"SE-341 Software Project Management COCOMO effort estimation Gantt charts critical path and risk management",SE,Notes
+"CSC204 Software Engineering SDLC waterfall agile scrum sprint planning and user stories lecture notes",SE,Notes
+"CSC403 Professional Practices in Software Development software ethics intellectual property and licensing",SE,Notes
+"SE-211 Software Requirement Engineering mid semester past paper use case modeling and traceability matrix",SE,Past Papers
+"SE-222 Software Design and Architecture final exam past paper architectural styles layered and microservices",SE,Past Papers
+"SE-331 Software Quality Engineering past examination paper test case generation equivalence partitioning",SE,Past Papers
+"SE-341 Software Project Management past paper earned value analysis scheduling and quality assurance",SE,Past Papers
+"CSC204 Software Engineering mid term past paper agile manifesto spiral model and feasibility study",SE,Past Papers
+"SE-323 Software Construction and Development full stack Campus Bazaar web application project in C# and HTML",SE,Projects
+"SE-222 Software Design and Architecture Hostel Management System UML modeling and three tier implementation",SE,Projects
+"SE-341 Software Project Management complete project charter WBS schedule and risk register deliverable",SE,Projects
+"SE-331 Software Quality Engineering automated unit testing and integration test suite semester project",SE,Projects
+"SE-211 Software Requirement Engineering quiz bank multiple choice questions on requirement validation",SE,Quiz Banks
+"SE-222 Software Design and Architecture quiz bank coupling cohesion SOLID principles and factory pattern",SE,Quiz Banks
+"SE-331 Software Quality Engineering practice quiz on regression testing boundary value analysis and defects",SE,Quiz Banks
+"SE-341 Software Project Management quiz bank agile velocity burndown charts and project scope management",SE,Quiz Banks
+"DS270 Introduction to Data Science data wrangling exploratory data analysis pandas numpy and matplotlib",DS,Notes
+"DS271 Statistics for Data Science hypothesis testing confidence intervals p values and Bayes theorem",DS,Notes
+"DS370 Data Mining association rule mining Apriori clustering k means classification and decision trees",DS,Notes
+"DS371 Data Visualization visual encoding principles dashboard storytelling seaborn and interactive charts",DS,Notes
+"DS372 Data Warehousing and Business Intelligence ETL pipelines star schema snowflake schema and OLAP cubes",DS,Notes
+"DS373 Parallel and Distributed Computing MapReduce Apache Spark distributed data processing and Hadoop",DS,Notes
+"MA234 Linear Algebra eigenvalues eigenvectors singular value decomposition PCA and vector spaces notes",DS,Notes
+"DS270 Introduction to Data Science mid semester past paper missing value imputation MCAR MAR and skewness",DS,Past Papers
+"DS271 Statistics for Data Science final exam past paper probability distributions variance and correlation",DS,Past Papers
+"DS370 Data Mining past examination paper FP growth hierarchical clustering and confusion matrix metrics",DS,Past Papers
+"DS372 Data Warehousing and Business Intelligence past paper dimensional modeling fact tables and ETL",DS,Past Papers
+"MA234 Linear Algebra mid term past paper matrix factorization orthogonality and linear transformations",DS,Past Papers
+"DS270 Introduction to Data Science customer churn prediction and EDA analysis project in Python",DS,Projects
+"DS370 Data Mining market basket analysis and anomaly detection machine learning pipeline project",DS,Projects
+"DS371 Data Visualization interactive Power BI and Python analytics dashboard project",DS,Projects
+"DS373 Parallel and Distributed Computing distributed log processing with Apache Kafka and Spark project",DS,Projects
+"DS270 Introduction to Data Science quiz bank MCQs on feature scaling outliers and summary statistics",DS,Quiz Banks
+"DS271 Statistics for Data Science practice quiz on conditional probability normal distribution and t test",DS,Quiz Banks
+"DS370 Data Mining quiz bank supervised vs unsupervised learning overfitting and cross validation",DS,Quiz Banks
+"DS372 Data Warehousing and Business Intelligence quiz bank OLTP vs OLAP slowly changing dimensions",DS,Quiz Banks
+"BUS101 Microeconomics supply and demand elasticity consumer behavior and market structures lecture notes",BDA,Notes
+"BUS102 Macroeconomics GDP inflation fiscal policy monetary policy and economic growth notes",BDA,Notes
+"BUS111 Principle of Accounting and BUS112 Financial Accounting balance sheet income statement ledger",BDA,Notes
+"BUS211 Managerial Accounting cost volume profit break even analysis budgeting and variance analysis",BDA,Notes
+"BUS241 Principles of Marketing and BUS342 Marketing Management 4Ps segmentation targeting positioning",BDA,Notes
+"BUS232 Business Finance and BUS322 Financial Management time value of money NPV IRR and capital budgeting",BDA,Notes
+"DS374 Big Data Analytics and BUS412 Strategic Business Management enterprise analytics competitive strategy",BDA,Notes
+"BUS112 Financial Accounting mid semester past paper trial balance depreciation and financial statements",BDA,Past Papers
+"BUS322 Financial Management final exam past paper working capital ratio analysis and dividend policy",BDA,Past Papers
+"BUS231 Human Resource Management and BUS131 Principle of Management organizational behavior past paper",BDA,Past Papers
+"MA154 Quantitative Reasoning and MA011 Business Mathematics linear programming simplex past paper",BDA,Past Papers
+"BSA Business Analysis and Design past examination paper stakeholder analysis BPMN and process modeling",BDA,Past Papers
+"DS374 Big Data Analytics retail revenue forecasting and customer RFM segmentation Power BI project",BDA,Projects
+"BUS E-Commerce and Digital Entrepreneurship online store conversion funnel and pricing strategy project",BDA,Projects
+"BUS412 Strategic Business Management corporate financial health and market entry case study project",BDA,Projects
+"BSA Business Analysis and Design enterprise workflow optimization and ERP requirements project",BDA,Projects
+"BUS101 Microeconomics and BUS102 Macroeconomics quiz bank MCQs on opportunity cost and equilibrium",BDA,Quiz Banks
+"BUS211 Managerial Accounting practice quiz on marginal costing overhead allocation and cash budgets",BDA,Quiz Banks
+"BUS342 Marketing Management quiz bank brand equity consumer buying behavior and digital marketing",BDA,Quiz Banks
+"MA259 Quantitative Reasoning II and MA151 Business Mathematics II quiz bank annuities and matrices",BDA,Quiz Banks
+"CSC206 Theory of Automata deterministic finite automata DFA NFA regular expressions and Turing machines",AC,Notes
+"CSC207 Advanced Database Management Systems query optimization concurrency control ACID and indexing",AC,Notes
+"CSC301 Introduction to Human Computer Interaction usability heuristics wireframing UI UX evaluation",AC,Notes
+"CSC302 Computer Architecture instruction pipelining cache coherence RISC vs CISC and memory hierarchy",AC,Notes
+"CSC303 Compiler Construction lexical analysis parsing syntax trees semantic analysis and code generation",AC,Notes
+"CSC300 Operating Systems process scheduling deadlocks semaphores virtual memory paging and threads",AC,Notes
+"CSC205 Computer Organization and Assembly Language registers x86 assembly interrupts and ALU design",AC,Notes
+"CSC206 Theory of Automata mid semester past paper context free grammars pushdown automata pumping lemma",AC,Past Papers
+"CSC303 Compiler Construction final exam past paper LL1 LR parsers three address code optimization",AC,Past Papers
+"CSC302 Computer Architecture past examination paper cache hit miss ratio branch prediction and buses",AC,Past Papers
+"CSC207 Advanced Database Management Systems past paper two phase locking deadlock recovery and B+ trees",AC,Past Papers
+"CSC300 Operating Systems and CSC203 Computer Networks TCP IP subnetting CPU scheduling past paper",AC,Past Papers
+"CSC303 Compiler Construction mini programming language lexical analyzer and recursive descent parser project",AC,Projects
+"CSC301 Introduction to Human Computer Interaction accessible mobile app prototype and usability testing",AC,Projects
+"CSC203 Computer Networks Python socket programming local FTP server and TLS SMTP email client project",AC,Projects
+"CSC207 Advanced Database Management Systems distributed database partitioning and SQL indexing project",AC,Projects
+"CSC206 Theory of Automata quiz bank MCQs on Chomsky hierarchy Moore Mealy machines and decidability",AC,Quiz Banks
+"CSC302 Computer Architecture practice quiz on instruction cycle virtual addresses and RAID levels",AC,Quiz Banks
+"CSC303 Compiler Construction quiz bank regular grammars ambiguity left recursion and symbol tables",AC,Quiz Banks
+"CSC301 Introduction to Human Computer Interaction quiz bank Fitts law cognitive load and prototyping",AC,Quiz Banks
