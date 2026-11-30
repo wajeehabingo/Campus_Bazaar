@@ -1,10 +1,12 @@
 import csv
 import os
 import joblib
+import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, classification_report
 from sklearn.model_selection import train_test_split
+
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATASET_PATH = os.path.join(BASE_DIR, "data", "training_dataset.csv")
@@ -82,34 +84,50 @@ def train_and_evaluate():
     print(f"Saved trained models to {MODELS_DIR}")
 
 
-def predict_tags(document_text):
-    if not os.path.exists(VECTORIZER_PATH):
-        raise FileNotFoundError("Models not trained yet. Run classifier.py first.")
-
+def predict_tags(text, dept_threshold=0.22):
     vectorizer = joblib.load(VECTORIZER_PATH)
     dept_model = joblib.load(DEPT_MODEL_PATH)
     cat_model = joblib.load(CAT_MODEL_PATH)
 
-    features = vectorizer.transform([document_text])
+    features = vectorizer.transform([text])
 
-    predicted_dept = dept_model.predict(features)[0]
+    # Multi-department probability evaluation
     dept_probs = dept_model.predict_proba(features)[0]
-    dept_confidence = round(float(max(dept_probs)) * 100, 2)
+    dept_classes = dept_model.classes_
 
-    predicted_cat = cat_model.predict(features)[0]
-    cat_probs = cat_model.predict_proba(features)[0]
-    cat_confidence = round(float(max(cat_probs)) * 100, 2)
+    ranked_depts = sorted(
+        zip(dept_classes, dept_probs),
+        key=lambda x: x[1],
+        reverse=True,
+    )
+
+    primary_dept, primary_prob = ranked_depts[0]
+    matched_departments = []
+    dept_scores = {}
+
+    for dept_name, prob in ranked_depts:
+        rounded_pct = round(float(prob) * 100, 2)
+        dept_scores[dept_name] = rounded_pct
+        if prob >= dept_threshold:
+            matched_departments.append(dept_name)
+
+    if not matched_departments:
+        matched_departments = [primary_dept]
+
+    # Category prediction
+    cat_pred = cat_model.predict(features)[0]
+    cat_prob = float(np.max(cat_model.predict_proba(features)[0]))
 
     return {
-        "department": predicted_dept,
-        "department_confidence": dept_confidence,
-        "category": predicted_cat,
-        "category_confidence": cat_confidence,
+        "department": primary_dept,
+        "departments": matched_departments,
+        "department_confidence": round(float(primary_prob) * 100, 2),
+        "department_scores": dept_scores,
+        "category": cat_pred,
+        "category_confidence": round(cat_prob * 100, 2),
     }
 
 
 if __name__ == "__main__":
-    train_and_evaluate()
-
-    sample_note = "DS370 Data Mining association rule mining Apriori clustering k means lecture notes"
-    print("\nSample Prediction:", predict_tags(sample_note))
+    sample = "Euclidean Vector Spaces Linear Algebra eigenvalues matrices inner product"
+    print(predict_tags(sample))
