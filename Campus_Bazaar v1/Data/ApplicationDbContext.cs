@@ -34,7 +34,7 @@ namespace Campus_Bazaar_v1.Data
                 entity.HasKey(u => u.UserId);
                 entity.Property(u => u.FullName).HasMaxLength(100).IsRequired();
                 entity.Property(u => u.RegistrationNumber).HasMaxLength(20).IsRequired();
-                entity.Property(u => d => d.Email).HasMaxLength(150).IsRequired();
+                entity.Property(u => u.Email).HasMaxLength(150).IsRequired();
                 entity.Property(u => u.PasswordHash).IsRequired();
                 entity.Property(u => u.Role).HasMaxLength(20).IsRequired();
                 entity.Property(u => u.AccountStatus).HasMaxLength(20).IsRequired();
