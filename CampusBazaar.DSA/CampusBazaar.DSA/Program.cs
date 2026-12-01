@@ -11,11 +11,12 @@ namespace CampusBazaar.DSA
     {
         static void Main(string[] args)
         {
-            Console.WriteLine("--- Campus Bazaar DSA Module: Day 4, Day 5 & Day 6 Verification ---\n");
+            Console.WriteLine("--- Campus Bazaar DSA Module: Final Verification (Days 4–7) ---\n");
 
             ResourceRepository repo = new ResourceRepository();
             Trie titleTrie = new Trie();
             ResourceDiscoveryService discovery = new ResourceDiscoveryService(repo, titleTrie);
+            ActivityTracker tracker = new ActivityTracker(maxRecentViews: 2);
 
             ResourceItem note1 = new ResourceItem(101, "Data Structures Final Notes", "Comprehensive summary of trees and graphs.", "CS-201", "PDF", "Ali Khan")
             {
@@ -37,14 +38,14 @@ namespace CampusBazaar.DSA
                 discovery.AddResource(item);
             }
 
-            // --- Day 4: Prefix Search via Service ---
+            // --- Day 4: Prefix Search ---
             Console.WriteLine("\n--- Day 4: Prefix Search ('dat') ---");
             foreach (var item in discovery.SearchByTitlePrefix("dat"))
             {
                 Console.WriteLine($"  -> {item}");
             }
 
-            // --- Day 5: Sorting & Filtering ---
+            // --- Day 5: Merge Sort & Filtering ---
             Console.WriteLine("\n--- Day 5: Sorted by Downloads (High to Low) ---");
             foreach (var item in ResourceSorter.SortByDownloadsDescending(initialResources))
             {
@@ -64,13 +65,24 @@ namespace CampusBazaar.DSA
                 Console.WriteLine($"  -> {item}");
             }
 
-            Console.WriteLine("\n--- Day 6: PDF Resources Sorted by Downloads (High to Low) ---");
-            foreach (var item in discovery.FilterAndSortByDownloads(initialResources, fileType: "PDF"))
+            // --- Day 7: Queue (Recent Views, max 2) & Stack (Undo) ---
+            Console.WriteLine("\n--- Day 7: Recording Views (Max 2 in Queue) ---");
+            tracker.RecordView(note1);
+            tracker.RecordView(note2);
+            tracker.RecordView(note3); // note1 should be evicted (FIFO)
+
+            foreach (var item in tracker.GetRecentViews())
             {
-                Console.WriteLine($"  -> {item}");
+                Console.WriteLine($"  Recent View -> {item}");
             }
 
-            Console.WriteLine("\nDay 6 verification complete! Press any key to exit.");
+            Console.WriteLine("\n--- Day 7: Undo Last Action (Stack LIFO) ---");
+            string? undone1 = tracker.UndoLastAction();
+            string? undone2 = tracker.UndoLastAction();
+            Console.WriteLine($"  Undone 1: {undone1}");
+            Console.WriteLine($"  Undone 2: {undone2}");
+
+            Console.WriteLine("\nDay 7 verification complete! Press any key to exit.");
             Console.ReadKey();
         }
     }
