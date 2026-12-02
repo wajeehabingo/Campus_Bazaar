@@ -1,5 +1,6 @@
 ﻿using Campus_Bazaar_v1.Data;
 using Campus_Bazaar_v1.DTOs;
+using Campus_Bazaar_v1.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,19 +20,68 @@ namespace Campus_Bazaar_v1.Controllers
         [HttpGet]
         public async Task<ActionResult<ApiResponse<List<ResourceResponseDto>>>> GetResources(
             [FromQuery] string? q = null,
+            [FromQuery] string? keyword = null,
             [FromQuery] int? courseId = null,
             [FromQuery] string? departmentCode = null,
             [FromQuery] string? fileType = null,
             [FromQuery] string? sortBy = "newest",
             CancellationToken cancellationToken = default)
         {
-            var query = _context.Resources
+            var searchTerm = !string.IsNullOrWhiteSpace(q) ? q.Trim() : keyword?.Trim();
+            var items = await QueryPublishedResourcesAsync(
+                searchTerm,
+                courseId,
+                departmentCode,
+                fileType,
+                sortBy,
+                cancellationToken);
+
+            return Ok(ApiResponse<List<ResourceResponseDto>>.SuccessResult(
+                items,
+                "Resources retrieved successfully."
+            ));
+        }
+
+        [HttpGet("search")]
+        public async Task<ActionResult<ApiResponse<List<ResourceResponseDto>>>> SearchResources(
+            [FromQuery] string? q = null,
+            [FromQuery] string? keyword = null,
+            [FromQuery] int? courseId = null,
+            [FromQuery] string? departmentCode = null,
+            [FromQuery] string? fileType = null,
+            [FromQuery] string? sortBy = "newest",
+            CancellationToken cancellationToken = default)
+        {
+            var searchTerm = !string.IsNullOrWhiteSpace(q) ? q.Trim() : keyword?.Trim();
+            var items = await QueryPublishedResourcesAsync(
+                searchTerm,
+                courseId,
+                departmentCode,
+                fileType,
+                sortBy,
+                cancellationToken);
+
+            return Ok(ApiResponse<List<ResourceResponseDto>>.SuccessResult(
+                items,
+                "Filtered resources retrieved successfully."
+            ));
+        }
+
+        private async Task<List<ResourceResponseDto>> QueryPublishedResourcesAsync(
+            string? searchTerm,
+            int? courseId,
+            string? departmentCode,
+            string? fileType,
+            string? sortBy,
+            CancellationToken cancellationToken)
+        {
+            IQueryable<Resource> query = _context.Resources
                 .AsNoTracking()
                 .Where(r => r.Status == "Published");
 
-            if (!string.IsNullOrWhiteSpace(q))
+            if (!string.IsNullOrWhiteSpace(searchTerm))
             {
-                var term = q.Trim();
+                var term = searchTerm.Trim();
                 query = query.Where(r =>
                     r.Title.Contains(term) ||
                     (r.Description != null && r.Description.Contains(term)) ||
@@ -46,7 +96,8 @@ namespace Campus_Bazaar_v1.Controllers
             if (!string.IsNullOrWhiteSpace(departmentCode))
             {
                 var dept = departmentCode.Trim();
-                query = query.Where(r => r.Course != null &&
+                query = query.Where(r =>
+                    r.Course != null &&
                     r.Course.Department != null &&
                     r.Course.Department.DepartmentCode == dept);
             }
@@ -64,7 +115,7 @@ namespace Campus_Bazaar_v1.Controllers
                 _ => query.OrderByDescending(r => r.CreatedAt)
             };
 
-            var resources = await query
+            return await query
                 .Select(r => new ResourceResponseDto
                 {
                     ResourceId = r.ResourceId,
@@ -74,11 +125,6 @@ namespace Campus_Bazaar_v1.Controllers
                     UploadDate = r.CreatedAt
                 })
                 .ToListAsync(cancellationToken);
-
-            return Ok(ApiResponse<List<ResourceResponseDto>>.SuccessResult(
-                resources,
-                "Resources retrieved successfully from database."
-            ));
         }
     }
 }
