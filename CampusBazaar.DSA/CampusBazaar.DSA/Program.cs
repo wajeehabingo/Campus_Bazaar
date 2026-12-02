@@ -11,7 +11,7 @@ namespace CampusBazaar.DSA
     {
         static void Main(string[] args)
         {
-            Console.WriteLine("--- Campus Bazaar DSA Module: Final Verification (Days 4–7) ---\n");
+            Console.WriteLine("--- Campus Bazaar DSA Module: Verification (Days 4–8) ---\n");
 
             ResourceRepository repo = new ResourceRepository();
             Trie titleTrie = new Trie();
@@ -69,7 +69,7 @@ namespace CampusBazaar.DSA
             Console.WriteLine("\n--- Day 7: Recording Views (Max 2 in Queue) ---");
             tracker.RecordView(note1);
             tracker.RecordView(note2);
-            tracker.RecordView(note3); // note1 should be evicted (FIFO)
+            tracker.RecordView(note3);
 
             foreach (var item in tracker.GetRecentViews())
             {
@@ -82,7 +82,39 @@ namespace CampusBazaar.DSA
             Console.WriteLine($"  Undone 1: {undone1}");
             Console.WriteLine($"  Undone 2: {undone2}");
 
-            Console.WriteLine("\nDay 7 verification complete! Press any key to exit.");
+            // --- Day 8: Edge Cases & Boundaries ---
+            Console.WriteLine("\n--- Day 8: Edge-Case & Boundary Checks ---");
+
+            // Duplicate ID should be rejected without polluting Trie
+            ResourceItem duplicateNote = new ResourceItem(101, "Duplicate Title", "Should not index.", "CS-201", "PDF", "Ali Khan")
+            {
+                DownloadCount = 99
+            };
+            discovery.AddResource(duplicateNote);
+            Console.WriteLine($"  Duplicate ID search ('dup') count (expected 0): {discovery.SearchByTitlePrefix("dup").Count}");
+
+            // topK = 0 -> should return 0 items
+            int topZeroCount = discovery.GetTopDownloaded(initialResources, 0).Count;
+            Console.WriteLine($"  Top 0 count (expected 0): {topZeroCount}");
+
+            // topK > total items (10 > 3) -> should return all 3 items without error
+            int topLargeCount = discovery.GetTopDownloaded(initialResources, 10).Count;
+            Console.WriteLine($"  Top 10 count with 3 items (expected 3): {topLargeCount}");
+
+            // Whitespace prefix -> should return 0 matches cleanly
+            int blankPrefixCount = discovery.SearchByTitlePrefix("   ").Count;
+            Console.WriteLine($"  Whitespace prefix count (expected 0): {blankPrefixCount}");
+
+            // Filter with no matching course code -> should return 0 items cleanly
+            int missingCourseCount = discovery.FilterAndSortByDownloads(initialResources, courseCode: "PHY-999").Count;
+            Console.WriteLine($"  Non-existent course 'PHY-999' count (expected 0): {missingCourseCount}");
+
+            // Drain remaining stack item, then test undo on an empty stack
+            _ = tracker.UndoLastAction();
+            string? emptyUndo = tracker.UndoLastAction();
+            Console.WriteLine($"  Undo on empty stack (expected null): {emptyUndo ?? "<null - safe>"}");
+
+            Console.WriteLine("\nDay 8 verification complete! Press any key to exit.");
             Console.ReadKey();
         }
     }

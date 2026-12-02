@@ -7,35 +7,38 @@ namespace CampusBazaar.DSA.DataStructures
     public class ResourceRepository
     {
         // Internal dictionary for O(1) lookups by ID: Key = ResourceId, Value = ResourceItem
-        private Dictionary<int, ResourceItem> _storage;
+        private readonly Dictionary<int, ResourceItem> _storage;
 
         public ResourceRepository()
         {
             _storage = new Dictionary<int, ResourceItem>();
         }
 
-        // O(1) Insertion
-        public void AddResource(ResourceItem resource)
+        // O(1) Insertion; returns true if added, false if duplicate ID
+        public bool AddResource(ResourceItem resource)
         {
+            ArgumentNullException.ThrowIfNull(resource);
+
             if (!_storage.ContainsKey(resource.Id))
             {
                 _storage.Add(resource.Id, resource);
                 Console.WriteLine($"[Success] Added: {resource.Title}");
+                return true;
             }
-            else
-            {
-                Console.WriteLine($"[Error] Resource with ID {resource.Id} already exists!");
-            }
+
+            Console.WriteLine($"[Error] Resource with ID {resource.Id} already exists!");
+            return false;
         }
 
         // O(1) Instant Lookup by ID
-        public ResourceItem GetResourceById(int id)
+        public ResourceItem? GetResourceById(int id)
         {
-            if (_storage.TryGetValue(id, out ResourceItem resource))
+            if (_storage.TryGetValue(id, out ResourceItem? resource))
             {
                 return resource;
             }
-            return null; // Return null if not found
+
+            return null;
         }
 
         // O(1) Removal
@@ -46,6 +49,7 @@ namespace CampusBazaar.DSA.DataStructures
                 _storage.Remove(id);
                 return true;
             }
+
             return false;
         }
 
