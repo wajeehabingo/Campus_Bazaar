@@ -1,4 +1,6 @@
 ﻿using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 using Campus_Bazaar_v1.Data;
 using Campus_Bazaar_v1.DTOs;
 using Campus_Bazaar_v1.Models;
@@ -12,6 +14,14 @@ namespace Campus_Bazaar_v1.Controllers
     [Route("api/resources")]
     public class ResourcesController : ControllerBase
     {
+        private const long MaxFileSizeBytes = 1048576; // 1 MB = 1024 * 1024 bytes
+        private static readonly HashSet<string> AllowedExtensions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".pdf",
+            ".docx",
+            ".pptx"
+        };
+
         private readonly ApplicationDbContext _context;
         private readonly IWebHostEnvironment _environment;
         private readonly IConfiguration _configuration;
@@ -157,6 +167,200 @@ namespace Campus_Bazaar_v1.Controllers
             return PhysicalFile(fullPath, contentType, downloadFileName, enableRangeProcessing: true);
         }
 
+        [HttpPost("upload")]
+        [Consumes("multipart/form-data")]
+        [RequestSizeLimit(MaxFileSizeBytes)]
+        public async Task<ActionResult<ApiResponse<ResourceDetailDto>>> UploadResource(
+            [FromForm] UploadResourceDto request,
+            CancellationToken cancellationToken = default)
+        {
+            var errors = new List<string>();
+
+            if (request.File == null || request.File.Length <= 0)
+            {
+                errors.Add("A non-empty file is required.");
+            }
+            else if (request.File.Length > MaxFileSizeBytes)
+            {
+                errors.Add($"File size exceeds the maximum allowed limit of {MaxFileSizeBytes} bytes (1 MB).");
+            }
+
+            if (string.IsNullOrWhiteSpace(request.Title))
+            {
+                errors.Add("Title is required.");
+            }
+
+            var rawExtension = request.File != null ? Path.GetExtension(request.File.FileName) : string.Empty;
+            if (string.IsNullOrWhiteSpace(rawExtension) || !AllowedExtensions.Contains(rawExtension))
+            {
+                errors.Add("Unsupported file type. Only .pdf, .docx, and .pptx files are allowed.");
+            }
+
+            if (errors.Count > 0)
+            {
+                return BadRequest(ApiResponse<ResourceDetailDto>.FailureResult(
+                    "Resource upload validation failed.",
+                    errors
+                ));
+            }
+
+            var course = await _context.Courses
+                .AsNoTracking()
+                .Include(c => c.Department)
+                .FirstOrDefaultAsync(c => c.CourseId == request.CourseId, cancellationToken);
+
+            if (course == null)
+            {
+                return BadRequest(ApiResponse<ResourceDetailDto>.FailureResult(
+                    "Resource upload validation failed.",
+                    new List<string> { $"Invalid courseId {request.CourseId}. The specified course does not exist." }
+                ));
+            }
+
+            var (callerUserId, _) = GetCallerIdentity();
+            var uploaderId = callerUserId ?? request.UploadedByUserId ?? 1;
+
+            var uploaderExists = await _context.Users
+                .AsNoTracking()
+                .AnyAsync(u => u.UserId == uploaderId, cancellationToken);
+
+            if (!uploaderExists)
+            {
+                return BadRequest(ApiResponse<ResourceDetailDto>.FailureResult(
+                    "Resource upload validation failed.",
+                    new List<string> { $"Invalid uploader user ID {uploaderId}." }
+                ));
+            }
+
+            byte[] fileBytes;
+            await using (var memoryStream = new MemoryStream())
+            {
+                await request.File!.CopyToAsync(memoryStream, cancellationToken);
+                fileBytes = memoryStream.ToArray();
+            }
+
+            if (fileBytes.Length == 0 || fileBytes.Length > MaxFileSizeBytes)
+            {
+                return BadRequest(ApiResponse<ResourceDetailDto>.FailureResult(
+                    "Resource upload validation failed.",
+                    new List<string> { "Uploaded file is empty or exceeds 1048576 bytes (1 MB)." }
+                ));
+            }
+
+            if (!IsValidDocumentContent(fileBytes, rawExtension, out var contentValidationError))
+            {
+                return BadRequest(ApiResponse<ResourceDetailDto>.FailureResult(
+                    "Resource upload validation failed.",
+                    new List<string> { contentValidationError ?? "Uploaded file content failed document validation." }
+                ));
+            }
+
+            var sha256Hash = ComputeSha256Hex(fileBytes);
+            var existingDuplicate = await _context.Resources
+                .AsNoTracking()
+                .Where(r => r.FileHash == sha256Hash && r.Status == "Published")
+                .Select(r => new { r.ResourceId, r.Title })
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (existingDuplicate != null)
+            {
+                return BadRequest(ApiResponse<ResourceDetailDto>.FailureResult(
+                    "Duplicate resource detected.",
+                    new List<string> { $"An identical file already exists (Resource #{existingDuplicate.ResourceId}: {existingDuplicate.Title})." }
+                ));
+            }
+
+            var normalizedExt = rawExtension.ToLowerInvariant();
+            var relativeStorageKey = $"uploads/resources/{Guid.NewGuid():N}{normalizedExt}";
+            var physicalFilePath = ResolvePhysicalFilePath(relativeStorageKey);
+
+            if (string.IsNullOrWhiteSpace(physicalFilePath))
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ApiResponse<ResourceDetailDto>.FailureResult(
+                    "Unable to resolve target storage path."
+                ));
+            }
+
+            var directoryPath = Path.GetDirectoryName(physicalFilePath);
+            if (!string.IsNullOrWhiteSpace(directoryPath))
+            {
+                Directory.CreateDirectory(directoryPath);
+            }
+
+            await System.IO.File.WriteAllBytesAsync(physicalFilePath, fileBytes, cancellationToken);
+
+            var combinedDescription = BuildCombinedDescription(
+                request.Description,
+                request.Keywords,
+                request.Department,
+                request.Category);
+            var fileTypeLabel = normalizedExt.TrimStart('.').ToUpperInvariant();
+
+            var entity = new Resource
+            {
+                Title = request.Title.Trim(),
+                Description = combinedDescription,
+                StorageKey = relativeStorageKey,
+                FileType = fileTypeLabel,
+                FileSize = fileBytes.LongLength,
+                FileHash = sha256Hash,
+                CourseId = course.CourseId,
+                UploadedByUserId = uploaderId,
+                Status = "Published",
+                CreatedAt = DateTime.UtcNow
+            };
+
+            try
+            {
+                _context.Resources.Add(entity);
+                await _context.SaveChangesAsync(cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                if (System.IO.File.Exists(physicalFilePath))
+                {
+                    try { System.IO.File.Delete(physicalFilePath); } catch { }
+                }
+
+                _logger.LogError(ex, "Failed to save uploaded resource metadata to database.");
+                return StatusCode(StatusCodes.Status500InternalServerError, ApiResponse<ResourceDetailDto>.FailureResult(
+                    "Failed to save resource metadata to database."
+                ));
+            }
+
+            var uploaderName = await _context.Users
+                .AsNoTracking()
+                .Where(u => u.UserId == uploaderId)
+                .Select(u => u.FullName)
+                .FirstOrDefaultAsync(cancellationToken) ?? "Unknown";
+
+            var dto = new ResourceDetailDto
+            {
+                ResourceId = entity.ResourceId,
+                Title = entity.Title,
+                Description = entity.Description,
+                Course = course.CourseName,
+                CourseCode = course.CourseCode,
+                DepartmentCode = !string.IsNullOrWhiteSpace(request.Department)
+                    ? request.Department.Trim()
+                    : (course.Department?.DepartmentCode ?? string.Empty),
+                FileType = entity.FileType,
+                FileSize = entity.FileSize,
+                UploaderName = uploaderName,
+                UploadedByUserId = entity.UploadedByUserId,
+                Status = entity.Status,
+                UploadDate = entity.CreatedAt,
+                ViewCount = 0,
+                DownloadCount = 0
+            };
+
+            return CreatedAtAction(
+                nameof(GetResourceById),
+                new { id = entity.ResourceId },
+                ApiResponse<ResourceDetailDto>.SuccessResult(dto, "Resource uploaded successfully.")
+            );
+        }
+
         [HttpDelete("{id:int}")]
         public async Task<ActionResult<ApiResponse<object>>> DeleteResource(
             int id,
@@ -286,6 +490,83 @@ namespace Campus_Bazaar_v1.Controllers
                 .ToListAsync(cancellationToken);
         }
 
+        private static bool IsValidDocumentContent(byte[] bytes, string extension, out string? error)
+        {
+            error = null;
+            var ext = extension.ToLowerInvariant();
+
+            if (ext == ".pdf")
+            {
+                var header = Encoding.ASCII.GetString(bytes.Take(Math.Min(bytes.Length, 8)).ToArray());
+                if (!header.StartsWith("%PDF-", StringComparison.Ordinal))
+                {
+                    error = "Invalid PDF file signature.";
+                    return false;
+                }
+
+                var contentSample = Encoding.Latin1.GetString(bytes);
+                if (!contentSample.Contains("/Font", StringComparison.Ordinal) &&
+                    !contentSample.Contains("BT", StringComparison.Ordinal))
+                {
+                    error = "Scanned or image-only PDF files without extractable text are not allowed.";
+                    return false;
+                }
+
+                return true;
+            }
+
+            if (ext == ".docx" || ext == ".pptx")
+            {
+                var isZip = bytes.Length >= 4 &&
+                    bytes[0] == 0x50 && bytes[1] == 0x4B && bytes[2] == 0x03 && bytes[3] == 0x04;
+
+                if (!isZip)
+                {
+                    error = $"Invalid {ext} document package format.";
+                    return false;
+                }
+
+                return true;
+            }
+
+            error = "Unsupported document format.";
+            return false;
+        }
+
+        private static string ComputeSha256Hex(byte[] bytes)
+        {
+            var hashBytes = SHA256.HashData(bytes);
+            return Convert.ToHexString(hashBytes).ToLowerInvariant();
+        }
+
+        private static string? BuildCombinedDescription(
+            string? description,
+            string? keywords,
+            string? department,
+            string? category)
+        {
+            var parts = new List<string>();
+
+            if (!string.IsNullOrWhiteSpace(description))
+            {
+                parts.Add(description.Trim());
+            }
+            if (!string.IsNullOrWhiteSpace(keywords))
+            {
+                parts.Add($"Keywords: {keywords.Trim()}");
+            }
+            if (!string.IsNullOrWhiteSpace(category))
+            {
+                parts.Add($"Category: {category.Trim()}");
+            }
+            if (!string.IsNullOrWhiteSpace(department))
+            {
+                parts.Add($"Department: {department.Trim()}");
+            }
+
+            return parts.Count > 0 ? string.Join(" | ", parts) : null;
+        }
+
         private (int? UserId, string? Role) GetCallerIdentity()
         {
             int? userId = null;
@@ -328,7 +609,6 @@ namespace Campus_Bazaar_v1.Controllers
                 ? Path.GetFullPath(storageKey)
                 : Path.GetFullPath(Path.Combine(baseDirectory, sanitizedRelative));
 
-            // Fallback check relative to ContentRootPath if StorageKey already includes "Storage/Resources/..."
             if (!System.IO.File.Exists(candidatePath) && !Path.IsPathRooted(storageKey))
             {
                 var contentRootCandidate = Path.GetFullPath(Path.Combine(_environment.ContentRootPath, sanitizedRelative));
@@ -338,7 +618,6 @@ namespace Campus_Bazaar_v1.Controllers
                 }
             }
 
-            // Prevent directory traversal outside ContentRootPath / baseDirectory
             var contentRootFull = Path.GetFullPath(_environment.ContentRootPath);
             if (!candidatePath.StartsWith(baseDirectory, StringComparison.OrdinalIgnoreCase) &&
                 !candidatePath.StartsWith(contentRootFull, StringComparison.OrdinalIgnoreCase))
@@ -401,7 +680,7 @@ namespace Campus_Bazaar_v1.Controllers
             }
             catch
             {
-                // Safely ignored until Member 3 finalizes the ResourceActivities table/columns
+                // Safely ignored until ResourceActivities table exists
             }
         }
 
