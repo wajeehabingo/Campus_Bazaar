@@ -12,25 +12,30 @@ namespace Campus_Bazaar_v1.Models
         [MaxLength(200)]
         public string Title { get; set; } = string.Empty;
 
+        public string? Description { get; set; }
+
+        [Required]
         [MaxLength(500)]
-        public string Description { get; set; } = string.Empty;
+        public string StorageKey { get; set; } = string.Empty;
 
         [Required]
         [MaxLength(20)]
         public string FileType { get; set; } = string.Empty;
 
-        [Required]
-        public string FilePath { get; set; } = string.Empty;
+        public long FileSize { get; set; }
 
-        public long FileSizeBytes { get; set; }
-
-        public int UploadedByUserId { get; set; }
-        [ForeignKey("UploadedByUserId")]
-        public User? Uploader { get; set; }
+        [MaxLength(64)]
+        public string? FileHash { get; set; }
 
         public int CourseId { get; set; }
-        [ForeignKey("CourseId")sssss]
+
+        [ForeignKey(nameof(CourseId))]
         public Course? Course { get; set; }
+
+        public int UploadedByUserId { get; set; }
+
+        [ForeignKey(nameof(UploadedByUserId))]
+        public User? Uploader { get; set; }
 
         [Required]
         [MaxLength(20)]
