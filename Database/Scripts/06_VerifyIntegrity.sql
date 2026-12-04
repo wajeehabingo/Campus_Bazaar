@@ -2,7 +2,7 @@
 -- 06_VerifyIntegrity.sql
 -- Day 12: Database Unit Testing & Constraint Integrity Checks
 -- Target Database: CampusBazaarDb on (localdb)\MSSQLLocalDB
--- Departments: DS, SE, BDA, ACP
+-- Departments: DS, SE, BDA, APC
 -- =========================================================================
 
 USE [CampusBazaarDb];
@@ -10,21 +10,21 @@ GO
 
 SET NOCOUNT ON;
 
-PRINT '=== 1. VERIFYING CORE ACADEMIC DEPARTMENTS (DS, SE, BDA, ACP) ===';
+PRINT '=== 1. VERIFYING CORE ACADEMIC DEPARTMENTS (DS, SE, BDA, APC) ===';
 SELECT
     [DepartmentId],
     [DepartmentCode],
     [DepartmentName]
 FROM dbo.Departments
-WHERE [DepartmentCode] IN (N'DS', N'SE', N'BDA', N'ACP')
+WHERE [DepartmentCode] IN (N'DS', N'SE', N'BDA', N'APC')
 ORDER BY [DepartmentCode];
 
 DECLARE @DeptCount INT = (
     SELECT COUNT(*)
     FROM dbo.Departments
-    WHERE [DepartmentCode] IN (N'DS', N'SE', N'BDA', N'ACP')
+    WHERE [DepartmentCode] IN (N'DS', N'SE', N'BDA', N'APC')
 );
-PRINT 'Matched target academic departments (DS, SE, BDA, ACP): ' + CAST(@DeptCount AS NVARCHAR(10));
+PRINT 'Matched target academic departments (DS, SE, BDA, APC): ' + CAST(@DeptCount AS NVARCHAR(10));
 
 -- Ensure all 4 target departments exist so downstream FK tests have a clean baseline
 IF NOT EXISTS (SELECT 1 FROM dbo.Departments WHERE [DepartmentCode] = N'DS')
@@ -33,8 +33,8 @@ IF NOT EXISTS (SELECT 1 FROM dbo.Departments WHERE [DepartmentCode] = N'SE')
     INSERT INTO dbo.Departments ([DepartmentCode], [DepartmentName]) VALUES (N'SE', N'Software Engineering');
 IF NOT EXISTS (SELECT 1 FROM dbo.Departments WHERE [DepartmentCode] = N'BDA')
     INSERT INTO dbo.Departments ([DepartmentCode], [DepartmentName]) VALUES (N'BDA', N'Business Data Analytics');
-IF NOT EXISTS (SELECT 1 FROM dbo.Departments WHERE [DepartmentCode] = N'ACP')
-    INSERT INTO dbo.Departments ([DepartmentCode], [DepartmentName]) VALUES (N'ACP', N'Applied Computing');
+IF NOT EXISTS (SELECT 1 FROM dbo.Departments WHERE [DepartmentCode] = N'APC')
+    INSERT INTO dbo.Departments ([DepartmentCode], [DepartmentName]) VALUES (N'APC', N'Applied Computing');
 
 -- -------------------------------------------------------------------------
 PRINT '=== 2. TESTING FOREIGN KEY CONSTRAINT ENFORCEMENT ===';
@@ -50,11 +50,11 @@ END CATCH;
 
 -- -------------------------------------------------------------------------
 PRINT '=== 3. TESTING UNIQUE CONSTRAINT ENFORCEMENT ===';
-DECLARE @ValidDeptId INT = (SELECT TOP 1 [DepartmentId] FROM dbo.Departments WHERE [DepartmentCode] IN (N'DS', N'SE', N'BDA', N'ACP') ORDER BY [DepartmentId] ASC);
+DECLARE @ValidDeptId INT = (SELECT TOP 1 [DepartmentId] FROM dbo.Departments WHERE [DepartmentCode] IN (N'DS', N'SE', N'BDA', N'APC') ORDER BY [DepartmentId] ASC);
 
 BEGIN TRY
     INSERT INTO dbo.Departments ([DepartmentCode], [DepartmentName])
-    VALUES (N'ACP', N'Duplicate Applied Computing');
+    VALUES (N'APC', N'Duplicate Applied Computing');
 
     PRINT 'FAIL: Unique constraint did not block duplicate DepartmentCode.';
 END TRY
