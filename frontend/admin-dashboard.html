@@ -374,11 +374,11 @@
             <div class="welcome-banner">
                 <div>
                     <h1 id="welcomeHeading">Welcome, Administrator</h1>
-                    <p>Monitor verified text-only uploads (&lt; 1 MB), review student reports, and manage DS, SE, BDA, and AC cohorts.</p>
+                    <p>Monitor verified text-only uploads (&lt; 1 MB), review student reports, and manage DS, SE, BDA, and ACP cohorts.</p>
                 </div>
                 <div class="status-chip">
                     <span class="dot" id="backendDot"></span>
-                    <span id="backendStatusLabel">API: http://localhost:5195</span>
+                    <span id="backendStatusLabel">API: http://localhost:5000</span>
                 </div>
             </div>
 
@@ -398,7 +398,7 @@
                 <div class="kpi-card">
                     <span>Registered Students</span>
                     <strong id="kpiStudents">5</strong>
-                    <small>Across DS, SE, BDA &amp; AC</small>
+                    <small>Across DS, SE, BDA &amp; ACP</small>
                 </div>
 
                 <div class="kpi-card">
@@ -424,7 +424,7 @@
                     <div>
                         <span class="module-tag">User Governance</span>
                         <h3>Student Accounts</h3>
-                        <p>Search student profiles by registration number or department (DS, SE, BDA, AC) and suspend or restore repository access.</p>
+                        <p>Search student profiles by registration number or department (DS, SE, BDA, ACP) and suspend or restore repository access.</p>
                     </div>
                     <a href="admin-students.html" class="btn-open-module">Manage Students &rarr;</a>
                 </div>
@@ -446,39 +446,116 @@
         &copy; 2026 Campus Bazaar Administrative Console. Built for the Institute of Data Science.
     </footer>
 
+    <script src="js/api-config.js"></script>
     <script src="js/config.js"></script>
     <script>
         (function () {
-            const adminSession = JSON.parse(sessionStorage.getItem('cb_admin_session') || 'null');
+            const adminSession = JSON.parse(sessionStorage.getItem("cb_admin_session") || "null");
             if (!adminSession) {
-                window.location.href = 'admin-login.html';
+                window.location.href = "admin-login.html";
                 return;
             }
 
-            document.getElementById('navAdminId').textContent = adminSession.adminId;
-            document.getElementById('welcomeHeading').textContent = `Welcome, ${adminSession.name} (${adminSession.adminId})`;
+            document.getElementById("navAdminId").textContent = adminSession.adminId || "ADM-IDS-01";
+            document.getElementById("welcomeHeading").textContent = `Welcome, ${adminSession.name || "Administrator"} (${adminSession.adminId || "ADM-IDS-01"})`;
 
-            const baseUrl = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.API_BASE_URL)
-                ? APP_CONFIG.API_BASE_URL
-                : 'http://localhost:5195';
+            const MAIN_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.MAIN_API_URL)
+                ? API_CONFIG.MAIN_API_URL
+                : ((typeof APP_CONFIG !== "undefined" && APP_CONFIG.API_BASE_URL) ? APP_CONFIG.API_BASE_URL : "http://localhost:5000");
 
-            const statusLabel = document.getElementById('backendStatusLabel');
-            const dot = document.getElementById('backendDot');
-            statusLabel.textContent = `API: ${baseUrl}`;
+            const statusLabel = document.getElementById("backendStatusLabel");
+            const dot = document.getElementById("backendDot");
+            statusLabel.textContent = `API: ${MAIN_API_BASE}`;
 
-            fetch(`${baseUrl}/api/resources`)
-                .then(res => {
+            function getAuthHeaders() {
+                const token = localStorage.getItem("cb_token") || sessionStorage.getItem("campus_bazaar_token");
+                return token ? { Authorization: `Bearer ${token}` } : {};
+            }
+
+            function extractArray(payload, key) {
+                if (Array.isArray(payload)) return payload;
+                if (payload && Array.isArray(payload.data)) return payload.data;
+                if (payload && key && Array.isArray(payload[key])) return payload[key];
+                return null;
+            }
+
+            // Hydrate KPIs from local cache first
+            const cachedNotices = JSON.parse(localStorage.getItem("cb_admin_announcements") || "null");
+            if (Array.isArray(cachedNotices)) {
+                document.getElementById("kpiNotices").textContent = String(cachedNotices.length);
+            }
+
+            const cachedReports = JSON.parse(localStorage.getItem("cb_admin_reports") || "null");
+            if (Array.isArray(cachedReports)) {
+                const pendingCount = cachedReports.filter(r => String(r.status || "Pending").toLowerCase() === "pending").length;
+                document.getElementById("kpiReports").textContent = String(pendingCount);
+            }
+
+            const cachedStudents = JSON.parse(localStorage.getItem("cb_admin_students") || "null");
+            if (Array.isArray(cachedStudents)) {
+                document.getElementById("kpiStudents").textContent = String(cachedStudents.length);
+            }
+
+            // Check live C# backend connection & sync KPI counters
+            async function syncDashboardStats() {
+                const headers = getAuthHeaders();
+
+                try {
+                    const res = await fetch(`${MAIN_API_BASE}/api/resources`, { headers });
                     if (res.ok) {
-                        dot.classList.add('online');
-                        statusLabel.textContent = `Connected: ${baseUrl}`;
+                        dot.classList.add("online");
+                        statusLabel.textContent = `Connected: ${MAIN_API_BASE}`;
+                        const payload = await res.json();
+                        const docs = extractArray(payload, "resources");
+                        if (docs) {
+                            document.getElementById("kpiDocs").textContent = String(docs.length);
+                        }
                     }
-                })
-                .catch(() => {});
+                } catch (e) {}
 
-            document.getElementById('adminLogoutBtn').addEventListener('click', function () {
-                sessionStorage.removeItem('cb_admin_session');
-                sessionStorage.removeItem('campus_bazaar_token');
-                window.location.href = 'admin-login.html';
+                try {
+                    const res = await fetch(`${MAIN_API_BASE}/api/admin/reports`, { headers });
+                    if (res.ok) {
+                        const payload = await res.json();
+                        const reports = extractArray(payload, "reports");
+                        if (reports) {
+                            const pending = reports.filter(r => String(r.status || "Pending").toLowerCase() === "pending").length;
+                            document.getElementById("kpiReports").textContent = String(pending);
+                        }
+                    }
+                } catch (e) {}
+
+                try {
+                    const res = await fetch(`${MAIN_API_BASE}/api/admin/students`, { headers });
+                    if (res.ok) {
+                        const payload = await res.json();
+                        const students = extractArray(payload, "students");
+                        if (students) {
+                            document.getElementById("kpiStudents").textContent = String(students.length);
+                        }
+                    }
+                } catch (e) {}
+
+                try {
+                    const res = await fetch(`${MAIN_API_BASE}/api/admin/announcements`, { headers });
+                    if (res.ok) {
+                        const payload = await res.json();
+                        const notices = extractArray(payload, "announcements");
+                        if (notices) {
+                            document.getElementById("kpiNotices").textContent = String(notices.length);
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            syncDashboardStats();
+
+            document.getElementById("adminLogoutBtn").addEventListener("click", function () {
+                sessionStorage.removeItem("cb_admin_session");
+                sessionStorage.removeItem("campus_bazaar_token");
+                localStorage.removeItem("cb_token");
+                localStorage.removeItem("cb_user");
+                window.location.href = "admin-login.html";
             });
         })();
     </script>

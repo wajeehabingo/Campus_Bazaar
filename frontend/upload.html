@@ -206,8 +206,6 @@
 
         /* STRICT POLICY & TRANSCRIPTION NOTICE */
 
-        /* STRICT POLICY & TRANSCRIPTION NOTICE */
-
         .policy-box {
             background: #fff9db;
             border: 1px solid var(--yellow);
@@ -266,6 +264,14 @@
                 color: #856404;
                 border: 1px solid #ffeeba;
                 border-left: 5px solid #d97706;
+            }
+
+            .alert-banner.success {
+                display: block;
+                background: #ecfdf5;
+                color: #065f46;
+                border: 1px solid #a7f3d0;
+                border-left: 5px solid #10b981;
             }
 
         /* DRAG & DROP FILE ZONE */
@@ -510,7 +516,6 @@
                 </div>
 
                 <!-- STRICT UPLOAD POLICY REMINDER -->
-                <!-- STRICT UPLOAD POLICY REMINDER -->
                 <div class="policy-box">
                     <span class="policy-box-title">Strict Upload Guidelines (Text-Based Documents Only)</span>
                     <ul class="policy-list">
@@ -520,7 +525,7 @@
                     </ul>
                 </div>
 
-                <!-- VALIDATION / MODERATION ALERT -->
+                <!-- VALIDATION / MODERATION / ML STATUS ALERT -->
                 <div id="uploadAlert" class="alert-banner" role="alert"></div>
 
                 <form id="uploadForm">
@@ -554,6 +559,7 @@
                             <label for="categorySelect">Resource Category *</label>
                             <select id="categorySelect" class="form-control" required>
                                 <option value="">Select Category</option>
+                                <option value="Notes">Notes</option>
                                 <option value="Past Papers">Past Papers</option>
                                 <option value="Books">Books</option>
                                 <option value="PDFs">PDFs</option>
@@ -576,7 +582,7 @@
                                 <option value="DS">DS — Data Science</option>
                                 <option value="SE">SE — Software Engineering</option>
                                 <option value="BDA">BDA — Business Data Analytics</option>
-                                <option value="AC">AC — Applied Computing</option>
+                                <option value="ACP">ACP — Applied Computing</option>
                             </select>
                         </div>
                     </div>
@@ -609,244 +615,356 @@
         </div>
     </footer>
 
+    <script src="js/api-config.js"></script>
     <script src="js/config.js"></script>
     <script src="js/main.js"></script>
 
     <script>
-                (function () {
-                    const MAX_FILE_BYTES = 1024 * 1024; // Strictly below 1 MB (1,048,576 bytes)
-                    const ALLOWED_EXTENSIONS = ['.pdf', '.docx', '.pptx'];
-                    let validatedFile = null;
+        (function () {
+            const MAX_FILE_BYTES = 1024 * 1024; // Strictly below 1 MB (1,048,576 bytes)
+            const ALLOWED_EXTENSIONS = [".pdf", ".docx", ".pptx"];
+            const ML_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.ML_API_URL)
+                ? API_CONFIG.ML_API_URL
+                : "http://127.0.0.1:8000";
+            const MAIN_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.MAIN_API_URL)
+                ? API_CONFIG.MAIN_API_URL
+                : ((typeof APP_CONFIG !== "undefined" && APP_CONFIG.API_BASE_URL) ? APP_CONFIG.API_BASE_URL : "http://localhost:5000");
 
-                    // Mobile navigation toggle
-                    const menuToggle = document.getElementById("menuToggle");
-                    const navLinks = document.getElementById("navLinks");
+            let validatedFile = null;
 
-                    if (menuToggle && navLinks) {
-                        menuToggle.addEventListener("click", function () {
-                            navLinks.classList.toggle("active");
-                            const isOpen = navLinks.classList.contains("active");
-                            menuToggle.setAttribute("aria-expanded", String(isOpen));
-                            menuToggle.textContent = isOpen ? "Close" : "Menu";
+            // Mobile navigation toggle
+            const menuToggle = document.getElementById("menuToggle");
+            const navLinks = document.getElementById("navLinks");
+
+            if (menuToggle && navLinks) {
+                menuToggle.addEventListener("click", function () {
+                    navLinks.classList.toggle("active");
+                    const isOpen = navLinks.classList.contains("active");
+                    menuToggle.setAttribute("aria-expanded", String(isOpen));
+                    menuToggle.textContent = isOpen ? "Close" : "Menu";
+                });
+            }
+
+            const dropZone = document.getElementById("dropZone");
+            const fileInput = document.getElementById("fileInput");
+            const fileSelectedInfo = document.getElementById("fileSelectedInfo");
+            const fileNameDisplay = document.getElementById("fileNameDisplay");
+            const removeFileBtn = document.getElementById("removeFileBtn");
+            const uploadAlert = document.getElementById("uploadAlert");
+
+            function showAlert(message, type) {
+                if (!uploadAlert) return;
+                uploadAlert.className = `alert-banner ${type}`;
+                uploadAlert.innerHTML = message;
+            }
+
+            function clearAlert() {
+                if (!uploadAlert) return;
+                uploadAlert.className = "alert-banner";
+                uploadAlert.innerHTML = "";
+            }
+
+            function clearSelectedFile() {
+                validatedFile = null;
+                if (fileInput) fileInput.value = "";
+                if (fileSelectedInfo) fileSelectedInfo.style.display = "none";
+            }
+
+            async function runSemanticDuplicateCheck(file) {
+                try {
+                    const response = await fetch(`${ML_API_BASE}/check-duplicate`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            filename: file.name,
+                            text: file.name,
+                            threshold: 0.88
+                        })
+                    });
+                    if (!response.ok) return;
+                    const dupData = await response.json();
+                    if (dupData.is_duplicate) {
+                        const pct = Math.round((dupData.similarity_score || 0) * 100);
+                        showAlert(
+                            `<strong>Semantic Duplicate Notice (${pct}% match):</strong> A similar file (<code>${dupData.matched_filename}</code> in <strong>${dupData.matched_department || "ACP"}</strong>) is already indexed. You can still proceed if this is a distinct edition.`,
+                            "moderation"
+                        );
+                    }
+                } catch (e) {
+                    // Silent skip if ML service is offline during file selection
+                }
+            }
+
+            function validateAndSelectFile(files) {
+                clearAlert();
+                if (!files || files.length === 0) return;
+
+                const file = files[0];
+                const fileNameLower = file.name.toLowerCase();
+                const hasValidExt = ALLOWED_EXTENSIONS.some(ext => fileNameLower.endsWith(ext));
+
+                if (!hasValidExt) {
+                    clearSelectedFile();
+                    showAlert(
+                        "<strong>Invalid File Type:</strong> Only text-based <code>.pdf</code>, <code>.docx</code>, and <code>.pptx</code> documents are allowed. Scanned images and other formats are blocked.",
+                        "error"
+                    );
+                    return;
+                }
+
+                if (file.size >= MAX_FILE_BYTES) {
+                    clearSelectedFile();
+                    const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+                    showAlert(
+                        `<strong>File Too Large (${sizeMb} MB):</strong> Strict limit is <strong>below 1 MB</strong> per file. Please compress or transcribe text-only notes into a smaller PDF.`,
+                        "error"
+                    );
+                    return;
+                }
+
+                if (file.size === 0) {
+                    clearSelectedFile();
+                    showAlert("<strong>Empty File:</strong> The selected file contains 0 bytes.", "error");
+                    return;
+                }
+
+                validatedFile = file;
+                const sizeKb = (file.size / 1024).toFixed(1);
+                if (fileNameDisplay) {
+                    fileNameDisplay.textContent = `Selected: ${file.name} (${sizeKb} KB — Validated)`;
+                }
+                if (fileSelectedInfo) {
+                    fileSelectedInfo.style.display = "flex";
+                }
+
+                runSemanticDuplicateCheck(file);
+            }
+
+            if (dropZone && fileInput) {
+                dropZone.addEventListener("click", function () {
+                    fileInput.click();
+                });
+
+                fileInput.addEventListener("change", function () {
+                    validateAndSelectFile(fileInput.files);
+                });
+
+                ["dragenter", "dragover"].forEach(eventName => {
+                    dropZone.addEventListener(eventName, function (e) {
+                        e.preventDefault();
+                        dropZone.classList.add("dragover");
+                    });
+                });
+
+                ["dragleave", "drop"].forEach(eventName => {
+                    dropZone.addEventListener(eventName, function (e) {
+                        e.preventDefault();
+                        dropZone.classList.remove("dragover");
+                    });
+                });
+
+                dropZone.addEventListener("drop", function (e) {
+                    const dt = e.dataTransfer;
+                    const files = dt ? dt.files : null;
+                    validateAndSelectFile(files);
+                });
+            }
+
+            if (removeFileBtn) {
+                removeFileBtn.addEventListener("click", function (e) {
+                    e.stopPropagation();
+                    clearSelectedFile();
+                    clearAlert();
+                });
+            }
+
+            // Load user profile
+            const userData = JSON.parse(localStorage.getItem("cb_user") || "null") ||
+                             JSON.parse(localStorage.getItem("registeredStudent") || "null") ||
+                             JSON.parse(localStorage.getItem("currentUser") || "null");
+
+            function cacheUploadedResourceLocally(meta, mlAnalysis) {
+                const existing = JSON.parse(localStorage.getItem("cb_uploaded_resources") || "[]");
+                const ext = (validatedFile.name.split(".").pop() || "pdf").toLowerCase();
+                const uploaderName = userData
+                    ? `${userData.fullName || userData.name || "Student"} (${userData.registrationNumber || userData.regNo || "UET"})`
+                    : "Student (UET)";
+
+                const record = {
+                    id: Date.now(),
+                    title: meta.title,
+                    courseCode: meta.courseCode,
+                    department: meta.department,
+                    category: (mlAnalysis && mlAnalysis.predicted_category) || meta.category,
+                    fileType: ext,
+                    sizeKb: Math.max(1, Math.round(validatedFile.size / 1024)),
+                    uploader: uploaderName,
+                    description: meta.description,
+                    keywords: meta.keywords,
+                    createdAt: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+                };
+
+                existing.unshift(record);
+                localStorage.setItem("cb_uploaded_resources", JSON.stringify(existing));
+            }
+
+            // Handle Form Submission:
+            // 1) Analyze & Index in Python ML/FAISS Service (POST /analyze-upload)
+            // 2) Submit to C# Backend Repository (POST /api/resources/upload)
+            const uploadForm = document.getElementById("uploadForm");
+            const submitBtn = document.getElementById("uploadSubmitBtn");
+
+            if (uploadForm) {
+                uploadForm.addEventListener("submit", async function (event) {
+                    event.preventDefault();
+                    clearAlert();
+
+                    if (!validatedFile) {
+                        showAlert("<strong>Missing File:</strong> Please select a valid <code>.pdf</code>, <code>.docx</code>, or <code>.pptx</code> file under 1 MB.", "error");
+                        return;
+                    }
+
+                    const courseCode = String(document.getElementById("courseCodeInput").value || "").trim().toUpperCase();
+                    const category = String(document.getElementById("categorySelect").value || "").trim();
+                    const title = String(document.getElementById("titleInput").value || "").trim();
+                    const department = String(document.getElementById("deptSelect").value || "").trim().toUpperCase();
+                    const keywords = String(document.getElementById("keywordsInput").value || "").trim();
+                    const description = String(document.getElementById("descInput").value || "").trim();
+
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.textContent = "Indexing in AI & Validating...";
+                    }
+
+                    let mlAnalysis = null;
+                    try {
+                        const mlFormData = new FormData();
+                        mlFormData.append("file", validatedFile);
+                        mlFormData.append("title", title);
+                        mlFormData.append("department", department);
+                        mlFormData.append("category", category);
+
+                        const mlResponse = await fetch(`${ML_API_BASE}/analyze-upload`, {
+                            method: "POST",
+                            body: mlFormData
                         });
+
+                        if (mlResponse.ok) {
+                            mlAnalysis = await mlResponse.json();
+                        } else {
+                            const mlErr = await mlResponse.json().catch(() => ({}));
+                            throw new Error(mlErr.detail || "ML text extraction failed (ensure PDF is text-based, not scanned).");
+                        }
+                    } catch (mlErr) {
+                        showAlert(`<strong>AI Text Validation Error:</strong> ${mlErr.message}`, "error");
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = "Validate & Publish to Repository";
+                        }
+                        return;
                     }
 
-                    const dropZone = document.getElementById('dropZone');
-                    const fileInput = document.getElementById('fileInput');
-                    const fileSelectedInfo = document.getElementById('fileSelectedInfo');
-                    const fileNameDisplay = document.getElementById('fileNameDisplay');
-                    const removeFileBtn = document.getElementById('removeFileBtn');
-                    const uploadAlert = document.getElementById('uploadAlert');
+                    // Now submit to C# Backend API (POST /api/resources/upload)
+                    const formData = new FormData();
+                    formData.append("file", validatedFile);
+                    formData.append("title", title);
+                    formData.append("description", description);
+                    formData.append("courseId", "1");
+                    formData.append("courseCode", courseCode);
+                    formData.append("category", category);
+                    formData.append("department", department);
+                    formData.append("keywords", keywords);
 
-                    function showAlert(message, type) {
-                        if (!uploadAlert) return;
-                        uploadAlert.className = `alert-banner ${type}`;
-                        uploadAlert.innerHTML = message;
-                    }
+                    try {
+                        const token = localStorage.getItem("cb_token") ||
+                                      sessionStorage.getItem("campus_bazaar_token") ||
+                                      sessionStorage.getItem("learnhub_token");
+                        const headers = token ? { Authorization: `Bearer ${token}` } : {};
 
-                    function clearAlert() {
-                        if (!uploadAlert) return;
-                        uploadAlert.className = 'alert-banner';
-                        uploadAlert.innerHTML = '';
-                    }
+                        const response = await fetch(`${MAIN_API_BASE}/api/resources/upload`, {
+                            method: "POST",
+                            headers: headers,
+                            body: formData
+                        });
 
-                    function clearSelectedFile() {
-                        validatedFile = null;
-                        if (fileInput) fileInput['value'] = '';
-                        if (fileSelectedInfo) fileSelectedInfo.style.display = 'none';
-                    }
+                        const moderationHeader = response.headers.get("X-Moderation-Warning");
+                        const result = await response.json().catch(() => ({}));
 
-                    function validateAndSelectFile(files) {
-                        clearAlert();
-                        if (!files || files.length === 0) return;
-
-                        const file = files[0];
-                        const fileNameLower = file.name.toLowerCase();
-                        const hasValidExt = ALLOWED_EXTENSIONS.some(ext => fileNameLower.endsWith(ext));
-
-                        if (!hasValidExt) {
-                            clearSelectedFile();
-                            showAlert(
-                                '<strong>Invalid File Type:</strong> Only text-based <code>.pdf</code>, <code>.docx</code>, and <code>.pptx</code> documents are allowed. Scanned images and other formats are blocked.',
-                                'error'
-                            );
+                        if (moderationHeader || result.isFlagged || result.moderationWarning) {
+                            const warningText = moderationHeader || result.moderationWarning || "Your submission was flagged by automated content moderation. Please review your title and description.";
+                            showAlert(`<strong>Content Moderation Warning:</strong> ${warningText}`, "moderation");
                             return;
                         }
 
-                        if (file.size >= MAX_FILE_BYTES) {
-                            clearSelectedFile();
-                            const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
-                            showAlert(
-                                `<strong>File Too Large (${sizeMb} MB):</strong> Strict limit is <strong>below 1 MB</strong> per file. Please compress or transcribe text-only notes into a smaller PDF.`,
-                                'error'
-                            );
+                        if (!response.ok) {
+                            const apiErrors = Array.isArray(result.errors) && result.errors.length > 0
+                                ? `<br>• ${result.errors.join("<br>• ")}`
+                                : "";
+                            showAlert(`<strong>Upload Rejected (${response.status}):</strong> ${result.message || "Validation failed."}${apiErrors}`, "error");
                             return;
                         }
 
-                        if (file.size === 0) {
-                            clearSelectedFile();
-                            showAlert('<strong>Empty File:</strong> The selected file contains 0 bytes.', 'error');
-                            return;
-                        }
+                        cacheUploadedResourceLocally({ title, courseCode, category, department, keywords, description }, mlAnalysis);
 
-                        validatedFile = file;
-                        const sizeKb = (file.size / 1024).toFixed(1);
-                        if (fileNameDisplay) {
-                            fileNameDisplay.textContent = `Selected: ${file.name} (${sizeKb} KB — Validated)`;
-                        }
-                        if (fileSelectedInfo) {
-                            fileSelectedInfo.style.display = 'flex';
-                        }
-                    }
+                        const chunksCount = mlAnalysis ? mlAnalysis.chunks_indexed : 0;
+                        const predictedTags = mlAnalysis && Array.isArray(mlAnalysis.predicted_departments)
+                            ? mlAnalysis.predicted_departments.join(", ")
+                            : department;
 
-                    if (dropZone && fileInput) {
-                        dropZone.addEventListener('click', function () {
-                            fileInput.click();
-                        });
+                        alert(`Success! "${title}" (${courseCode}) is published and indexed (${chunksCount} AI chunks • Tags: ${predictedTags}).`);
+                        window.location.href = "resources.html";
+                    } catch (err) {
+                        // C# server offline yet: ML & FAISS indexing already succeeded live!
+                        cacheUploadedResourceLocally({ title, courseCode, category, department, keywords, description }, mlAnalysis);
 
-                        fileInput.addEventListener('change', function () {
-                            validateAndSelectFile(fileInput['files']);
-                        });
+                        const chunksCount = mlAnalysis ? mlAnalysis.chunks_indexed : 0;
+                        const predictedTags = mlAnalysis && Array.isArray(mlAnalysis.predicted_departments)
+                            ? mlAnalysis.predicted_departments.join(", ")
+                            : department;
 
-                        ['dragenter', 'dragover'].forEach(eventName => {
-                            dropZone.addEventListener(eventName, function (e) {
-                                e.preventDefault();
-                                dropZone.classList.add('dragover');
-                            });
-                        });
-
-                        ['dragleave', 'drop'].forEach(eventName => {
-                            dropZone.addEventListener(eventName, function (e) {
-                                e.preventDefault();
-                                dropZone.classList.remove('dragover');
-                            });
-                        });
-
-                        dropZone.addEventListener('drop', function (e) {
-                            const dt = e['dataTransfer'];
-                            const files = dt ? dt.files : null;
-                            validateAndSelectFile(files);
-                        });
-                    }
-
-                    if (removeFileBtn) {
-                        removeFileBtn.addEventListener('click', function (e) {
-                            e.stopPropagation();
-                            clearSelectedFile();
-                            clearAlert();
-                        });
-                    }
-
-                    // Handle Form Submission to POST /api/resources/upload
-                    const uploadForm = document.getElementById('uploadForm');
-                    const submitBtn = document.getElementById('uploadSubmitBtn');
-
-                    if (uploadForm) {
-                        uploadForm.addEventListener('submit', async function (event) {
-                            event.preventDefault();
-                            clearAlert();
-
-                            if (!validatedFile) {
-                                showAlert('<strong>Missing File:</strong> Please select a valid <code>.pdf</code>, <code>.docx</code>, or <code>.pptx</code> file under 1 MB.', 'error');
-                                return;
-                            }
-
-                            const courseCode = String(document.getElementById('courseCodeInput')['value'] || '').trim().toUpperCase();
-                            const category = String(document.getElementById('categorySelect')['value'] || '').trim();
-                            const title = String(document.getElementById('titleInput')['value'] || '').trim();
-                            const department = String(document.getElementById('deptSelect')['value'] || '').trim();
-                            const keywords = String(document.getElementById('keywordsInput')['value'] || '').trim();
-                            const description = String(document.getElementById('descInput')['value'] || '').trim();
-
-                            const formData = new FormData();
-                            formData.append('file', validatedFile);
-                            formData.append('courseCode', courseCode);
-                            formData.append('category', category);
-                            formData.append('title', title);
-                            formData.append('department', department);
-                            formData.append('keywords', keywords);
-                            formData.append('description', description);
-
-                            if (submitBtn) {
-                                submitBtn['disabled'] = true;
-                                submitBtn.textContent = 'Validating & Uploading...';
-                            }
-
-                            try {
-                                const baseUrl = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.API_BASE_URL)
-                                    ? APP_CONFIG.API_BASE_URL
-                                    : 'http://localhost:5195';
-
-                                const token = sessionStorage.getItem('campus_bazaar_token') || sessionStorage.getItem('learnhub_token');
-                                const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
-
-                                const response = await fetch(`${baseUrl}/api/resources/upload`, {
-                                    method: 'POST',
-                                    headers: headers,
-                                    body: formData
-                                });
-
-                                const moderationHeader = response.headers.get('X-Moderation-Warning');
-                                const result = await response.json().catch(() => ({}));
-
-                                // Handle Content Moderation Flag (Day 12 requirement)
-                                if (moderationHeader || result.isFlagged || result.moderationWarning) {
-                                    const warningText = moderationHeader || result.moderationWarning || 'Your submission was flagged by automated content moderation. Please review your title and description.';
-                                    showAlert(`<strong>Content Moderation Warning:</strong> ${warningText}`, 'moderation');
-                                    return;
-                                }
-
-                                if (!response.ok) {
-                                    throw new Error(result.message || `Upload rejected by server (${response.status})`);
-                                }
-
-                                alert(`Success! "${title}" (${courseCode}) has been uploaded to the Campus Bazaar repository.`);
-                                window.location.href = 'resources.html';
-                            } catch (err) {
-                                // Offline UI fallback when backend isn't running locally yet
-                                console.warn('Backend upload endpoint unreachable, recording locally for UI test:', err.message);
-                                alert(`Validated locally! "${title}" (${courseCode} • ${(validatedFile.size / 1024).toFixed(1)} KB) passed all client rules.`);
-                                window.location.href = 'resources.html';
-                            } finally {
-                                if (submitBtn) {
-                                    submitBtn['disabled'] = false;
-                                    submitBtn.textContent = 'Validate & Publish to Repository';
-                                }
-                            }
-                        });
-                    }
-
-                    // Load user profile
-                    const userData = JSON.parse(localStorage.getItem('registeredStudent') || 'null') ||
-                                     JSON.parse(localStorage.getItem('currentUser') || 'null');
-
-                    const navName = document.getElementById('navName');
-                    const navAvatar = document.getElementById('navAvatar');
-
-                    if (userData) {
-                        if (navName) {
-                            navName.textContent = userData.name || userData.regNo || 'User';
-                        }
-                        if (navAvatar && userData.avatar) {
-                            navAvatar.setAttribute('src', userData.avatar);
-                        }
-                        if (userData.department) {
-                            const deptSelect = document.getElementById('deptSelect');
-                            if (deptSelect) deptSelect['value'] = userData.department;
+                        showAlert(
+                            `<strong>AI Knowledge Base Indexed (${chunksCount} chunks)!</strong> Auto-predicted departments: <strong>${predictedTags}</strong> &bull; Category: <strong>${mlAnalysis ? mlAnalysis.predicted_category : category}</strong>.<br>You can test this document immediately in <a href="ai-assistant.html" style="text-decoration:underline;">AI Assistant</a> (C# main backend will sync once started).`,
+                            "success"
+                        );
+                    } finally {
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = "Validate & Publish to Repository";
                         }
                     }
+                });
+            }
 
-                    // Logout button handler
-                    const logoutBtn = document.getElementById('logoutBtn');
-                    if (logoutBtn) {
-                        logoutBtn.addEventListener('click', function () {
-                            localStorage.removeItem('currentUser');
-                            sessionStorage.removeItem('campus_bazaar_token');
-                            alert('You have logged out.');
-                            window.location.href = 'login.html';
-                        });
-                    }
-                })();
+            const navName = document.getElementById("navName");
+            const navAvatar = document.getElementById("navAvatar");
+
+            if (userData) {
+                if (navName) {
+                    navName.textContent = userData.fullName || userData.name || userData.registrationNumber || userData.regNo || "User";
+                }
+                if (navAvatar && userData.avatar) {
+                    navAvatar.setAttribute("src", userData.avatar);
+                }
+                const userDept = userData.departmentCode || userData.department;
+                if (userDept) {
+                    const deptSelect = document.getElementById("deptSelect");
+                    if (deptSelect) deptSelect.value = userDept === "ACP" ? "ACP" : userDept;
+                }
+            }
+
+            // Logout button handler
+            const logoutBtn = document.getElementById("logoutBtn");
+            if (logoutBtn) {
+                logoutBtn.addEventListener("click", function () {
+                    localStorage.removeItem("cb_token");
+                    localStorage.removeItem("cb_user");
+                    localStorage.removeItem("currentUser");
+                    sessionStorage.removeItem("campus_bazaar_token");
+                    alert("You have logged out.");
+                    window.location.href = "login.html";
+                });
+            }
+        })();
     </script>
 </body>
 </html>

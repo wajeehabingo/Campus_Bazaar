@@ -346,6 +346,7 @@
             background: #fdecea;
             color: #b71c1c;
             border: 1px solid #f5c6cb;
+            line-height: 1.45;
         }
 
             .form-alert.visible {
@@ -532,7 +533,7 @@
 
             <!-- REGISTRATION FORM -->
 
-            <form id="registerForm" onsubmit="handleRegister(event)">
+            <form id="registerForm">
 
                 <div class="form-group">
                     <label for="fullNameInput">Full Name *</label>
@@ -552,7 +553,7 @@
                             <option value="DS">DS — Data Science</option>
                             <option value="SE">SE — Software Engineering</option>
                             <option value="BDA">BDA — Business Data Analytics</option>
-                            <option value="AC">AC — Applied Computing </option>
+                            <option value="ACP">ACP — Applied Computing</option>
                         </select>
                     </div>
                 </div>
@@ -565,7 +566,7 @@
 
                     <div class="form-group">
                         <label for="genderSelect">Gender *</label>
-                        <select id="genderSelect" class="form-control" onchange="updateAvatarPreview()">
+                        <select id="genderSelect" class="form-control">
                             <option value="male">Male</option>
                             <option value="female">Female</option>
                         </select>
@@ -604,148 +605,165 @@
         </div>
     </footer>
 
+    <script src="js/api-config.js"></script>
     <script src="js/config.js"></script>
     <script src="js/main.js"></script>
 
     <script>
-                const avatarMap = {
-                    male: 'assets/male.jpg',
-                    female: 'assets/female.jpg'
-                };
+        (function () {
+            const MAIN_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.MAIN_API_URL)
+                ? API_CONFIG.MAIN_API_URL
+                : ((typeof APP_CONFIG !== "undefined" && APP_CONFIG.API_BASE_URL) ? APP_CONFIG.API_BASE_URL : "http://localhost:5000");
 
-                const ALLOWED_DEPARTMENTS = ['DS', 'SE', 'BDA', 'AC'];
+            const avatarMap = {
+                male: "assets/male.jpg",
+                female: "assets/female.jpg"
+            };
 
-                (function () {
-                    const menuToggle = document.getElementById("menuToggle");
-                    const navLinks = document.getElementById("navLinks");
+            const ALLOWED_DEPARTMENTS = ["DS", "SE", "BDA", "ACP"];
 
-                    if (menuToggle && navLinks) {
-                        menuToggle.addEventListener("click", function () {
-                            navLinks.classList.toggle("active");
-                            const isOpen = navLinks.classList.contains("active");
-                            menuToggle.setAttribute("aria-expanded", String(isOpen));
-                            menuToggle.textContent = isOpen ? "Close" : "Menu";
-                        });
-                    }
-                })();
+            const menuToggle = document.getElementById("menuToggle");
+            const navLinks = document.getElementById("navLinks");
 
-                function updateAvatarPreview() {
-                    const genderSelect = document.getElementById('genderSelect');
-                    const previewImg = document.getElementById('avatarPreview');
-                    const avatarTitle = document.getElementById('avatarTitle');
+            if (menuToggle && navLinks) {
+                menuToggle.addEventListener("click", function () {
+                    navLinks.classList.toggle("active");
+                    const isOpen = navLinks.classList.contains("active");
+                    menuToggle.setAttribute("aria-expanded", String(isOpen));
+                    menuToggle.textContent = isOpen ? "Close" : "Menu";
+                });
+            }
 
-                    if (!genderSelect || !previewImg || !avatarTitle) return;
+            const genderSelect = document.getElementById("genderSelect");
+            function updateAvatarPreview() {
+                const previewImg = document.getElementById("avatarPreview");
+                const avatarTitle = document.getElementById("avatarTitle");
+                if (!genderSelect || !previewImg || !avatarTitle) return;
 
-                    const gender = String(genderSelect['value'] || 'male');
-                    previewImg.setAttribute('src', avatarMap[gender] || 'assets/male.jpg');
+                const gender = String(genderSelect.value || "male");
+                previewImg.setAttribute("src", avatarMap[gender] || "assets/male.jpg");
 
-                    const genderTitle = gender.charAt(0).toUpperCase() + gender.slice(1);
-                    avatarTitle.textContent = `Student Avatar (${genderTitle})`;
-                }
+                const genderTitle = gender.charAt(0).toUpperCase() + gender.slice(1);
+                avatarTitle.textContent = `Student Avatar (${genderTitle})`;
+            }
 
-                function showRegisterError(message) {
-                    const alertBox = document.getElementById('formAlert');
-                    if (!alertBox) return;
-                    alertBox.textContent = message;
-                    alertBox.classList.add('visible');
-                }
+            if (genderSelect) {
+                genderSelect.addEventListener("change", updateAvatarPreview);
+            }
 
-                async function handleRegister(event) {
+            function showRegisterError(message) {
+                const alertBox = document.getElementById("formAlert");
+                if (!alertBox) return;
+                alertBox.innerHTML = message;
+                alertBox.classList.add("visible");
+            }
+
+            const registerForm = document.getElementById("registerForm");
+            if (registerForm) {
+                registerForm.addEventListener("submit", async function (event) {
                     event.preventDefault();
 
-                    const alertBox = document.getElementById('formAlert');
-                    if (alertBox) alertBox.classList.remove('visible');
+                    const alertBox = document.getElementById("formAlert");
+                    if (alertBox) alertBox.classList.remove("visible");
 
-                    const fullName = String(document.getElementById('fullNameInput')['value'] || '').trim();
-                    const regNo = String(document.getElementById('idInput')['value'] || '').trim();
-                    const department = String(document.getElementById('departmentSelect')['value'] || '').trim();
-                    const email = String(document.getElementById('emailInput')['value'] || '').trim();
-                    const gender = String(document.getElementById('genderSelect')['value'] || 'male');
-                    const password = String(document.getElementById('passwordInput')['value'] || '');
-                    const confirmPassword = String(document.getElementById('confirmPasswordInput')['value'] || '');
-                    const submitBtn = document.getElementById('submitBtn');
+                    const fullName = String(document.getElementById("fullNameInput").value || "").trim();
+                    const regNo = String(document.getElementById("idInput").value || "").trim().toUpperCase();
+                    const rawDept = String(document.getElementById("departmentSelect").value || "").trim().toUpperCase();
+                    const department = rawDept === "ACP" ? "ACP" : rawDept;
+                    const email = String(document.getElementById("emailInput").value || "").trim();
+                    const gender = String(document.getElementById("genderSelect").value || "male");
+                    const password = String(document.getElementById("passwordInput").value || "");
+                    const confirmPassword = String(document.getElementById("confirmPasswordInput").value || "");
+                    const submitBtn = document.getElementById("submitBtn");
 
                     if (!ALLOWED_DEPARTMENTS.includes(department)) {
-                        showRegisterError('Please select a valid department (DS, SE, BDA, or AI).');
+                        showRegisterError("Please select a valid department (DS, SE, BDA, or ACP).");
                         return;
                     }
 
                     if (password.length < 8) {
-                        showRegisterError('Password must be at least 8 characters long.');
+                        showRegisterError("Password must be at least 8 characters long.");
                         return;
                     }
 
                     if (password !== confirmPassword) {
-                        showRegisterError('Passwords do not match.');
+                        showRegisterError("Passwords do not match.");
                         return;
                     }
 
-                    const assignedAvatar = avatarMap[gender] || 'assets/male.jpg';
+                    const assignedAvatar = avatarMap[gender] || "assets/male.jpg";
                     const payload = {
                         fullName: fullName,
-                        name: fullName,
                         registrationNumber: regNo,
-                        department: department,
                         email: email,
-                        gender: gender,
                         password: password,
-                        role: 'student'
+                        departmentCode: department,
+                        gender: gender
                     };
 
                     if (submitBtn) {
-                        submitBtn['disabled'] = true;
-                        submitBtn.textContent = 'Creating Account...';
+                        submitBtn.disabled = true;
+                        submitBtn.textContent = "Creating Account...";
                     }
 
                     try {
-                        const baseUrl = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.API_BASE_URL)
-                            ? APP_CONFIG.API_BASE_URL
-                            : 'http://localhost:5195';
-
-                        const response = await fetch(`${baseUrl}/api/auth/register`, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
+                        const response = await fetch(`${MAIN_API_BASE}/api/auth/register`, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
                             body: JSON.stringify(payload)
                         });
 
+                        const result = await response.json().catch(() => ({}));
+
                         if (!response.ok) {
-                            const errData = await response.json().catch(() => ({}));
-                            throw new Error(errData.message || `Registration failed (${response.status})`);
+                            const errList = Array.isArray(result.errors) && result.errors.length > 0
+                                ? `<br>• ${result.errors.join("<br>• ")}`
+                                : "";
+                            showRegisterError(`${result.message || `Registration failed (${response.status}).`}${errList}`);
+                            return;
                         }
 
-                        const result = await response.json().catch(() => ({}));
-                        const token = result.token || result.accessToken || result.access_token;
+                        const data = result.data || result;
+                        const token = data.token || data.accessToken || "";
                         if (token) {
-                            sessionStorage.setItem('campus_bazaar_token', token);
+                            localStorage.setItem("cb_token", token);
+                            sessionStorage.setItem("campus_bazaar_token", token);
                         }
                     } catch (err) {
-                        // Fallback to local session storage if backend server is offline during UI testing
-                        console.warn('Backend API unavailable, saving locally for offline UI flow:', err.message);
+                        // C# server offline locally: save profile to localStorage so login & dashboard work smoothly
+                        console.warn("Main C# API unreachable, saving locally for offline flow:", err.message);
                     } finally {
                         if (submitBtn) {
-                            submitBtn['disabled'] = false;
-                            submitBtn.textContent = 'Create Student Account';
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = "Create Student Account";
                         }
                     }
 
                     const studentData = {
-                        role: 'student',
+                        role: "Student",
                         name: fullName,
+                        fullName: fullName,
                         regNo: regNo,
+                        registrationNumber: regNo,
                         department: department,
+                        departmentCode: department,
                         email: email,
                         gender: gender,
+                        password: password,
                         avatar: assignedAvatar
                     };
 
-                    localStorage.setItem('registeredStudent', JSON.stringify(studentData));
-                    localStorage.setItem('currentUser', JSON.stringify(studentData));
+                    localStorage.setItem("registeredStudent", JSON.stringify(studentData));
+                    localStorage.setItem("cb_user", JSON.stringify(studentData));
+                    localStorage.setItem("currentUser", JSON.stringify(studentData));
 
                     alert(`Registration successful! Welcome ${fullName} (${department}).`);
-                    window.location.href = 'login.html';
-                }
+                    window.location.href = "login.html";
+                });
+            }
 
-                updateAvatarPreview();
+            updateAvatarPreview();
+        })();
     </script>
 </body>
 </html>

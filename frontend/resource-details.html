@@ -748,7 +748,7 @@
                                 <h1 id="resTitle">Data Structures &amp; Algorithms Midterm Notes</h1>
                                 <div class="meta-tags">
                                     <span class="tag" id="resCourseTag">Course: CS-201</span>
-                                    <span class="tag" id="resDeptTag">AC — Applied Computing</span>
+                                    <span class="tag" id="resDeptTag">ACP — Applied Computing</span>
                                     <span class="tag tag-yellow" id="resCatTag">PDFs</span>
                                 </div>
                             </div>
@@ -858,7 +858,7 @@
                             <img src="assets/female.jpg" alt="Student Uploader" class="uploader-avatar-large" id="uploaderAvatar">
                             <div class="uploader-text">
                                 <h4 id="uploaderName">Ayesha Khan</h4>
-                                <p id="uploaderDept">Student &bull; AC Dept (2024-AC-12)</p>
+                                <p id="uploaderDept">Student &bull; ACP Dept (2024-ACP-12)</p>
                             </div>
                         </div>
 
@@ -910,362 +910,375 @@
         </div>
     </footer>
 
+    <script src="js/api-config.js"></script>
     <script src="js/config.js"></script>
     <script src="js/main.js"></script>
 
     <script>
-                (function () {
-                    const deptLabels = {
-                        DS: 'DS — Data Science',
-                        SE: 'SE — Software Engineering',
-                        BDA: 'BDA — Business Data Analytics',
-                        AC: 'AC — Applied Computing'
-                    };
+        (function () {
+            const MAIN_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.MAIN_API_URL)
+                ? API_CONFIG.MAIN_API_URL
+                : ((typeof APP_CONFIG !== "undefined" && APP_CONFIG.API_BASE_URL) ? APP_CONFIG.API_BASE_URL : "http://localhost:5000");
 
-                    const fallbackCatalog = {
-                        "1": {
-                            id: 1,
-                            title: "Data Structures & Algorithms Midterm Notes",
-                            courseCode: "CS-201",
-                            department: "AC",
-                            category: "PDFs",
-                            fileType: "pdf",
-                            sizeKb: 420,
-                            downloads: 148,
-                            uploadedDate: "November 16, 2026",
-                            uploaderName: "Ayesha Khan",
-                            uploaderRole: "Student • AC Dept (2024-AC-12)",
-                            uploaderAvatar: "assets/female.jpg",
-                            description: "Transcribed mid-term preparation notes covering Linked Lists, Stacks, Queues, Recursion, and Binary Search Trees with complexity analyses."
-                        },
-                        "2": {
-                            id: 2,
-                            title: "Database Systems SQL Lab Manual",
-                            courseCode: "DS-302",
-                            department: "DS",
-                            category: "Manuals",
-                            fileType: "docx",
-                            sizeKb: 315,
-                            downloads: 96,
-                            uploadedDate: "November 14, 2026",
-                            uploaderName: "Wajeeha",
-                            uploaderRole: "Student • DS Dept (2025-DS-04)",
-                            uploaderAvatar: "assets/female.jpg",
-                            description: "Hands-on SQL query manual featuring relational joins, aggregate functions, and 3NF normalization exercises."
-                        },
-                        "3": {
-                            id: 3,
-                            title: "Software Process Models & Agile Slides",
-                            courseCode: "SE-104",
-                            department: "SE",
-                            category: "Books",
-                            fileType: "pptx",
-                            sizeKb: 780,
-                            downloads: 112,
-                            uploadedDate: "November 11, 2026",
-                            uploaderName: "Hamza Ahmed",
-                            uploaderRole: "Student • SE Dept (2024-SE-19)",
-                            uploaderAvatar: "assets/male.jpg",
-                            description: "Lecture slide deck explaining Waterfall, V-Model, Spiral, Scrum, and Agile software development life cycles."
-                        },
-                        "4": {
-                            id: 4,
-                            title: "Business Predictive Analytics Past Paper 2025",
-                            courseCode: "BDA-210",
-                            department: "BDA",
-                            category: "Past Papers",
-                            fileType: "pdf",
-                            sizeKb: 260,
-                            downloads: 84,
-                            uploadedDate: "November 9, 2026",
-                            uploaderName: "Zainab Tariq",
-                            uploaderRole: "Student • BDA Dept (2024-BDA-08)",
-                            uploaderAvatar: "assets/female.jpg",
-                            description: "Solved past paper covering time-series forecasting, regression diagnostics, and business KPI modeling."
-                        },
-                        "5": {
-                            id: 5,
-                            title: "Capstone SRS & UML Architecture Project",
-                            courseCode: "SE-305",
-                            department: "SE",
-                            category: "Projects",
-                            fileType: "docx",
-                            sizeKb: 540,
-                            downloads: 67,
-                            uploadedDate: "November 5, 2026",
-                            uploaderName: "Bilal Raza",
-                            uploaderRole: "Student • SE Dept (2023-SE-27)",
-                            uploaderAvatar: "assets/male.jpg",
-                            description: "Complete Software Requirements Specification template with functional specs and UML system workflows."
-                        },
-                        "6": {
-                            id: 6,
-                            title: "Inferential Statistics & Probability Quiz Bank",
-                            courseCode: "DS-208",
-                            department: "DS",
-                            category: "Quizzes",
-                            fileType: "pdf",
-                            sizeKb: 195,
-                            downloads: 131,
-                            uploadedDate: "November 2, 2026",
-                            uploaderName: "Wajeeha",
-                            uploaderRole: "Student • DS Dept (2025-DS-04)",
-                            uploaderAvatar: "assets/female.jpg",
-                            description: "Solved MCQ and calculation practice quiz bank on confidence intervals, variance, and hypothesis testing."
+            function normDept(code) {
+                const upper = String(code || "").trim().toUpperCase();
+                return upper === "ACP" ? "ACP" : upper;
+            }
+
+            const deptLabels = {
+                DS: "DS — Data Science",
+                SE: "SE — Software Engineering",
+                BDA: "BDA — Business Data Analytics",
+                ACP: "ACP — Applied Computing"
+            };
+
+            const fallbackCatalog = {
+                "1": {
+                    id: 1,
+                    title: "Data Structures & Algorithms Midterm Notes",
+                    courseCode: "CS-201",
+                    department: "ACP",
+                    category: "PDFs",
+                    fileType: "pdf",
+                    sizeKb: 420,
+                    downloads: 148,
+                    uploadedDate: "November 16, 2026",
+                    uploaderName: "Ayesha Khan",
+                    uploaderRole: "Student • ACP Dept (2024-ACP-12)",
+                    uploaderAvatar: "assets/female.jpg",
+                    description: "Transcribed mid-term preparation notes covering Linked Lists, Stacks, Queues, Recursion, and Binary Search Trees with complexity analyses."
+                },
+                "2": {
+                    id: 2,
+                    title: "Database Systems SQL Lab Manual",
+                    courseCode: "DS-302",
+                    department: "DS",
+                    category: "Manuals",
+                    fileType: "docx",
+                    sizeKb: 315,
+                    downloads: 96,
+                    uploadedDate: "November 14, 2026",
+                    uploaderName: "Wajeeha",
+                    uploaderRole: "Student • DS Dept (2025-DS-04)",
+                    uploaderAvatar: "assets/female.jpg",
+                    description: "Hands-on SQL query manual featuring relational joins, aggregate functions, and 3NF normalization exercises."
+                },
+                "3": {
+                    id: 3,
+                    title: "Software Process Models & Agile Slides",
+                    courseCode: "SE-104",
+                    department: "SE",
+                    category: "Books",
+                    fileType: "pptx",
+                    sizeKb: 780,
+                    downloads: 112,
+                    uploadedDate: "November 11, 2026",
+                    uploaderName: "Hamza Ahmed",
+                    uploaderRole: "Student • SE Dept (2024-SE-19)",
+                    uploaderAvatar: "assets/male.jpg",
+                    description: "Lecture slide deck explaining Waterfall, V-Model, Spiral, Scrum, and Agile software development life cycles."
+                },
+                "4": {
+                    id: 4,
+                    title: "Business Predictive Analytics Past Paper 2025",
+                    courseCode: "BDA-210",
+                    department: "BDA",
+                    category: "Past Papers",
+                    fileType: "pdf",
+                    sizeKb: 260,
+                    downloads: 84,
+                    uploadedDate: "November 9, 2026",
+                    uploaderName: "Zainab Tariq",
+                    uploaderRole: "Student • BDA Dept (2024-BDA-08)",
+                    uploaderAvatar: "assets/female.jpg",
+                    description: "Solved past paper covering time-series forecasting, regression diagnostics, and business KPI modeling."
+                },
+                "5": {
+                    id: 5,
+                    title: "Capstone SRS & UML Architecture Project",
+                    courseCode: "SE-305",
+                    department: "SE",
+                    category: "Projects",
+                    fileType: "docx",
+                    sizeKb: 540,
+                    downloads: 67,
+                    uploadedDate: "November 5, 2026",
+                    uploaderName: "Bilal Raza",
+                    uploaderRole: "Student • SE Dept (2023-SE-27)",
+                    uploaderAvatar: "assets/male.jpg",
+                    description: "Complete Software Requirements Specification template with functional specs and UML system workflows."
+                },
+                "6": {
+                    id: 6,
+                    title: "Inferential Statistics & Probability Quiz Bank",
+                    courseCode: "DS-208",
+                    department: "DS",
+                    category: "Quizzes",
+                    fileType: "pdf",
+                    sizeKb: 195,
+                    downloads: 131,
+                    uploadedDate: "November 2, 2026",
+                    uploaderName: "Wajeeha",
+                    uploaderRole: "Student • DS Dept (2025-DS-04)",
+                    uploaderAvatar: "assets/female.jpg",
+                    description: "Solved MCQ and calculation practice quiz bank on confidence intervals, variance, and hypothesis testing."
+                }
+            };
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const resourceId = urlParams.get("id") || "1";
+            let activeResource = fallbackCatalog[resourceId] || fallbackCatalog["1"];
+            let selectedStars = 5;
+
+            // Mobile navigation toggle
+            const menuToggle = document.getElementById("menuToggle");
+            const navLinks = document.getElementById("navLinks");
+
+            if (menuToggle && navLinks) {
+                menuToggle.addEventListener("click", function () {
+                    navLinks.classList.toggle("active");
+                    const isOpen = navLinks.classList.contains("active");
+                    menuToggle.setAttribute("aria-expanded", String(isOpen));
+                    menuToggle.textContent = isOpen ? "Close" : "Menu";
+                });
+            }
+
+            // Load active user profile
+            const userData = JSON.parse(localStorage.getItem("cb_user") || "null") ||
+                             JSON.parse(localStorage.getItem("registeredStudent") || "null") ||
+                             JSON.parse(localStorage.getItem("currentUser") || "null");
+
+            if (userData) {
+                const navName = document.getElementById("navName");
+                const navAvatar = document.getElementById("navAvatar");
+                if (navName) navName.textContent = userData.fullName || userData.name || userData.registrationNumber || userData.regNo || "Student";
+                if (navAvatar && userData.avatar) navAvatar.setAttribute("src", userData.avatar);
+            }
+
+            const logoutBtn = document.getElementById("logoutBtn");
+            if (logoutBtn) {
+                logoutBtn.addEventListener("click", function () {
+                    localStorage.removeItem("cb_token");
+                    localStorage.removeItem("cb_user");
+                    localStorage.removeItem("currentUser");
+                    sessionStorage.removeItem("campus_bazaar_token");
+                    alert("You have logged out.");
+                    window.location.href = "login.html";
+                });
+            }
+
+            function renderResourceDetails(res) {
+                const ext = String(res.fileType || res.fileFormat || "pdf").toUpperCase();
+                const deptCode = normDept(res.department || res.departmentCode || "DS");
+                const deptText = deptLabels[deptCode] || deptCode;
+
+                document.getElementById("resTypeTag").textContent = ext;
+                document.getElementById("previewIcon").textContent = ext;
+                document.getElementById("resTitle").textContent = res.title;
+                document.getElementById("resCourseTag").textContent = `Course: ${res.courseCode || "CORE"}`;
+                document.getElementById("resDeptTag").textContent = deptText;
+                document.getElementById("resCatTag").textContent = res.category || "PDFs";
+                document.getElementById("previewSummary").textContent = res.description || "";
+                document.getElementById("resDescription").textContent = res.description || "";
+                document.getElementById("metaFormat").textContent = `Text-Based ${ext} (.${ext.toLowerCase()})`;
+                document.getElementById("metaSize").textContent = `${res.sizeKb || 420} KB (< 1 MB)`;
+                document.getElementById("metaDownloads").textContent = `${res.downloads || 148} times`;
+                document.getElementById("metaDate").textContent = res.uploadedDate || "November 16, 2026";
+                document.getElementById("uploaderName").textContent = res.uploaderName || "Student Uploader";
+                document.getElementById("uploaderDept").textContent = res.uploaderRole || `Student • ${deptCode} Dept`;
+
+                const uploaderAvatarEl = document.getElementById("uploaderAvatar");
+                if (uploaderAvatarEl) {
+                    uploaderAvatarEl.setAttribute("src", res.uploaderAvatar || "assets/female.jpg");
+                }
+            }
+
+            async function fetchResourceById() {
+                try {
+                    const response = await fetch(`${MAIN_API_BASE}/api/resources/${encodeURIComponent(resourceId)}`);
+                    if (!response.ok) throw new Error("Resource API offline");
+                    const payload = await response.json();
+                    const data = payload.data || payload;
+                    activeResource = Object.assign({}, activeResource, data);
+                } catch (e) {
+                    // Use fallback record when backend is offline
+                }
+                renderResourceDetails(activeResource);
+            }
+
+            // Real file download handler (GET /api/resources/{id}/download)
+            const downloadMainBtn = document.getElementById("downloadMainBtn");
+            if (downloadMainBtn) {
+                downloadMainBtn.addEventListener("click", async function () {
+                    const ext = String(activeResource.fileType || activeResource.fileFormat || "pdf").toLowerCase();
+                    const safeFilename = `${activeResource.courseCode || "CB"}_${activeResource.title.replace(/[^a-z0-9]/gi, "_")}.${ext}`;
+
+                    try {
+                        const token = localStorage.getItem("cb_token") || sessionStorage.getItem("campus_bazaar_token");
+                        const headers = token ? { Authorization: `Bearer ${token}` } : {};
+                        const response = await fetch(`${MAIN_API_BASE}/api/resources/${encodeURIComponent(resourceId)}/download`, { headers });
+
+                        if (!response.ok) throw new Error("Download stream unavailable");
+
+                        const blob = await response.blob();
+                        const blobUrl = URL.createObjectURL(blob);
+                        const link = document.createElement("a");
+                        link.href = blobUrl;
+                        link.download = safeFilename;
+                        document.body.appendChild(link);
+                        link.click();
+                        link.remove();
+                        URL.revokeObjectURL(blobUrl);
+                    } catch (err) {
+                        const deptCode = normDept(activeResource.department || activeResource.departmentCode);
+                        const content = `CAMPUS BAZAAR VERIFIED STUDY DOCUMENT\nTitle: ${activeResource.title}\nCourse: ${activeResource.courseCode}\nDepartment: ${deptCode}\nUploaded By: ${activeResource.uploaderName}\n\nSummary:\n${activeResource.description}`;
+                        const fallbackBlob = new Blob([content], { type: "text/plain;charset=utf-8" });
+                        const fallbackUrl = URL.createObjectURL(fallbackBlob);
+                        const link = document.createElement("a");
+                        link.href = fallbackUrl;
+                        link.download = `${activeResource.courseCode || "Study_Notes"}_Summary.txt`;
+                        document.body.appendChild(link);
+                        link.click();
+                        link.remove();
+                        URL.revokeObjectURL(fallbackUrl);
+                    }
+
+                    activeResource.downloads = (Number(activeResource.downloads) || 0) + 1;
+                    document.getElementById("metaDownloads").textContent = `${activeResource.downloads} times`;
+                });
+            }
+
+            // Interactive 1-5 Star Rating Picker
+            const starButtons = document.querySelectorAll(".star-btn");
+            starButtons.forEach(btn => {
+                btn.addEventListener("click", function () {
+                    selectedStars = Number(btn.getAttribute("data-star")) || 5;
+                    starButtons.forEach(b => {
+                        const val = Number(b.getAttribute("data-star"));
+                        if (val <= selectedStars) {
+                            b.classList.add("active");
+                        } else {
+                            b.classList.remove("active");
                         }
-                    };
-
-                    const urlParams = new URLSearchParams(window.location.search);
-                    const resourceId = urlParams.get('id') || '1';
-                    let activeResource = fallbackCatalog[resourceId] || fallbackCatalog["1"];
-                    let selectedStars = 5;
-
-                    const baseUrl = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.API_BASE_URL)
-                        ? APP_CONFIG.API_BASE_URL
-                        : 'http://localhost:5195';
-
-                    // Mobile navigation toggle
-                    const menuToggle = document.getElementById("menuToggle");
-                    const navLinks = document.getElementById("navLinks");
-
-                    if (menuToggle && navLinks) {
-                        menuToggle.addEventListener("click", function () {
-                            navLinks.classList.toggle("active");
-                            const isOpen = navLinks.classList.contains("active");
-                            menuToggle.setAttribute("aria-expanded", String(isOpen));
-                            menuToggle.textContent = isOpen ? "Close" : "Menu";
-                        });
-                    }
-
-                    // Load active user profile
-                    const userData = JSON.parse(localStorage.getItem('registeredStudent') || 'null') ||
-                                     JSON.parse(localStorage.getItem('currentUser') || 'null');
-
-                    if (userData) {
-                        const navName = document.getElementById('navName');
-                        const navAvatar = document.getElementById('navAvatar');
-                        if (navName) navName.textContent = userData.name || userData.regNo || 'Student';
-                        if (navAvatar && userData.avatar) navAvatar.setAttribute('src', userData.avatar);
-                    }
-
-                    const logoutBtn = document.getElementById('logoutBtn');
-                    if (logoutBtn) {
-                        logoutBtn.addEventListener('click', function () {
-                            localStorage.removeItem('currentUser');
-                            sessionStorage.removeItem('campus_bazaar_token');
-                            alert('You have logged out.');
-                            window.location.href = 'login.html';
-                        });
-                    }
-
-                    function renderResourceDetails(res) {
-                        const ext = String(res.fileType || 'pdf').toUpperCase();
-                        const deptText = deptLabels[res.department] || res.department || 'DS — Data Science';
-
-                        document.getElementById('resTypeTag').textContent = ext;
-                        document.getElementById('previewIcon').textContent = ext;
-                        document.getElementById('resTitle').textContent = res.title;
-                        document.getElementById('resCourseTag').textContent = `Course: ${res.courseCode}`;
-                        document.getElementById('resDeptTag').textContent = deptText;
-                        document.getElementById('resCatTag').textContent = res.category || 'PDFs';
-                        document.getElementById('previewSummary').textContent = res.description;
-                        document.getElementById('resDescription').textContent = res.description;
-                        document.getElementById('metaFormat').textContent = `Text-Based ${ext} (.${ext.toLowerCase()})`;
-                        document.getElementById('metaSize').textContent = `${res.sizeKb || 420} KB (< 1 MB)`;
-                        document.getElementById('metaDownloads').textContent = `${res.downloads || 148} times`;
-                        document.getElementById('metaDate').textContent = res.uploadedDate || 'November 16, 2026';
-                        document.getElementById('uploaderName').textContent = res.uploaderName || 'Student Uploader';
-                        document.getElementById('uploaderDept').textContent = res.uploaderRole || `Student • ${res.department} Dept`;
-
-                        const uploaderAvatarEl = document.getElementById('uploaderAvatar');
-                        if (uploaderAvatarEl) {
-                            uploaderAvatarEl.setAttribute('src', res.uploaderAvatar || 'assets/female.jpg');
-                        }
-                    }
-
-                    async function fetchResourceById() {
-                        try {
-                            const response = await fetch(`${baseUrl}/api/resources/${encodeURIComponent(resourceId)}`);
-                            if (!response.ok) throw new Error('Resource API offline');
-                            const data = await response.json();
-                            activeResource = Object.assign({}, activeResource, data);
-                        } catch (e) {
-                            // Use fallback record when backend is offline
-                        }
-                        renderResourceDetails(activeResource);
-                    }
-
-                    // Real file download handler (GET /api/resources/{id}/download)
-                    const downloadMainBtn = document.getElementById('downloadMainBtn');
-                    if (downloadMainBtn) {
-                        downloadMainBtn.addEventListener('click', async function () {
-                            const ext = String(activeResource.fileType || 'pdf').toLowerCase();
-                            const safeFilename = `${activeResource.courseCode || 'CB'}_${activeResource.title.replace(/[^a-z0-9]/gi, '_')}.${ext}`;
-
-                            try {
-                                const token = sessionStorage.getItem('campus_bazaar_token');
-                                const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
-                                const response = await fetch(`${baseUrl}/api/resources/${encodeURIComponent(resourceId)}/download`, { headers });
-
-                                if (!response.ok) throw new Error('Download stream unavailable');
-
-                                const blob = await response.blob();
-                                const blobUrl = URL.createObjectURL(blob);
-                                const link = document.createElement('a');
-                                link.href = blobUrl;
-                                link.download = safeFilename;
-                                document.body.appendChild(link);
-                                link.click();
-                                link.remove();
-                                URL.revokeObjectURL(blobUrl);
-                            } catch (err) {
-                                // Fallback text summary download when backend server is offline
-                                const content = `CAMPUS BAZAAR VERIFIED STUDY DOCUMENT\nTitle: ${activeResource.title}\nCourse: ${activeResource.courseCode}\nDepartment: ${activeResource.department}\nUploaded By: ${activeResource.uploaderName}\n\nSummary:\n${activeResource.description}`;
-                                const fallbackBlob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-                                const fallbackUrl = URL.createObjectURL(fallbackBlob);
-                                const link = document.createElement('a');
-                                link.href = fallbackUrl;
-                                link.download = `${activeResource.courseCode || 'Study_Notes'}_Summary.txt`;
-                                document.body.appendChild(link);
-                                link.click();
-                                link.remove();
-                                URL.revokeObjectURL(fallbackUrl);
-                            }
-
-                            activeResource.downloads = (Number(activeResource.downloads) || 0) + 1;
-                            document.getElementById('metaDownloads').textContent = `${activeResource.downloads} times`;
-                        });
-                    }
-
-                    // Interactive 1-5 Star Rating Picker
-                    const starButtons = document.querySelectorAll('.star-btn');
-                    starButtons.forEach(btn => {
-                        btn.addEventListener('click', function () {
-                            selectedStars = Number(btn.getAttribute('data-star')) || 5;
-                            starButtons.forEach(b => {
-                                const val = Number(b.getAttribute('data-star'));
-                                if (val <= selectedStars) {
-                                    b.classList.add('active');
-                                } else {
-                                    b.classList.remove('active');
-                                }
-                            });
-                        });
                     });
+                });
+            });
 
-                    // Submit Star Rating & Comment (POST /api/resources/{id}/rate)
-                    const feedbackForm = document.getElementById('feedbackForm');
-                    if (feedbackForm) {
-                        feedbackForm.addEventListener('submit', async function (event) {
-                            event.preventDefault();
-                            const input = document.getElementById('commentInput');
-                            const commentsList = document.getElementById('commentsList');
-                            if (!input || !commentsList) return;
+            // Submit Star Rating & Comment (POST /api/resources/{id}/rate)
+            const feedbackForm = document.getElementById("feedbackForm");
+            if (feedbackForm) {
+                feedbackForm.addEventListener("submit", async function (event) {
+                    event.preventDefault();
+                    const input = document.getElementById("commentInput");
+                    const commentsList = document.getElementById("commentsList");
+                    if (!input || !commentsList) return;
 
-                            const commentText = String(input['value'] || '').trim();
-                            if (!commentText) return;
+                    const commentText = String(input.value || "").trim();
+                    if (!commentText) return;
 
-                            const reviewerName = (userData && (userData.name || userData.regNo)) ? (userData.name || userData.regNo) : 'Student';
-                            const reviewerAvatar = (userData && userData.avatar) ? userData.avatar : 'assets/male.jpg';
+                    const reviewerName = (userData && (userData.fullName || userData.name || userData.regNo))
+                        ? (userData.fullName || userData.name || userData.regNo)
+                        : "Student";
+                    const reviewerAvatar = (userData && userData.avatar) ? userData.avatar : "assets/male.jpg";
 
-                            try {
-                                const token = sessionStorage.getItem('campus_bazaar_token');
-                                const headers = { 'Content-Type': 'application/json' };
-                                if (token) headers['Authorization'] = `Bearer ${token}`;
+                    try {
+                        const token = localStorage.getItem("cb_token") || sessionStorage.getItem("campus_bazaar_token");
+                        const headers = { "Content-Type": "application/json" };
+                        if (token) headers["Authorization"] = `Bearer ${token}`;
 
-                                await fetch(`${baseUrl}/api/resources/${encodeURIComponent(resourceId)}/rate`, {
-                                    method: 'POST',
-                                    headers: headers,
-                                    body: JSON.stringify({ rating: selectedStars, comment: commentText })
-                                });
-                            } catch (e) {
-                                // Render locally even if backend is offline
-                            }
-
-                            const newComment = document.createElement('div');
-                            newComment.className = 'comment-item';
-
-                            const img = document.createElement('img');
-                            img.src = reviewerAvatar;
-                            img.alt = 'User';
-                            img.className = 'comment-avatar';
-
-                            const body = document.createElement('div');
-                            body.className = 'comment-body';
-
-                            const h4 = document.createElement('h4');
-                            h4.textContent = reviewerName + ' ';
-
-                            const starBadge = document.createElement('span');
-                            starBadge.className = 'comment-stars';
-                            starBadge.textContent = `★ ${selectedStars}/5`;
-
-                            const timeSpan = document.createElement('span');
-                            timeSpan.textContent = '• Just now';
-
-                            const p = document.createElement('p');
-                            p.textContent = commentText;
-
-                            h4.appendChild(starBadge);
-                            h4.appendChild(timeSpan);
-                            body.appendChild(h4);
-                            body.appendChild(p);
-                            newComment.appendChild(img);
-                            newComment.appendChild(body);
-
-                            commentsList.appendChild(newComment);
-                            input['value'] = '';
+                        await fetch(`${MAIN_API_BASE}/api/resources/${encodeURIComponent(resourceId)}/rate`, {
+                            method: "POST",
+                            headers: headers,
+                            body: JSON.stringify({ rating: selectedStars, comment: commentText })
                         });
+                    } catch (e) {
+                        // Render locally even if backend is offline
                     }
 
-                    // Report Issue Modal Logic (POST /api/resources/{id}/report)
-                    const reportModal = document.getElementById('reportModal');
-                    const openReportModalBtn = document.getElementById('openReportModalBtn');
-                    const cancelReportBtn = document.getElementById('cancelReportBtn');
-                    const reportForm = document.getElementById('reportForm');
+                    const newComment = document.createElement("div");
+                    newComment.className = "comment-item";
 
-                    if (openReportModalBtn && reportModal) {
-                        openReportModalBtn.addEventListener('click', function () {
-                            reportModal.classList.add('open');
+                    const img = document.createElement("img");
+                    img.src = reviewerAvatar;
+                    img.alt = "User";
+                    img.className = "comment-avatar";
+
+                    const body = document.createElement("div");
+                    body.className = "comment-body";
+
+                    const h4 = document.createElement("h4");
+                    h4.textContent = reviewerName + " ";
+
+                    const starBadge = document.createElement("span");
+                    starBadge.className = "comment-stars";
+                    starBadge.textContent = `★ ${selectedStars}/5`;
+
+                    const timeSpan = document.createElement("span");
+                    timeSpan.textContent = "• Just now";
+
+                    const p = document.createElement("p");
+                    p.textContent = commentText;
+
+                    h4.appendChild(starBadge);
+                    h4.appendChild(timeSpan);
+                    body.appendChild(h4);
+                    body.appendChild(p);
+                    newComment.appendChild(img);
+                    newComment.appendChild(body);
+
+                    commentsList.appendChild(newComment);
+                    input.value = "";
+                });
+            }
+
+            // Report Issue Modal Logic (POST /api/resources/{id}/report)
+            const reportModal = document.getElementById("reportModal");
+            const openReportModalBtn = document.getElementById("openReportModalBtn");
+            const cancelReportBtn = document.getElementById("cancelReportBtn");
+            const reportForm = document.getElementById("reportForm");
+
+            if (openReportModalBtn && reportModal) {
+                openReportModalBtn.addEventListener("click", function () {
+                    reportModal.classList.add("open");
+                });
+            }
+
+            if (cancelReportBtn && reportModal) {
+                cancelReportBtn.addEventListener("click", function () {
+                    reportModal.classList.remove("open");
+                });
+            }
+
+            if (reportForm && reportModal) {
+                reportForm.addEventListener("submit", async function (e) {
+                    e.preventDefault();
+                    const reasonEl = document.getElementById("reportReason");
+                    const notesEl = document.getElementById("reportNotes");
+                    const reason = reasonEl ? String(reasonEl.value || "") : "other";
+                    const details = notesEl ? String(notesEl.value || "").trim() : "";
+
+                    try {
+                        const token = localStorage.getItem("cb_token") || sessionStorage.getItem("campus_bazaar_token");
+                        const headers = { "Content-Type": "application/json" };
+                        if (token) headers["Authorization"] = `Bearer ${token}`;
+
+                        await fetch(`${MAIN_API_BASE}/api/resources/${encodeURIComponent(resourceId)}/report`, {
+                            method: "POST",
+                            headers: headers,
+                            body: JSON.stringify({ reason: reason, details: details })
                         });
+                    } catch (err) {
+                        // Acknowledge report locally if backend is offline
                     }
 
-                    if (cancelReportBtn && reportModal) {
-                        cancelReportBtn.addEventListener('click', function () {
-                            reportModal.classList.remove('open');
-                        });
-                    }
+                    if (notesEl) notesEl.value = "";
+                    reportModal.classList.remove("open");
+                    alert("Thank you. Your report has been submitted to the Campus Bazaar moderation team.");
+                });
+            }
 
-                    if (reportForm && reportModal) {
-                        reportForm.addEventListener('submit', async function (e) {
-                            e.preventDefault();
-                            const reasonEl = document.getElementById('reportReason');
-                            const notesEl = document.getElementById('reportNotes');
-                            const reason = reasonEl ? String(reasonEl['value'] || '') : 'other';
-                            const details = notesEl ? String(notesEl['value'] || '').trim() : '';
-
-                            try {
-                                const token = sessionStorage.getItem('campus_bazaar_token');
-                                const headers = { 'Content-Type': 'application/json' };
-                                if (token) headers['Authorization'] = `Bearer ${token}`;
-
-                                await fetch(`${baseUrl}/api/resources/${encodeURIComponent(resourceId)}/report`, {
-                                    method: 'POST',
-                                    headers: headers,
-                                    body: JSON.stringify({ reason: reason, details: details })
-                                });
-                            } catch (err) {
-                                // Acknowledge report locally if backend is offline
-                            }
-
-                            if (notesEl) notesEl['value'] = '';
-                            reportModal.classList.remove('open');
-                            alert('Thank you. Your report has been submitted to the Campus Bazaar moderation team.');
-                        });
-                    }
-
-                    fetchResourceById();
-                })();
+            fetchResourceById();
+        })();
     </script>
 </body>
 </html>

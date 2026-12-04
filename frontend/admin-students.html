@@ -363,7 +363,7 @@
 
             <div class="page-header">
                 <h1>Registered Student Accounts</h1>
-                <p>Manage verified student access across Data Science (DS), Software Engineering (SE), Business Data Analytics (BDA), and Applied Computing (AC).</p>
+                <p>Manage verified student access across Data Science (DS), Software Engineering (SE), Business Data Analytics (BDA), and Applied Computing (ACP).</p>
             </div>
 
             <section class="section-card">
@@ -376,7 +376,7 @@
                             <option value="DS">DS — Data Science</option>
                             <option value="SE">SE — Software Engineering</option>
                             <option value="BDA">BDA — Business Data Analytics</option>
-                            <option value="AC">AC — Applied Computing</option>
+                            <option value="ACP">ACP — Applied Computing</option>
                         </select>
                     </div>
                 </div>
@@ -406,57 +406,71 @@
         &copy; 2026 Campus Bazaar Administrative Console. Built for the Institute of Data Science.
     </footer>
 
+    <script src="js/api-config.js"></script>
     <script src="js/config.js"></script>
     <script>
         (function () {
-            const adminSession = JSON.parse(sessionStorage.getItem('cb_admin_session') || 'null');
+            const adminSession = JSON.parse(sessionStorage.getItem("cb_admin_session") || "null");
             if (!adminSession) {
-                window.location.href = 'admin-login.html';
+                window.location.href = "admin-login.html";
                 return;
             }
 
-            document.getElementById('navAdminId').textContent = adminSession.adminId;
+            document.getElementById("navAdminId").textContent = adminSession.adminId || "ADM-IDS-01";
 
-            const baseUrl = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.API_BASE_URL)
-                ? APP_CONFIG.API_BASE_URL
-                : 'http://localhost:5195';
+            const MAIN_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.MAIN_API_URL)
+                ? API_CONFIG.MAIN_API_URL
+                : ((typeof APP_CONFIG !== "undefined" && APP_CONFIG.API_BASE_URL) ? APP_CONFIG.API_BASE_URL : "http://localhost:5000");
 
-            let studentAccounts = [
+            function normDept(code) {
+                const upper = String(code || "").trim().toUpperCase();
+                return upper === "ACP" ? "ACP" : upper;
+            }
+
+            const defaultStudents = [
                 { id: 1, name: "Wajeeha", regNo: "2025-DS-04", department: "DS", email: "2025DS4@student.uet.edu.pk", uploads: 4, status: "Active" },
-                { id: 2, name: "Ayesha Khan", regNo: "2024-AC-12", department: "AC", email: "2024AC12@student.uet.edu.pk", uploads: 3, status: "Active" },
+                { id: 2, name: "Ayesha Khan", regNo: "2024-ACP-12", department: "ACP", email: "2024ACP12@student.uet.edu.pk", uploads: 3, status: "Active" },
                 { id: 3, name: "Hamza Ahmed", regNo: "2024-SE-19", department: "SE", email: "2024SE19@student.uet.edu.pk", uploads: 2, status: "Active" },
                 { id: 4, name: "Zainab Tariq", regNo: "2024-BDA-08", department: "BDA", email: "2024BDA08@student.uet.edu.pk", uploads: 5, status: "Active" },
                 { id: 5, name: "Usman Tariq", regNo: "2025-DS-22", department: "DS", email: "2025DS22@student.uet.edu.pk", uploads: 1, status: "Suspended" }
             ];
 
+            let studentAccounts = JSON.parse(localStorage.getItem("cb_admin_students") || "null") || defaultStudents;
+
             function getAuthHeaders() {
-                const token = sessionStorage.getItem('campus_bazaar_token');
-                const headers = { 'Content-Type': 'application/json' };
-                if (token) headers['Authorization'] = `Bearer ${token}`;
+                const token = localStorage.getItem("cb_token") || sessionStorage.getItem("campus_bazaar_token");
+                const headers = { "Content-Type": "application/json" };
+                if (token) headers["Authorization"] = `Bearer ${token}`;
                 return headers;
             }
 
             function escapeHtml(text) {
-                const div = document.createElement('div');
-                div.textContent = String(text || '');
+                const div = document.createElement("div");
+                div.textContent = String(text || "");
                 return div.innerHTML;
             }
 
             function renderStudents() {
-                const tbody = document.getElementById('studentsTbody');
-                const searchEl = document.getElementById('studentSearchInput');
-                const deptEl = document.getElementById('studentDeptFilter');
+                const tbody = document.getElementById("studentsTbody");
+                const searchEl = document.getElementById("studentSearchInput");
+                const deptEl = document.getElementById("studentDeptFilter");
 
-                const query = String((searchEl && searchEl["value"]) || '').toLowerCase().trim();
-                const dept = deptEl ? String(deptEl["value"] || 'all') : 'all';
+                const query = String((searchEl && searchEl.value) || "").toLowerCase().trim();
+                const dept = deptEl ? String(deptEl.value || "all") : "all";
                 if (!tbody) return;
 
+                const normalizedFilter = dept === "all" ? "all" : normDept(dept);
                 const filtered = studentAccounts.filter(s => {
-                    const matchDept = dept === 'all' || s.department === dept;
+                    const deptCode = normDept(s.department || s.departmentCode);
+                    const fullName = String(s.name || s.fullName || "").toLowerCase();
+                    const reg = String(s.regNo || s.registrationNumber || "").toLowerCase();
+                    const mail = String(s.email || "").toLowerCase();
+
+                    const matchDept = normalizedFilter === "all" || deptCode === normalizedFilter;
                     const matchQuery = !query ||
-                        s.name.toLowerCase().includes(query) ||
-                        s.regNo.toLowerCase().includes(query) ||
-                        s.email.toLowerCase().includes(query);
+                        fullName.includes(query) ||
+                        reg.includes(query) ||
+                        mail.includes(query);
                     return matchDept && matchQuery;
                 });
 
@@ -466,37 +480,48 @@
                 }
 
                 tbody.innerHTML = filtered.map(s => {
-                    const isSuspended = s.status === 'Suspended';
+                    const studentName = s.name || s.fullName || "Student";
+                    const regNo = s.regNo || s.registrationNumber || "";
+                    const deptBadge = normDept(s.department || s.departmentCode || "DS");
+                    const statusText = s.status || (s.isActive === false ? "Suspended" : "Active");
+                    const isSuspended = String(statusText).toLowerCase() === "suspended";
+                    const uploadCount = s.uploads ?? s.uploadCount ?? 0;
+
                     return `
                         <tr>
-                            <td><strong>${escapeHtml(s.name)}</strong></td>
-                            <td>${escapeHtml(s.regNo)}</td>
-                            <td><span class="dept-pill">${escapeHtml(s.department)}</span></td>
-                            <td>${escapeHtml(s.email)}</td>
-                            <td>${s.uploads} files</td>
-                            <td><span class="status-pill ${isSuspended ? 'suspended' : 'active'}">${escapeHtml(s.status)}</span></td>
+                            <td><strong>${escapeHtml(studentName)}</strong></td>
+                            <td>${escapeHtml(regNo)}</td>
+                            <td><span class="dept-pill">${escapeHtml(deptBadge)}</span></td>
+                            <td>${escapeHtml(s.email || "")}</td>
+                            <td>${uploadCount} files</td>
+                            <td><span class="status-pill ${isSuspended ? "suspended" : "active"}">${escapeHtml(statusText)}</span></td>
                             <td>
-                                <button type="button" class="btn-sm ${isSuspended ? 'btn-restore' : 'btn-suspend'}" data-toggle-id="${s.id}">
-                                    ${isSuspended ? 'Restore Access' : 'Suspend Account'}
+                                <button type="button" class="btn-sm ${isSuspended ? "btn-restore" : "btn-suspend"}" data-toggle-id="${s.id}">
+                                    ${isSuspended ? "Restore Access" : "Suspend Account"}
                                 </button>
                             </td>
                         </tr>
                     `;
-                }).join('');
+                }).join("");
 
-                tbody.querySelectorAll('[data-toggle-id]').forEach(btn => {
-                    btn.addEventListener('click', async function () {
-                        const studentId = Number(btn.getAttribute('data-toggle-id'));
+                tbody.querySelectorAll("[data-toggle-id]").forEach(btn => {
+                    btn.addEventListener("click", async function () {
+                        const studentId = Number(btn.getAttribute("data-toggle-id"));
                         const target = studentAccounts.find(item => item.id === studentId);
                         if (!target) return;
 
-                        target.status = target.status === 'Active' ? 'Suspended' : 'Active';
+                        const currentStatus = target.status || (target.isActive === false ? "Suspended" : "Active");
+                        const nextStatus = String(currentStatus).toLowerCase() === "active" ? "Suspended" : "Active";
+                        target.status = nextStatus;
+                        target.isActive = nextStatus === "Active";
+
+                        localStorage.setItem("cb_admin_students", JSON.stringify(studentAccounts));
 
                         try {
-                            await fetch(`${baseUrl}/api/admin/students/${studentId}/status`, {
-                                method: 'PATCH',
+                            await fetch(`${MAIN_API_BASE}/api/admin/students/${studentId}/status`, {
+                                method: "PATCH",
                                 headers: getAuthHeaders(),
-                                body: JSON.stringify({ status: target.status })
+                                body: JSON.stringify({ status: nextStatus, isActive: target.isActive })
                             });
                         } catch (e) {}
 
@@ -507,24 +532,30 @@
 
             async function loadStudentsFromApi() {
                 try {
-                    const res = await fetch(`${baseUrl}/api/admin/students`, { headers: getAuthHeaders() });
+                    const res = await fetch(`${MAIN_API_BASE}/api/admin/students`, { headers: getAuthHeaders() });
                     if (res.ok) {
-                        const data = await res.json();
-                        if (Array.isArray(data) && data.length > 0) {
-                            studentAccounts = data;
+                        const payload = await res.json();
+                        const items = Array.isArray(payload)
+                            ? payload
+                            : (payload.data || payload.students || []);
+                        if (Array.isArray(items) && items.length > 0) {
+                            studentAccounts = items;
+                            localStorage.setItem("cb_admin_students", JSON.stringify(studentAccounts));
                         }
                     }
                 } catch (e) {}
                 renderStudents();
             }
 
-            document.getElementById('studentSearchInput').addEventListener('input', renderStudents);
-            document.getElementById('studentDeptFilter').addEventListener('change', renderStudents);
+            document.getElementById("studentSearchInput").addEventListener("input", renderStudents);
+            document.getElementById("studentDeptFilter").addEventListener("change", renderStudents);
 
-            document.getElementById('adminLogoutBtn').addEventListener('click', function () {
-                sessionStorage.removeItem('cb_admin_session');
-                sessionStorage.removeItem('campus_bazaar_token');
-                window.location.href = 'admin-login.html';
+            document.getElementById("adminLogoutBtn").addEventListener("click", function () {
+                sessionStorage.removeItem("cb_admin_session");
+                sessionStorage.removeItem("campus_bazaar_token");
+                localStorage.removeItem("cb_token");
+                localStorage.removeItem("cb_user");
+                window.location.href = "admin-login.html";
             });
 
             loadStudentsFromApi();

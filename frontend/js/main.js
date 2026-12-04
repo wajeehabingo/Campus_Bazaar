@@ -302,7 +302,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <div class="cb-ai-header">
                 <div>
                     <div class="cb-ai-header-title">Campus Bazaar AI</div>
-                    <div class="cb-ai-header-sub">DS &bull; SE &bull; BDA &bull; AC Study Helper</div>
+                    <div class="cb-ai-header-sub">DS &bull; SE &bull; BDA &bull; ACP Study Helper</div>
                 </div>
                 <button type="button" class="cb-ai-close" id="cbAiCloseBtn" aria-label="Close AI chat">&times;</button>
             </div>
@@ -359,7 +359,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (q.includes("tree") || q.includes("stack") || q.includes("queue") || q.includes("dsa")) {
                 return "Stacks follow LIFO (O(1) push/pop), Queues follow FIFO, and balanced BSTs support O(log n) search, insert, and delete.";
             }
-            return "You can open the full AI Assistant tab for document-grounded Q&A and practice quiz generation across DS, SE, BDA, and AC courses!";
+            return "You can open the full AI Assistant tab for document-grounded Q&A and practice quiz generation across DS, SE, BDA, and ACP courses!";
         }
 
         if (aiForm && aiInput) {
