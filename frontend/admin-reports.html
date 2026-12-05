@@ -386,7 +386,7 @@
                             <option value="DS">DS — Data Science</option>
                             <option value="SE">SE — Software Engineering</option>
                             <option value="BDA">BDA — Business Data Analytics</option>
-                            <option value="ACP">ACP — Applied Computing</option>
+                            <option value="APC">APC — Applied Computing</option>
                         </select>
                     </div>
                 </div>
@@ -420,7 +420,7 @@
                             <option value="DS">DS</option>
                             <option value="SE">SE</option>
                             <option value="BDA">BDA</option>
-                            <option value="ACP">ACP</option>
+                            <option value="APC">APC</option>
                         </select>
                     </div>
                 </div>
@@ -467,7 +467,7 @@
 
             function normDept(code) {
                 const upper = String(code || "").trim().toUpperCase();
-                return upper === "ACP" ? "ACP" : upper;
+                return upper === "APC" ? "APC" : upper;
             }
 
             let flaggedReports = [
@@ -510,7 +510,7 @@
             ];
 
             let verifiedFiles = [
-                { id: 1, title: "Data Structures & Algorithms Midterm Notes", courseCode: "CS-201", department: "ACP", fileType: "pdf", sizeKb: 420, uploader: "Ayesha Khan (2024-ACP-12)" },
+                { id: 1, title: "Data Structures & Algorithms Midterm Notes", courseCode: "CS-201", department: "APC", fileType: "pdf", sizeKb: 420, uploader: "Ayesha Khan (2024-APC-12)" },
                 { id: 2, title: "Database Systems SQL Lab Manual", courseCode: "DS-302", department: "DS", fileType: "docx", sizeKb: 315, uploader: "Wajeeha (2025-DS-04)" },
                 { id: 3, title: "Software Process Models & Agile Slides", courseCode: "SE-104", department: "SE", fileType: "pptx", sizeKb: 780, uploader: "Hamza Ahmed (2024-SE-19)" },
                 { id: 4, title: "Business Predictive Analytics Past Paper 2025", courseCode: "BDA-210", department: "BDA", fileType: "pdf", sizeKb: 260, uploader: "Zainab Tariq (2024-BDA-08)" },

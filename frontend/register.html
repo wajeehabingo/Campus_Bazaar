@@ -553,7 +553,7 @@
                             <option value="DS">DS — Data Science</option>
                             <option value="SE">SE — Software Engineering</option>
                             <option value="BDA">BDA — Business Data Analytics</option>
-                            <option value="ACP">ACP — Applied Computing</option>
+                            <option value="APC">APC — Applied Computing</option>
                         </select>
                     </div>
                 </div>
@@ -620,7 +620,7 @@
                 female: "assets/female.jpg"
             };
 
-            const ALLOWED_DEPARTMENTS = ["DS", "SE", "BDA", "ACP"];
+            const ALLOWED_DEPARTMENTS = ["DS", "SE", "BDA", "APC"];
 
             const menuToggle = document.getElementById("menuToggle");
             const navLinks = document.getElementById("navLinks");
@@ -669,7 +669,7 @@
                     const fullName = String(document.getElementById("fullNameInput").value || "").trim();
                     const regNo = String(document.getElementById("idInput").value || "").trim().toUpperCase();
                     const rawDept = String(document.getElementById("departmentSelect").value || "").trim().toUpperCase();
-                    const department = rawDept === "ACP" ? "ACP" : rawDept;
+                    const department = rawDept === "APC" ? "APC" : rawDept;
                     const email = String(document.getElementById("emailInput").value || "").trim();
                     const gender = String(document.getElementById("genderSelect").value || "male");
                     const password = String(document.getElementById("passwordInput").value || "");
@@ -677,7 +677,7 @@
                     const submitBtn = document.getElementById("submitBtn");
 
                     if (!ALLOWED_DEPARTMENTS.includes(department)) {
-                        showRegisterError("Please select a valid department (DS, SE, BDA, or ACP).");
+                        showRegisterError("Please select a valid department (DS, SE, BDA, or APC).");
                         return;
                     }
 

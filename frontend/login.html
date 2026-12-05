@@ -588,12 +588,12 @@
 
             function normDept(code) {
                 const upper = String(code || "").trim().toUpperCase();
-                return upper === "ACP" ? "ACP" : upper;
+                return upper === "APC" ? "APC" : upper;
             }
 
             function inferDeptFromRegNo(regNo) {
                 const upper = String(regNo || "").toUpperCase();
-                if (upper.includes("-ACP-") || upper.includes("-ACP-")) return "ACP";
+                if (upper.includes("-APC-") || upper.includes("-APC-")) return "APC";
                 if (upper.includes("-BDA-")) return "BDA";
                 if (upper.includes("-SE-")) return "SE";
                 if (upper.includes("-DS-")) return "DS";

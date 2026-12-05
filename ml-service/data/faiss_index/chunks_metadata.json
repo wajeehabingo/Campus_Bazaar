@@ -2,14 +2,14 @@
   {
     "chunk_id": 0,
     "filename": "dsa_db_notes.pdf",
-    "department": "AC",
+    "department": "APC",
     "category": "Notes",
     "text": "Binary Search Trees allow O(log n) average search, insertion, and deletion when balanced."
   },
   {
     "chunk_id": 1,
     "filename": "dsa_db_notes.pdf",
-    "department": "AC",
+    "department": "APC",
     "category": "Notes",
     "text": "Normalization in relational databases reduces data redundancy through 1NF, 2NF, and 3NF."
   },
@@ -97,7 +97,7 @@
     "departments": [
       "DS",
       "BDA",
-      "AC",
+      "APC",
       "SE"
     ],
     "category": "Notes",
@@ -110,7 +110,7 @@
     "departments": [
       "DS",
       "BDA",
-      "AC",
+      "APC",
       "SE"
     ],
     "category": "Notes",
@@ -123,7 +123,7 @@
     "departments": [
       "DS",
       "BDA",
-      "AC",
+      "APC",
       "SE"
     ],
     "category": "Notes",
@@ -136,7 +136,7 @@
     "departments": [
       "DS",
       "BDA",
-      "AC",
+      "APC",
       "SE"
     ],
     "category": "Notes",
@@ -149,7 +149,7 @@
     "departments": [
       "DS",
       "BDA",
-      "AC",
+      "APC",
       "SE"
     ],
     "category": "Notes",
@@ -162,7 +162,7 @@
     "departments": [
       "DS",
       "BDA",
-      "AC",
+      "APC",
       "SE"
     ],
     "category": "Notes",
@@ -175,7 +175,7 @@
     "departments": [
       "DS",
       "BDA",
-      "AC",
+      "APC",
       "SE"
     ],
     "category": "Notes",
@@ -188,7 +188,7 @@
     "departments": [
       "DS",
       "BDA",
-      "AC",
+      "APC",
       "SE"
     ],
     "category": "Notes",
@@ -201,7 +201,7 @@
     "departments": [
       "DS",
       "BDA",
-      "AC",
+      "APC",
       "SE"
     ],
     "category": "Notes",
@@ -214,7 +214,7 @@
     "departments": [
       "DS",
       "BDA",
-      "AC",
+      "APC",
       "SE"
     ],
     "category": "Notes",
@@ -227,10 +227,30 @@
     "departments": [
       "DS",
       "BDA",
-      "AC",
+      "APC",
       "SE"
     ],
     "category": "Notes",
     "text": "1 2 (15) = 15 2 Scalar triple Product: If u, v and w are vectors in 3-space, then u · (v × w) is called scalar triple product of u, v and w. e.g. Find scalar triple product if u = 3i − 2j − 5k, v = i + 4j − 4k, w = 3j + 2k. u · (v × w) = ⃓⃓⃓⃓⃓⃓ 3 −2 −5 1 4 −4 0 3 2 ⃓⃓⃓⃓⃓⃓ = 3(8 + 12) + 2(2 + 0) − 5(3 − 0) = 60 + 4 − 15 = 49 Remark: (u · v) × w is not possible because we cannot form the cross product of a scalar and a vector. Theorem: i) Absolute value of the determinant det [︃u1 u2 v1 v2 ]︃ is equal to area of parallelogram in 2-space determined by the vectors u = (u1, u2) and v = (v1, v2). and 12 ii) Absolute value of the determinant det ⎡ ⎣ u1 u2 u3 v1 v2 v3 w1 w2 w3 ⎤ ⎦ is equal to the volume of parallelepiped in 3-space determined by the vectors u = (u1, u2, u3), v = (v1, v2, v3), and w = (w1, w2, w3). iii) If vectors u, v and w in 3-space have same initial point, then they lie in the same plane if and only if u · (v × w) = ⃓⃓⃓⃓⃓⃓ u1 u2 u3 v1 v2 v3 w1 w2 w3 ⃓⃓⃓⃓⃓⃓ = 0 13"
+  },
+  {
+    "chunk_id": 24,
+    "filename": "Searching Lecture 4.pptx",
+    "department": "DS",
+    "departments": [
+      "DS"
+    ],
+    "category": "Notes",
+    "text": "Searching in Data Structures Linear and Binary Search Algorithms What is Searching in Data Structures? Searching is the fundamental process of locating a specific element within a data collection. It's one of the most common operations performed in computing and is essential for efficient data retrieval. Success means finding the target element and returning its position. Failure indicates the element doesn't exist in the collection. Two Main Categories of Searching Sequential Search Examines elements one by one in order, starting from the beginning. This approach is straightforward and works with any data organization. No special data requirements Simple implementation Example: Linear Search Interval Search Divides data into intervals and eliminates portions that can't contain the target. This method is more efficient but requires sorted data. Requires sorted data structure Uses divide-and-conquer strategy Example: Binary Search Linear Search: The Sequential Approach Linear search is the simplest searching algorithm. It sequentially checks each element in the collection, starting from the first position, until it finds the target value or reaches the end of the list. Key Characteristics Works on both sorted and unsorted data No preprocessing required Simple to implement and understand Can be slow for large datasets This method is ideal when dealing with small datasets or when data cannot be sorted. Linear Search Algorithm Initialize Set index i = 0 to start at the beginning of the array 02 Iterate While i < n, check if the current element matches the target 01 03 Compare If element[i] == target, return the index i 04 Continue or Fail If not matched, increment i and repeat. If loop ends, return -1 Linear Search Time Complexity O(1) Best Case Target is at the first position—found immediately O(n) Worst Case Target is at the end or absent, checks all elements O(n) Average Case On average, approximately half the list is examined Binary Search: The Interval Approach Binary search is a highly efficient algorithm that uses a divide-and-conquer strategy. By repeatedly dividing the search interval in half, it quickly narrows down the location of the target element. How It Works Compare target with the middle element If equal, return the index If target is smaller, search the left half If target is larger, search the right half Repeat until found or interval is empty Binary Search Algorithm Initialize Pointers Set low = 0 and high = n - 1 to define search boundaries Calculate Middle While low ≤ high, compute mid = (low + high) / 2 Compare and Decide If arr[mid] == target, return mid. Otherwise, adjust boundaries Adjust Search Space If target < arr[mid], set high = mid - 1. Else, low = mid + 1 Complete or Fail Continue until found or low > high. Return -1 if not found Binary search time complexity O(1) Best Case Target found at middle position on first comparison O(log n) Worst Case Search space halved with each iteration until last element O(log n) Average Case Logarithmic performance makes it ideal for large datasets Performance Advantage:"
+  },
+  {
+    "chunk_id": 25,
+    "filename": "Searching Lecture 4.pptx",
+    "department": "DS",
+    "departments": [
+      "DS"
+    ],
+    "category": "Notes",
+    "text": "While low ≤ high, compute mid = (low + high) / 2 Compare and Decide If arr[mid] == target, return mid. Otherwise, adjust boundaries Adjust Search Space If target < arr[mid], set high = mid - 1. Else, low = mid + 1 Complete or Fail Continue until found or low > high. Return -1 if not found Binary search time complexity O(1) Best Case Target found at middle position on first comparison O(log n) Worst Case Search space halved with each iteration until last element O(log n) Average Case Logarithmic performance makes it ideal for large datasets Performance Advantage: For a dataset of 1 million elements, binary search requires at most 20 comparisons, while linear search could need 1 million comparisons in the worst case."
   }
 ]

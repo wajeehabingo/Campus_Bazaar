@@ -685,16 +685,16 @@
                     <div class="doc-selector-wrap">
                         <label for="docContextSelect">Department Scope:</label>
                         <select id="docContextSelect" class="doc-select">
-                            <option value="ALL">All Verified Course Notes (DS, SE, BDA, ACP)</option>
+                            <option value="ALL">All Verified Course Notes (DS, SE, BDA, APC)</option>
                             <option value="DS">DS — Data Science</option>
                             <option value="SE">SE — Software Engineering</option>
                             <option value="BDA">BDA — Business Data Analytics</option>
-                            <option value="ACP">ACP — Applied Computing</option>
+                            <option value="APC">APC — Applied Computing</option>
                         </select>
                     </div>
 
                     <div class="quick-prompts" id="quickPromptsBar">
-                        <button type="button" class="prompt-chip" data-dept="ACP" data-prompt="Summarize Linked Lists and time complexities">Summarize Linked Lists</button>
+                        <button type="button" class="prompt-chip" data-dept="APC" data-prompt="Summarize Linked Lists and time complexities">Summarize Linked Lists</button>
                         <button type="button" class="prompt-chip" data-dept="DS" data-prompt="Explain 1NF, 2NF, and 3NF database normalization">SQL Normalization</button>
                         <button type="button" class="prompt-chip" data-dept="SE" data-prompt="Compare Waterfall vs Agile sprints in software engineering">Waterfall vs Agile</button>
                     </div>
@@ -708,7 +708,7 @@
                             <div class="ai-avatar-icon">AI</div>
                             <div class="msg-bubble-content">
                                 <div class="msg-sender-title">Campus AI Assistant</div>
-                                Assalam-o-Alaikum! Select a department scope above or ask any question across <strong>DS</strong>, <strong>SE</strong>, <strong>BDA</strong>, and <strong>ACP</strong> study notes. Every answer includes verified repository source citations.
+                                Assalam-o-Alaikum! Select a department scope above or ask any question across <strong>DS</strong>, <strong>SE</strong>, <strong>BDA</strong>, and <strong>APC</strong> study notes. Every answer includes verified repository source citations.
                             </div>
                         </div>
                     </div>
@@ -730,7 +730,7 @@
                             <option value="DS">DS — Data Science</option>
                             <option value="SE">SE — Software Engineering</option>
                             <option value="BDA">BDA — Business Data Analytics</option>
-                            <option value="ACP">ACP — Applied Computing</option>
+                            <option value="APC">APC — Applied Computing</option>
                         </select>
                         <button type="submit" class="btn-ask" id="quizSubmitBtn" style="height: 42px;">Generate Quiz</button>
                     </form>
@@ -800,7 +800,7 @@
 
                 const userDept = userData.departmentCode || userData.department;
                 if (userDept) {
-                    const normalizedDept = userDept === "ACP" ? "ACP" : userDept;
+                    const normalizedDept = userDept === "APC" ? "APC" : userDept;
                     const quizDeptSelect = document.getElementById("quizDeptSelect");
                     if (quizDeptSelect) quizDeptSelect.value = normalizedDept;
                 }
@@ -854,10 +854,10 @@
             function formatCitations(rawSources) {
                 if (!Array.isArray(rawSources) || rawSources.length === 0) return [];
                 return rawSources.map(src => {
-                    if (typeof src === "string") return src.replace(/\bAC\b/g, "ACP");
+                    if (typeof src === "string") return src.replace(/\bAC\b/g, "APC");
                     const fname = src.filename || src.source || "Document";
                     const cleanDept = src.department
-                        ? String(src.department).replace(/\bAC\b/g, "ACP")
+                        ? String(src.department).replace(/\bAC\b/g, "APC")
                         : "";
                     const dept = cleanDept ? ` (${cleanDept})` : "";
                     const score = typeof src.score === "number" ? ` · ${Math.round(src.score * 100)}% match` : "";

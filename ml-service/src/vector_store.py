@@ -114,7 +114,7 @@ if __name__ == "__main__":
         "Binary Search Trees allow O(log n) average search, insertion, and deletion when balanced.",
         "Normalization in relational databases reduces data redundancy through 1NF, 2NF, and 3NF.",
     ]
-    added = add_document_chunks(sample_chunks, "dsa_db_notes.pdf", "AC", "Notes")
+    added = add_document_chunks(sample_chunks, "dsa_db_notes.pdf", "APC", "Notes")
     print(f"Indexed {added} chunks.")
     hits = search_similar_chunks("What is the time complexity of Binary Search Tree?", top_k=2)
     print("Top search result:", hits[0])

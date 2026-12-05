@@ -59,23 +59,23 @@ text,department,category
 "BUS211 Managerial Accounting practice quiz on marginal costing overhead allocation and cash budgets",BDA,Quiz Banks
 "BUS342 Marketing Management quiz bank brand equity consumer buying behavior and digital marketing",BDA,Quiz Banks
 "MA259 Quantitative Reasoning II and MA151 Business Mathematics II quiz bank annuities and matrices",BDA,Quiz Banks
-"CSC206 Theory of Automata deterministic finite automata DFA NFA regular expressions and Turing machines",AC,Notes
-"CSC207 Advanced Database Management Systems query optimization concurrency control ACID and indexing",AC,Notes
-"CSC301 Introduction to Human Computer Interaction usability heuristics wireframing UI UX evaluation",AC,Notes
-"CSC302 Computer Architecture instruction pipelining cache coherence RISC vs CISC and memory hierarchy",AC,Notes
-"CSC303 Compiler Construction lexical analysis parsing syntax trees semantic analysis and code generation",AC,Notes
-"CSC300 Operating Systems process scheduling deadlocks semaphores virtual memory paging and threads",AC,Notes
-"CSC205 Computer Organization and Assembly Language registers x86 assembly interrupts and ALU design",AC,Notes
-"CSC206 Theory of Automata mid semester past paper context free grammars pushdown automata pumping lemma",AC,Past Papers
-"CSC303 Compiler Construction final exam past paper LL1 LR parsers three address code optimization",AC,Past Papers
-"CSC302 Computer Architecture past examination paper cache hit miss ratio branch prediction and buses",AC,Past Papers
-"CSC207 Advanced Database Management Systems past paper two phase locking deadlock recovery and B+ trees",AC,Past Papers
-"CSC300 Operating Systems and CSC203 Computer Networks TCP IP subnetting CPU scheduling past paper",AC,Past Papers
-"CSC303 Compiler Construction mini programming language lexical analyzer and recursive descent parser project",AC,Projects
-"CSC301 Introduction to Human Computer Interaction accessible mobile app prototype and usability testing",AC,Projects
-"CSC203 Computer Networks Python socket programming local FTP server and TLS SMTP email client project",AC,Projects
-"CSC207 Advanced Database Management Systems distributed database partitioning and SQL indexing project",AC,Projects
-"CSC206 Theory of Automata quiz bank MCQs on Chomsky hierarchy Moore Mealy machines and decidability",AC,Quiz Banks
-"CSC302 Computer Architecture practice quiz on instruction cycle virtual addresses and RAID levels",AC,Quiz Banks
-"CSC303 Compiler Construction quiz bank regular grammars ambiguity left recursion and symbol tables",AC,Quiz Banks
-"CSC301 Introduction to Human Computer Interaction quiz bank Fitts law cognitive load and prototyping",AC,Quiz Banks
+"CSC206 Theory of Automata deterministic finite automata DFA NFA regular expressions and Turing machines",APC,Notes
+"CSC207 Advanced Database Management Systems query optimization concurrency control ACID and indexing",APC,Notes
+"CSC301 Introduction to Human Computer Interaction usability heuristics wireframing UI UX evaluation",APC,Notes
+"CSC302 Computer Architecture instruction pipelining cache coherence RISC vs CISC and memory hierarchy",APC,Notes
+"CSC303 Compiler Construction lexical analysis parsing syntax trees semantic analysis and code generation",APC,Notes
+"CSC300 Operating Systems process scheduling deadlocks semaphores virtual memory paging and threads",APC,Notes
+"CSC205 Computer Organization and Assembly Language registers x86 assembly interrupts and ALU design",APC,Notes
+"CSC206 Theory of Automata mid semester past paper context free grammars pushdown automata pumping lemma",APC,Past Papers
+"CSC303 Compiler Construction final exam past paper LL1 LR parsers three address code optimization",APC,Past Papers
+"CSC302 Computer Architecture past examination paper cache hit miss ratio branch prediction and buses",APC,Past Papers
+"CSC207 Advanced Database Management Systems past paper two phase locking deadlock recovery and B+ trees",APC,Past Papers
+"CSC300 Operating Systems and CSC203 Computer Networks TCP IP subnetting CPU scheduling past paper",APC,Past Papers
+"CSC303 Compiler Construction mini programming language lexical analyzer and recursive descent parser project",APC,Projects
+"CSC301 Introduction to Human Computer Interaction accessible mobile app prototype and usability testing",APC,Projects
+"CSC203 Computer Networks Python socket programming local FTP server and TLS SMTP email client project",APC,Projects
+"CSC207 Advanced Database Management Systems distributed database partitioning and SQL indexing project",APC,Projects
+"CSC206 Theory of Automata quiz bank MCQs on Chomsky hierarchy Moore Mealy machines and decidability",APC,Quiz Banks
+"CSC302 Computer Architecture practice quiz on instruction cycle virtual addresses and RAID levels",APC,Quiz Banks
+"CSC303 Compiler Construction quiz bank regular grammars ambiguity left recursion and symbol tables",APC,Quiz Banks
+"CSC301 Introduction to Human Computer Interaction quiz bank Fitts law cognitive load and prototyping",APC,Quiz Banks

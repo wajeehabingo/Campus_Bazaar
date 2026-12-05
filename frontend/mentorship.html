@@ -447,7 +447,7 @@
                 <button type="button" class="dept-tab" data-dept="DS">DS</button>
                 <button type="button" class="dept-tab" data-dept="SE">SE</button>
                 <button type="button" class="dept-tab" data-dept="BDA">BDA</button>
-                <button type="button" class="dept-tab" data-dept="ACP">ACP</button>
+                <button type="button" class="dept-tab" data-dept="APC">APC</button>
             </div>
         </div>
     </section>
@@ -480,14 +480,14 @@
 
             function normDept(code) {
                 const upper = String(code || "").trim().toUpperCase();
-                return upper === "ACP" ? "ACP" : upper;
+                return upper === "APC" ? "APC" : upper;
             }
 
             const deptNames = {
                 DS: "Data Science",
                 SE: "Software Engineering",
                 BDA: "Business Data Analytics",
-                ACP: "Applied Computing"
+                APC: "Applied Computing"
             };
 
             const fallbackMentors = [
@@ -521,7 +521,7 @@
                 {
                     name: "Prof. Sara Qureshi",
                     designation: "Assistant Professor",
-                    department: "ACP",
+                    department: "APC",
                     deptFull: "Applied Computing",
                     avatar: "assets/female m.jpg",
                     bio: "Teaches core data structures, algorithm complexity analysis, and object-oriented software implementation in C# and Python.",
@@ -539,7 +539,7 @@
                 {
                     name: "Prof. Hina Farooq",
                     designation: "Lecturer",
-                    department: "ACP",
+                    department: "APC",
                     deptFull: "Applied Computing",
                     avatar: "assets/female m.jpg",
                     bio: "Supervises applied computing labs covering computer networking protocols, web engineering, and clean system design.",

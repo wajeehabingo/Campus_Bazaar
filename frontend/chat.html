@@ -567,9 +567,9 @@
                         </li>
 
                         <li class="chat-item" data-channel="acp-dsa">
-                            <div class="group-tag-icon">ACP</div>
+                            <div class="group-tag-icon">APC</div>
                             <div class="chat-item-text">
-                                <h4>ACP — CS-201 DSA Room</h4>
+                                <h4>APC — CS-201 DSA Room</h4>
                                 <p>Linked list &amp; tree traversal dry runs</p>
                             </div>
                         </li>
@@ -590,7 +590,7 @@
                             <option value="ds-sem3">DS — Data Science Sem 3</option>
                             <option value="se-team">SE — SE Project Squad</option>
                             <option value="bda-group">BDA — Analytics Cohort</option>
-                            <option value="acp-dsa">ACP — CS-201 DSA Room</option>
+                            <option value="acp-dsa">APC — CS-201 DSA Room</option>
                         </select>
                     </div>
 
@@ -667,10 +667,10 @@
                     ]
                 },
                 "acp-dsa": {
-                    title: "ACP — CS-201 DSA Room",
-                    subtitle: "ACP Department • 24 Students Online",
+                    title: "APC — CS-201 DSA Room",
+                    subtitle: "APC Department • 24 Students Online",
                     messages: [
-                        { sender: "Ayesha Khan (2024-ACP-12)", avatar: "assets/female.jpg", text: "Check the CS-201 Midterm Notes in Resources—it has full pointer traces for doubly linked lists.", time: "6:15 PM", outbound: false }
+                        { sender: "Ayesha Khan (2024-APC-12)", avatar: "assets/female.jpg", text: "Check the CS-201 Midterm Notes in Resources—it has full pointer traces for doubly linked lists.", time: "6:15 PM", outbound: false }
                     ]
                 }
             };
@@ -681,8 +681,8 @@
             // Migrate legacy 'ac-dsa' local cache key to 'acp-dsa' if present
             if (savedThreads["ac-dsa"] && !savedThreads["acp-dsa"]) {
                 savedThreads["acp-dsa"] = {
-                    title: "ACP — CS-201 DSA Room",
-                    subtitle: "ACP Department • 24 Students Online",
+                    title: "APC — CS-201 DSA Room",
+                    subtitle: "APC Department • 24 Students Online",
                     messages: savedThreads["ac-dsa"].messages || defaultChannels["acp-dsa"].messages
                 };
                 delete savedThreads["ac-dsa"];

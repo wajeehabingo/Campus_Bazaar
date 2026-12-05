@@ -976,7 +976,7 @@
                                     <div class="resource-type-tag">PDF</div>
                                     <div class="resource-details">
                                         <h4>Data Structures &amp; Algorithms Lecture Notes</h4>
-                                        <p>ACP Dept &bull; CS-201 &bull; 420 KB &bull; 2 days ago</p>
+                                        <p>APC Dept &bull; CS-201 &bull; 420 KB &bull; 2 days ago</p>
                                     </div>
                                 </div>
                                 <a href="resource-details.html" class="btn-view-res">View File</a>
@@ -1023,7 +1023,7 @@
                                 <option value="DS">DS</option>
                                 <option value="SE">SE</option>
                                 <option value="BDA">BDA</option>
-                                <option value="ACP">ACP</option>
+                                <option value="APC">APC</option>
                             </select>
                         </div>
 
@@ -1072,7 +1072,7 @@
                 DS: "Data Science",
                 SE: "Software Engineering",
                 BDA: "Business Data Analytics",
-                ACP: "Applied Computing"
+                APC: "Applied Computing"
             };
 
             const fallbackAnnouncements = [
@@ -1096,7 +1096,7 @@
                 },
                 {
                     date: "November 14, 2026",
-                    department: "ACP",
+                    department: "APC",
                     title: "DSA Coding Clinic",
                     body: "Peer tutoring for CS-201 trees and graph algorithms every Wednesday."
                 }
@@ -1104,7 +1104,7 @@
 
             function normDept(code) {
                 const upper = String(code || "").trim().toUpperCase();
-                return upper === "ACP" ? "ACP" : upper;
+                return upper === "APC" ? "APC" : upper;
             }
 
             // Mobile navigation toggle

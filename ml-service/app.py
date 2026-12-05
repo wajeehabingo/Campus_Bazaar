@@ -17,7 +17,7 @@ from chunker import chunk_text
 from classifier import predict_tags
 from rag_engine import generate_rag_answer
 from text_extractor import extract_text_from_file
-from vector_store import add_document_chunks, load_or_create_index
+from vector_store import add_document_chunks, load_or_create_index, search_similar_chunks
 
 app = FastAPI(
     title="Campus Bazaar AI & ML Microservice",
@@ -36,6 +36,11 @@ app.add_middleware(
 ALLOWED_EXTENSIONS = {".pdf", ".docx", ".pptx", ".txt"}
 
 
+def normalize_dept_code(code: str) -> str:
+    clean = code.strip().upper()
+    return "APC" if clean == "APC" else clean
+
+
 class AskRequest(BaseModel):
     question: str
     department: Optional[str] = "ALL"
@@ -45,6 +50,12 @@ class AskRequest(BaseModel):
 class TextTagRequest(BaseModel):
     title: str
     description: Optional[str] = ""
+
+
+class DuplicateCheckRequest(BaseModel):
+    text: Optional[str] = ""
+    filename: Optional[str] = ""
+    threshold: Optional[float] = 0.88
 
 
 @app.get("/")
@@ -63,7 +74,36 @@ def predict_tags_from_text(payload: TextTagRequest):
     combined_text = f"{payload.title} {payload.description}".strip()
     if not combined_text:
         raise HTTPException(status_code=400, detail="Title or description is required.")
-    return predict_tags(combined_text)
+    res = predict_tags(combined_text)
+    res["department"] = normalize_dept_code(res["department"])
+    res["departments"] = [normalize_dept_code(d) for d in res["departments"]]
+    if "APC" in res.get("department_scores", {}):
+        res["department_scores"]["APC"] = res["department_scores"].pop("APC")
+    return res
+
+
+@app.post("/check-duplicate")
+def check_semantic_duplicate(payload: DuplicateCheckRequest):
+    query_text = (payload.text or payload.filename or "").strip()
+    if not query_text:
+        raise HTTPException(status_code=400, detail="Text or filename is required for duplicate check.")
+
+    matches = search_similar_chunks(query=query_text[:1000], top_k=1)
+    if matches and matches[0]["score"] >= (payload.threshold or 0.88):
+        top = matches[0]
+        return {
+            "is_duplicate": True,
+            "similarity_score": top["score"],
+            "matched_filename": top["filename"],
+            "matched_department": normalize_dept_code(top["department"]),
+        }
+
+    return {
+        "is_duplicate": False,
+        "similarity_score": matches[0]["score"] if matches else 0.0,
+        "matched_filename": None,
+        "matched_department": None,
+    }
 
 
 @app.post("/analyze-upload")
@@ -93,10 +133,16 @@ async def analyze_and_index_upload(
     classification_input = f"{title} {file.filename} {extracted_text[:2000]}".strip()
     predictions = predict_tags(classification_input)
 
+    pred_dept = normalize_dept_code(predictions["department"])
+    pred_depts = [normalize_dept_code(d) for d in predictions["departments"]]
+    dept_scores = dict(predictions["department_scores"])
+    if "APC" in dept_scores:
+        dept_scores["APC"] = dept_scores.pop("APC")
+
     if department.strip():
-        final_depts = [d.strip().upper() for d in department.split(",") if d.strip()]
+        final_depts = [normalize_dept_code(d) for d in department.split(",") if d.strip()]
     else:
-        final_depts = predictions["departments"]
+        final_depts = pred_depts
 
     final_cat = category.strip() if category.strip() else predictions["category"]
 
@@ -110,10 +156,10 @@ async def analyze_and_index_upload(
 
     return {
         "filename": file.filename,
-        "predicted_department": predictions["department"],
-        "predicted_departments": predictions["departments"],
+        "predicted_department": pred_dept,
+        "predicted_departments": pred_depts,
         "department_confidence": predictions["department_confidence"],
-        "department_scores": predictions["department_scores"],
+        "department_scores": dept_scores,
         "predicted_category": predictions["category"],
         "category_confidence": predictions["category_confidence"],
         "assigned_departments": final_depts,
@@ -127,7 +173,11 @@ def ask_ai_assistant(payload: AskRequest):
     if not payload.question.strip():
         raise HTTPException(status_code=400, detail="Question cannot be empty.")
 
-    dept_filter = None if not payload.department or payload.department.upper() == "ALL" else payload.department
+    dept_filter = (
+        None
+        if not payload.department or payload.department.upper() == "ALL"
+        else normalize_dept_code(payload.department)
+    )
     result = generate_rag_answer(
         user_question=payload.question,
         department_filter=dept_filter,

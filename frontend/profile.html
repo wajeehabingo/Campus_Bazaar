@@ -746,16 +746,16 @@
                 DS: "Data Science",
                 SE: "Software Engineering",
                 BDA: "Business Data Analytics",
-                ACP: "Applied Computing"
+                APC: "Applied Computing"
             };
 
             function normDept(code) {
                 const upper = String(code || "").trim().toUpperCase();
-                return upper === "ACP" ? "ACP" : upper;
+                return upper === "APC" ? "APC" : upper;
             }
 
             const fallbackUploads = [
-                { title: "Data Structures Linked Lists Notes", courseCode: "CS-201", department: "ACP", fileType: "PDF", sizeKb: 420, date: "2026-11-16", status: "Verified (<1MB)" },
+                { title: "Data Structures Linked Lists Notes", courseCode: "CS-201", department: "APC", fileType: "PDF", sizeKb: 420, date: "2026-11-16", status: "Verified (<1MB)" },
                 { title: "SQL Joins & Normalization Manual", courseCode: "DS-302", department: "DS", fileType: "DOCX", sizeKb: 315, date: "2026-11-12", status: "Verified (<1MB)" },
                 { title: "Agile Sprint Planning Deck", courseCode: "SE-104", department: "SE", fileType: "PPTX", sizeKb: 690, date: "2026-11-05", status: "Verified (<1MB)" }
             ];

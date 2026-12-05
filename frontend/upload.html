@@ -582,7 +582,7 @@
                                 <option value="DS">DS — Data Science</option>
                                 <option value="SE">SE — Software Engineering</option>
                                 <option value="BDA">BDA — Business Data Analytics</option>
-                                <option value="ACP">ACP — Applied Computing</option>
+                                <option value="APC">APC — Applied Computing</option>
                             </select>
                         </div>
                     </div>
@@ -686,7 +686,7 @@
                     if (dupData.is_duplicate) {
                         const pct = Math.round((dupData.similarity_score || 0) * 100);
                         showAlert(
-                            `<strong>Semantic Duplicate Notice (${pct}% match):</strong> A similar file (<code>${dupData.matched_filename}</code> in <strong>${dupData.matched_department || "ACP"}</strong>) is already indexed. You can still proceed if this is a distinct edition.`,
+                            `<strong>Semantic Duplicate Notice (${pct}% match):</strong> A similar file (<code>${dupData.matched_filename}</code> in <strong>${dupData.matched_department || "APC"}</strong>) is already indexed. You can still proceed if this is a distinct edition.`,
                             "moderation"
                         );
                     }
@@ -948,7 +948,7 @@
                 const userDept = userData.departmentCode || userData.department;
                 if (userDept) {
                     const deptSelect = document.getElementById("deptSelect");
-                    if (deptSelect) deptSelect.value = userDept === "ACP" ? "ACP" : userDept;
+                    if (deptSelect) deptSelect.value = userDept === "APC" ? "APC" : userDept;
                 }
             }
 

@@ -9,13 +9,13 @@ const DEPARTMENTS = [
   { code: "DS", name: "Data Science" },
   { code: "SE", name: "Software Engineering" },
   { code: "BDA", name: "Business Data Analytics" },
-  { code: "ACP", name: "Applied Computing" },
+  { code: "APC", name: "Applied Computing" },
 ];
 
 function normalizeDeptCode(code) {
   if (!code) return "";
   const upper = String(code).trim().toUpperCase();
-  return upper === "ACP" ? "ACP" : upper;
+  return upper === "APC" ? "APC" : upper;
 }
 
 function getAuthToken() {
