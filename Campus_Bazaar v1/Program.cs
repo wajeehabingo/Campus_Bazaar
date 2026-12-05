@@ -25,8 +25,8 @@ builder.Services.AddHttpClient<Campus_Bazaar_v1.Services.PythonAnalyticsService>
     client.Timeout = TimeSpan.FromSeconds(5);
 });
 
-// Register Controllers
-builder.Services.AddControllers();
+// Register Controllers and MVC Views
+builder.Services.AddControllersWithViews();
 
 // Configure CORS for Frontend (http://localhost:5500)
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>();
@@ -112,5 +112,9 @@ app.Use(async (context, next) =>
 app.UseAuthorization();
 
 app.MapControllers();
+
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();
