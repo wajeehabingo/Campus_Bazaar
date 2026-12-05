@@ -42,6 +42,33 @@ public class DuplicateCheckResultDto
     public bool ServiceAvailable { get; set; } = true;
 }
 
+public class ModerationRequestDto
+{
+    [JsonPropertyName("text")]
+    public string Text { get; set; } = string.Empty;
+}
+
+public class ModerationResponseDto
+{
+    [JsonPropertyName("isAppropriate")]
+    public bool IsAppropriate { get; set; } = true;
+
+    [JsonPropertyName("flagReason")]
+    public string? FlagReason { get; set; }
+
+    [JsonPropertyName("confidence")]
+    public double Confidence { get; set; }
+
+    [JsonPropertyName("isSpam")]
+    public bool IsSpam { get; set; }
+
+    [JsonPropertyName("classificationLabel")]
+    public string ClassificationLabel { get; set; } = "Clean";
+
+    [JsonPropertyName("serviceAvailable")]
+    public bool ServiceAvailable { get; set; } = true;
+}
+
 public class PythonAnalyticsService
 {
     private readonly HttpClient _httpClient;
@@ -98,6 +125,74 @@ public class PythonAnalyticsService
                 IsDuplicate = false,
                 SimilarityScore = 0,
                 Reason = "Python service offline; fallback to SHA-256 duplicate check.",
+                ServiceAvailable = false
+            };
+        }
+    }
+
+    public async Task<ModerationResponseDto> ModerateMessageAsync(
+        string text,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            using var response = await _httpClient.PostAsJsonAsync(
+                "/api/moderate",
+                new ModerationRequestDto { Text = text },
+                cancellationToken);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogWarning(
+                    "Python moderation endpoint returned HTTP {StatusCode}; allowing message with fallback.",
+                    (int)response.StatusCode);
+
+                return new ModerationResponseDto
+                {
+                    IsAppropriate = true,
+                    IsSpam = false,
+                    Confidence = 0,
+                    ClassificationLabel = "Clean",
+                    FlagReason = "Moderation service unavailable (fallback).",
+                    ServiceAvailable = false
+                };
+            }
+
+            var result = await response.Content.ReadFromJsonAsync<ModerationResponseDto>(
+                cancellationToken: cancellationToken);
+
+            if (result == null)
+            {
+                return new ModerationResponseDto
+                {
+                    IsAppropriate = true,
+                    IsSpam = false,
+                    Confidence = 0,
+                    ClassificationLabel = "Clean",
+                    ServiceAvailable = false
+                };
+            }
+
+            if (string.IsNullOrWhiteSpace(result.ClassificationLabel))
+            {
+                if (result.IsSpam) result.ClassificationLabel = "Spam";
+                else if (!result.IsAppropriate) result.ClassificationLabel = "Inappropriate";
+                else result.ClassificationLabel = "Clean";
+            }
+
+            result.ServiceAvailable = true;
+            return result;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException)
+        {
+            _logger.LogWarning(ex, "Python moderation service offline at /api/moderate; applying safe fallback.");
+            return new ModerationResponseDto
+            {
+                IsAppropriate = true,
+                IsSpam = false,
+                Confidence = 0,
+                ClassificationLabel = "Clean",
+                FlagReason = "Python moderation service offline (safe fallback).",
                 ServiceAvailable = false
             };
         }
