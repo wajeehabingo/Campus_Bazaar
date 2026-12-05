@@ -17,6 +17,13 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 
 // Register Application Services
 builder.Services.AddSingleton<JwtTokenService>();
+var pythonBaseUrl = builder.Configuration["PythonAnalytics:BaseUrl"] ?? "http://localhost:8000";
+
+builder.Services.AddHttpClient<Campus_Bazaar_v1.Services.PythonAnalyticsService>(client =>
+{
+    client.BaseAddress = new Uri(pythonBaseUrl);
+    client.Timeout = TimeSpan.FromSeconds(5);
+});
 
 // Register Controllers
 builder.Services.AddControllers();
