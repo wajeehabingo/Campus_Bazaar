@@ -63,8 +63,7 @@ document.addEventListener("DOMContentLoaded", function () {
         currentPage === "" ||
         currentPage === "index.html" ||
         currentPage === "home page.html" ||
-        currentPage === "login.html" ||
-        currentPage === "register.html";
+        currentPage === "login.html";
     const isFullAiPage = currentPage === "ai-assistant.html";
 
     const globalWidgetStyles = document.createElement("style");

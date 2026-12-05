@@ -1,3 +1,8 @@
+-- =========================================================================
+-- 03_AddConstraints.sql
+-- Adds PKs, Unique constraints, Defaults, Checks, and Foreign Keys
+-- =========================================================================
+
 USE [CampusBazaarDb];
 GO
 
@@ -26,8 +31,8 @@ GO
 -- Check Constraints
 ALTER TABLE dbo.Users ADD CONSTRAINT CK_Users_Role CHECK ([Role] IN (N'Student', N'Mentor', N'Admin'));
 ALTER TABLE dbo.Users ADD CONSTRAINT CK_Users_AccountStatus CHECK (AccountStatus IN (N'Active', N'Suspended'));
-ALTER TABLE dbo.Resources ADD CONSTRAINT CK_Resources_Status CHECK ([Status] IN (N'Published', N'Flagged', N'Draft'));
-ALTER TABLE dbo.Resources ADD CONSTRAINT CK_Resources_FileSize CHECK (FileSize > 0);
+ALTER TABLE dbo.Resources ADD CONSTRAINT CK_Resources_Status CHECK ([Status] IN (N'Published', N'Flagged'));
+ALTER TABLE dbo.Resources ADD CONSTRAINT CK_Resources_FileSize CHECK (FileSize > 0 AND FileSize <= 1048576);
 GO
 
 -- Foreign Keys
