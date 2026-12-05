@@ -3,7 +3,11 @@ using System.Security.Cryptography;
 using System.Text;
 using Campus_Bazaar_v1.Data;
 using Campus_Bazaar_v1.DTOs;
+using Campus_Bazaar_v1.Mappers;
 using Campus_Bazaar_v1.Models;
+using CampusBazaar.DSA.DataStructures;
+using CampusBazaar.DSA.Models;
+using CampusBazaar.DSA.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
@@ -58,6 +62,11 @@ namespace Campus_Bazaar_v1.Controllers
                 sortBy,
                 cancellationToken);
 
+            // Live SQL Server DTOs translated into pure DSA models
+            List<ResourceItem> dsaItems = items.ToResourceItems();
+
+            // TODO: Pass `dsaItems` into your CampusBazaar.DSA discovery/sorting service if needed
+
             return Ok(ApiResponse<List<ResourceResponseDto>>.SuccessResult(
                 items,
                 "Resources retrieved successfully."
@@ -83,8 +92,33 @@ namespace Campus_Bazaar_v1.Controllers
                 sortBy,
                 cancellationToken);
 
+            // Live SQL Server DTOs translated into pure DSA models
+            List<ResourceItem> dsaItems = items.ToResourceItems();
+
+            var discoveryService = new ResourceDiscoveryService(new ResourceRepository(), new Trie());
+            foreach (var dsaItem in dsaItems)
+            {
+                discoveryService.AddResource(dsaItem);
+            }
+
+            List<ResourceItem> processedDsaItems = !string.IsNullOrWhiteSpace(searchTerm)
+                ? discoveryService.SearchByTitlePrefix(searchTerm)
+                : dsaItems;
+
+            if (string.Equals(sortBy?.Trim(), "downloads", StringComparison.OrdinalIgnoreCase))
+            {
+                processedDsaItems = discoveryService.FilterAndSortByDownloads(
+                    processedDsaItems,
+                    fileType: fileType);
+            }
+
+            var matchedIds = processedDsaItems.Select(x => x.Id).ToHashSet();
+            var finalItems = !string.IsNullOrWhiteSpace(searchTerm)
+                ? items.Where(dto => matchedIds.Contains(dto.ResourceId)).ToList()
+                : items;
+
             return Ok(ApiResponse<List<ResourceResponseDto>>.SuccessResult(
-                items,
+                finalItems,
                 "Filtered resources retrieved successfully."
             ));
         }
