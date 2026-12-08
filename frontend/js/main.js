@@ -63,7 +63,12 @@ document.addEventListener("DOMContentLoaded", function () {
         currentPage === "" ||
         currentPage === "index.html" ||
         currentPage === "home page.html" ||
+<<<<<<< HEAD
         currentPage === "login.html";
+=======
+        currentPage === "login.html" ||
+        currentPage === "register.html";
+>>>>>>> 71a9da39de06481d26c30edff9c87f5cf4183284
     const isFullAiPage = currentPage === "ai-assistant.html";
 
     const globalWidgetStyles = document.createElement("style");
@@ -301,7 +306,11 @@ document.addEventListener("DOMContentLoaded", function () {
             <div class="cb-ai-header">
                 <div>
                     <div class="cb-ai-header-title">Campus Bazaar AI</div>
+<<<<<<< HEAD
                     <div class="cb-ai-header-sub">DS &bull; SE &bull; BDA &bull; APC Study Helper</div>
+=======
+                    <div class="cb-ai-header-sub">DS &bull; SE &bull; BDA &bull; AC Study Helper</div>
+>>>>>>> 71a9da39de06481d26c30edff9c87f5cf4183284
                 </div>
                 <button type="button" class="cb-ai-close" id="cbAiCloseBtn" aria-label="Close AI chat">&times;</button>
             </div>
@@ -358,7 +367,11 @@ document.addEventListener("DOMContentLoaded", function () {
             if (q.includes("tree") || q.includes("stack") || q.includes("queue") || q.includes("dsa")) {
                 return "Stacks follow LIFO (O(1) push/pop), Queues follow FIFO, and balanced BSTs support O(log n) search, insert, and delete.";
             }
+<<<<<<< HEAD
             return "You can open the full AI Assistant tab for document-grounded Q&A and practice quiz generation across DS, SE, BDA, and APC courses!";
+=======
+            return "You can open the full AI Assistant tab for document-grounded Q&A and practice quiz generation across DS, SE, BDA, and AC courses!";
+>>>>>>> 71a9da39de06481d26c30edff9c87f5cf4183284
         }
 
         if (aiForm && aiInput) {
@@ -373,7 +386,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 const baseUrl = (typeof APP_CONFIG !== "undefined" && APP_CONFIG.API_BASE_URL)
                     ? APP_CONFIG.API_BASE_URL
+<<<<<<< HEAD
                     : "https://localhost:7195";
+=======
+                    : "http://localhost:5195";
+>>>>>>> 71a9da39de06481d26c30edff9c87f5cf4183284
 
                 try {
                     const token = sessionStorage.getItem("campus_bazaar_token");

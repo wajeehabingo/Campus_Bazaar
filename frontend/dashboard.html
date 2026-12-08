@@ -869,7 +869,11 @@
             <!-- DIAGNOSTIC HEALTH CHECK BAR (DAY 5) -->
 
             <div class="health-bar">
+<<<<<<< HEAD
                 <span class="health-label">System Connectivity (https://localhost:7195):</span>
+=======
+                <span class="health-label">System Connectivity (http://localhost:5195):</span>
+>>>>>>> 71a9da39de06481d26c30edff9c87f5cf4183284
                 <div class="health-pills">
                     <span id="apiHealthPill" class="health-pill">
                         <span class="health-dot"></span>
@@ -1114,7 +1118,11 @@
 
                     const baseUrl = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.API_BASE_URL)
                         ? APP_CONFIG.API_BASE_URL
+<<<<<<< HEAD
                         : 'https://localhost:7195';
+=======
+                        : 'http://localhost:5195';
+>>>>>>> 71a9da39de06481d26c30edff9c87f5cf4183284
 
                     // Diagnostic Health Check (GET /api/health & GET /api/health/database)
                     async function checkSystemHealth() {
@@ -1130,7 +1138,11 @@
                             const apiRes = await fetch(`${baseUrl}/api/health`);
                             if (apiRes.ok) {
                                 if (apiPill) apiPill.className = 'health-pill online';
+<<<<<<< HEAD
                                 if (apiText) apiText.textContent = 'API: Connected (7195)';
+=======
+                                if (apiText) apiText.textContent = 'API: Connected (5195)';
+>>>>>>> 71a9da39de06481d26c30edff9c87f5cf4183284
                             } else {
                                 throw new Error('API unhealthy');
                             }

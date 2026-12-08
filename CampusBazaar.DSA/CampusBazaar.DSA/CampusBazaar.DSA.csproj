@@ -2,7 +2,12 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
+<<<<<<< HEAD
     <TargetFramework>net8.0</TargetFramework>
+=======
+    
+	  <TargetFramework>net8.0</TargetFramework>
+>>>>>>> 71a9da39de06481d26c30edff9c87f5cf4183284
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>

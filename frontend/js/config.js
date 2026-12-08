@@ -1,6 +1,10 @@
 
 const APP_CONFIG = {
+<<<<<<< HEAD
     API_BASE_URL: "https://localhost:7195",
+=======
+    API_BASE_URL: "http://localhost:5195",
+>>>>>>> 71a9da39de06481d26c30edff9c87f5cf4183284
     ENDPOINTS: {
         RESOURCES: "/api/resources",
         AUTH_LOGIN: "/api/auth/login",
