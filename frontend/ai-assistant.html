@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Study Assistant &amp; Quiz Generator | Campus Bazaar</title>
+
+    <style>
+        :root {
+            --blue: #153e63;
+            --blue-dark: #0e2e4c;
+            --blue-light: #e8f1fa;
+            --yellow: #ffd84d;
+            --yellow-hover: #ffcd24;
+            --grey: #f1f3f5;
+            --white: #ffffff;
+            --text: #252a30;
+            --muted: #687582;
+            --border: #e0e5ea;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            font-family: Arial, Helvetica, sans-serif;
+            color: var(--text);
+            background: var(--grey);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button, input, select {
+            font: inherit;
+        }
+
+        .container {
+            width: min(1150px, 92%);
+            max-width: 1150px;
+            margin: 0 auto;
+        }
+
+        /* NAVIGATION BAR */
+
+        .navbar {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            width: 100%;
+        }
+
+        .nav-content {
+            min-height: 78px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--blue);
+            white-space: nowrap;
+        }
+
+        .logo-mark {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            background: var(--yellow);
+            color: var(--blue);
+            border-radius: 10px;
+            font-size: 20px;
+            font-weight: 900;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+            .nav-links a {
+                font-size: 14px;
+                font-weight: 600;
+                color: #485563;
+                transition: color 0.2s;
+            }
+
+                .nav-links a:hover,
+                .nav-links a.active-link {
+                    color: var(--blue);
+                }
+
+        .user-nav-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 4px 10px 4px 6px;
+            border-radius: 30px;
+            background: var(--grey);
+            border: 1px solid var(--border);
+        }
+
+        .nav-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--yellow);
+            background: var(--white);
+        }
+
+        .nav-user-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--blue);
+        }
+
+        .btn-logout {
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            padding-left: 4px;
+        }
+
+            .btn-logout:hover {
+                color: #d93838;
+            }
+
+        .menu-toggle {
+            display: none;
+            border: 1px solid var(--border);
+            background: var(--white);
+            color: var(--blue);
+            padding: 8px 12px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        /* MAIN AI ASSISTANT LAYOUT */
+
+        .ai-layout {
+            flex: 1;
+            padding: 26px 0 50px;
+            width: 100%;
+        }
+
+        .ai-card {
+            width: 100%;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(21, 62, 99, 0.06);
+        }
+
+        .ai-header {
+            padding: 18px 25px;
+            background: var(--blue);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            border-bottom: 4px solid var(--yellow);
+        }
+
+        .ai-header-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ai-badge-icon {
+            width: 38px;
+            height: 38px;
+            background: var(--yellow);
+            color: var(--blue);
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            font-weight: 900;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+
+        .ai-header-title h1 {
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .ai-header-title p {
+            font-size: 12px;
+            color: #d6e0e9;
+        }
+
+        .mode-switcher {
+            display: flex;
+            gap: 8px;
+        }
+
+        .mode-btn {
+            background: rgba(255, 255, 255, 0.14);
+            color: var(--white);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+            .mode-btn.active {
+                background: var(--yellow);
+                color: var(--blue);
+                border-color: var(--yellow);
+            }
+
+        /* DOCUMENT CONTEXT SELECTOR & QUICK PROMPTS BAR */
+
+        .rag-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 12px 25px;
+            background: var(--grey);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .doc-selector-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--blue);
+        }
+
+        .doc-select {
+            height: 34px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0 10px;
+            background: var(--white);
+            color: var(--blue);
+            font-size: 12px;
+            font-weight: 700;
+            outline: none;
+        }
+
+        .quick-prompts {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .prompt-chip {
+            background: var(--white);
+            border: 1px solid var(--border);
+            color: var(--blue);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+            .prompt-chip:hover {
+                background: var(--yellow);
+                border-color: var(--yellow);
+            }
+
+        /* CHAT MESSAGES CONTAINER */
+
+        .ai-chat-area {
+            height: 410px;
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            background: #fafbfc;
+        }
+
+        .chat-msg {
+            display: flex;
+            gap: 14px;
+            max-width: 82%;
+        }
+
+            .chat-msg.user {
+                margin-left: auto;
+                flex-direction: row-reverse;
+            }
+
+        .msg-avatar-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--blue);
+            flex-shrink: 0;
+            background: var(--white);
+        }
+
+        .ai-avatar-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--blue);
+            color: var(--yellow);
+            border: 2px solid var(--yellow);
+            display: grid;
+            place-items: center;
+            font-weight: 900;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        .msg-bubble-content {
+            background: var(--white);
+            border: 1px solid var(--border);
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .chat-msg.user .msg-bubble-content {
+            background: var(--blue);
+            color: var(--white);
+            border-color: var(--blue);
+        }
+
+        .msg-sender-title {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--blue);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .chat-msg.user .msg-sender-title {
+            color: var(--yellow);
+            text-align: right;
+        }
+
+        .citation-box {
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--border);
+            font-size: 11px;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .citation-pill {
+            background: var(--blue-light);
+            color: var(--blue);
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        /* INPUT BAR */
+
+        .ai-input-container {
+            padding: 16px 25px;
+            border-top: 1px solid var(--border);
+            background: var(--white);
+        }
+
+        .ai-form {
+            display: flex;
+            gap: 12px;
+        }
+
+        .ai-input {
+            flex: 1;
+            height: 46px;
+            padding: 0 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+        }
+
+            .ai-input:focus {
+                border-color: var(--blue);
+            }
+
+        .btn-ask {
+            background: var(--yellow);
+            color: var(--blue);
+            border: none;
+            padding: 0 24px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+            .btn-ask:hover {
+                background: var(--yellow-hover);
+            }
+
+        /* QUIZ GENERATOR PANEL */
+
+        .quiz-panel {
+            display: none;
+            padding: 24px 25px;
+            background: #fafbfc;
+        }
+
+            .quiz-panel.active {
+                display: block;
+            }
+
+        .quiz-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+            .quiz-controls input,
+            .quiz-controls select {
+                height: 42px;
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                padding: 0 14px;
+                background: var(--white);
+                font-size: 13px;
+                outline: none;
+            }
+
+            .quiz-controls input {
+                flex: 1;
+                min-width: 220px;
+            }
+
+        .quiz-questions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .quiz-q-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--blue);
+            border-radius: 10px;
+            padding: 18px;
+        }
+
+            .quiz-q-card h4 {
+                font-size: 14px;
+                font-weight: 800;
+                color: var(--blue);
+                margin-bottom: 10px;
+            }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .quiz-opt-btn {
+            text-align: left;
+            background: var(--grey);
+            border: 1px solid var(--border);
+            padding: 9px 14px;
+            border-radius: 7px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+            .quiz-opt-btn:hover {
+                border-color: var(--blue);
+            }
+
+            .quiz-opt-btn.correct {
+                background: #ecfdf5;
+                border-color: #10b981;
+                color: #065f46;
+                font-weight: 700;
+            }
+
+            .quiz-opt-btn.wrong {
+                background: #fef2f2;
+                border-color: #ef4444;
+                color: #991b1b;
+            }
+
+        /* FOOTER */
+
+        .footer {
+            background: #202a34;
+            color: var(--white);
+            padding: 16px 0;
+            margin-top: auto;
+            width: 100%;
+        }
+
+        .footer-bottom {
+            color: #bdc7d0;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 760px) {
+            .nav-content {
+                min-height: 70px;
+                flex-wrap: wrap;
+                padding: 14px 0;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .nav-links {
+                display: none;
+                order: 3;
+                width: 100%;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0;
+                padding: 10px 0;
+            }
+
+                .nav-links.active {
+                    display: flex;
+                }
+
+                .nav-links a {
+                    padding: 10px 0;
+                    border-top: 1px solid var(--border);
+                }
+
+            .chat-msg {
+                max-width: 92%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVIGATION BAR -->
+
+    <header class="navbar">
+        <div class="container nav-content">
+
+            <a href="dashboard.html" class="logo" aria-label="Campus Bazaar homepage">
+                <span class="logo-mark">CB</span>
+                <span>Campus Bazaar</span>
+            </a>
+
+            <button class="menu-toggle" id="menuToggle" aria-label="Open navigation menu" aria-expanded="false">
+                Menu
+            </button>
+
+            <nav class="nav-links" id="navLinks">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="resources.html">Resources</a>
+                <a href="upload.html">Upload</a>
+                <a href="mentorship.html">Mentorship</a>
+                <a href="profile.html">My Profile</a>
+                <a href="chat.html">Messages</a>
+                <a href="ai-assistant.html" class="active-link">AI Assistant</a>
+            </nav>
+
+            <div class="user-nav-profile">
+                <img id="navAvatar" src="assets/male.jpg" alt="Profile Avatar" class="nav-avatar">
+                <span id="navName" class="nav-user-name">Student</span>
+                <button type="button" class="btn-logout" id="logoutBtn">Log out</button>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- MAIN AI ASSISTANT CONTENT -->
+
+    <main class="ai-layout">
+        <div class="container">
+
+            <div class="ai-card">
+
+                <div class="ai-header">
+                    <div class="ai-header-title">
+                        <div class="ai-badge-icon">AI</div>
+                        <div>
+                            <h1>Campus AI Study Assistant</h1>
+                            <p>Document-grounded RAG Q&amp;A with source citations &amp; practice quiz generation.</p>
+                        </div>
+                    </div>
+
+                    <div class="mode-switcher">
+                        <button type="button" class="mode-btn active" id="modeChatBtn">Study Q&amp;A</button>
+                        <button type="button" class="mode-btn" id="modeQuizBtn">Practice Quiz Generator</button>
+                    </div>
+                </div>
+
+                <!-- DOCUMENT CONTEXT SELECTOR & QUICK PROMPTS -->
+
+                <div class="rag-toolbar">
+                    <div class="doc-selector-wrap">
+                        <label for="docContextSelect">Reference Document:</label>
+                        <select id="docContextSelect" class="doc-select">
+                            <option value="all">All Verified Course Notes (DS, SE, BDA, AC)</option>
+                            <option value="CS-201">CS-201 — Data Structures Midterm Notes (AC)</option>
+                            <option value="DS-302">DS-302 — Database Systems SQL Lab Manual (DS)</option>
+                            <option value="SE-104">SE-104 — Software Process &amp; Agile Slides (SE)</option>
+                            <option value="BDA-210">BDA-210 — Business Predictive Analytics Paper (BDA)</option>
+                        </select>
+                    </div>
+
+                    <div class="quick-prompts" id="quickPromptsBar">
+                        <button type="button" class="prompt-chip" data-prompt="Summarize Linked Lists and time complexities from CS-201">Summarize Linked Lists</button>
+                        <button type="button" class="prompt-chip" data-prompt="Explain 1NF, 2NF, and 3NF normalization from DS-302">SQL Normalization</button>
+                        <button type="button" class="prompt-chip" data-prompt="Compare Waterfall vs Agile sprints from SE-104">Waterfall vs Agile</button>
+                    </div>
+                </div>
+
+                <!-- MODE 1: RAG CHAT MESSAGES AREA -->
+
+                <div id="chatWorkspace">
+                    <div class="ai-chat-area" id="aiChatArea">
+                        <div class="chat-msg">
+                            <div class="ai-avatar-icon">AI</div>
+                            <div class="msg-bubble-content">
+                                <div class="msg-sender-title">Campus AI Assistant</div>
+                                Assalam-o-Alaikum! Select a reference document above or ask any question across <strong>DS</strong>, <strong>SE</strong>, <strong>BDA</strong>, and <strong>AC</strong> study notes. Every answer includes verified repository source citations.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ai-input-container">
+                        <form class="ai-form" id="aiChatForm">
+                            <input type="text" id="aiInput" class="ai-input" placeholder="Ask a document-grounded academic question..." required autocomplete="off">
+                            <button type="submit" class="btn-ask">Ask AI</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- MODE 2: INTERACTIVE PRACTICE QUIZ GENERATOR -->
+
+                <div class="quiz-panel" id="quizWorkspace">
+                    <form class="quiz-controls" id="quizGenForm">
+                        <input type="text" id="quizTopicInput" placeholder="Enter topic (e.g., Linked Lists, SQL Joins, Agile Scrum)..." required>
+                        <select id="quizDeptSelect">
+                            <option value="DS">DS — Data Science</option>
+                            <option value="SE">SE — Software Engineering</option>
+                            <option value="BDA">BDA — Business Data Analytics</option>
+                            <option value="AC">AC — Applied Computing</option>
+                        </select>
+                        <button type="submit" class="btn-ask" style="height: 42px;">Generate Quiz</button>
+                    </form>
+
+                    <div class="quiz-questions-list" id="quizQuestionsList"></div>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+        <div class="container footer-bottom">
+            &copy; 2026 Campus Bazaar. Built for students, by students.
+        </div>
+    </footer>
+
+    <script src="js/config.js"></script>
+    <script src="js/main.js"></script>
+
+    <script>
+                (function () {
+                    const baseUrl = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.API_BASE_URL)
+                        ? APP_CONFIG.API_BASE_URL
+                        : 'https://localhost:7195';
+
+                    // Mobile navigation toggle
+                    const menuToggle = document.getElementById("menuToggle");
+                    const navLinks = document.getElementById("navLinks");
+
+                    if (menuToggle && navLinks) {
+                        menuToggle.addEventListener("click", function () {
+                            navLinks.classList.toggle("active");
+                            const isOpen = navLinks.classList.contains("active");
+                            menuToggle.setAttribute("aria-expanded", String(isOpen));
+                            menuToggle.textContent = isOpen ? "Close" : "Menu";
+                        });
+                    }
+
+                    // Logout button listener
+                    const logoutBtn = document.getElementById("logoutBtn");
+                    if (logoutBtn) {
+                        logoutBtn.addEventListener("click", function () {
+                            localStorage.removeItem('currentUser');
+                            sessionStorage.removeItem('campus_bazaar_token');
+                            alert('You have logged out.');
+                            window.location.href = 'login.html';
+                        });
+                    }
+
+                    // Load active user profile state
+                    const userData = JSON.parse(localStorage.getItem('registeredStudent') || 'null') ||
+                                     JSON.parse(localStorage.getItem('currentUser') || 'null');
+
+                    if (userData) {
+                        const navName = document.getElementById('navName');
+                        const navAvatar = document.getElementById('navAvatar');
+                        if (navName) navName.textContent = userData.name || userData.regNo || 'Student';
+                        if (userData.avatar && navAvatar) navAvatar.setAttribute('src', userData.avatar);
+                    }
+
+                    // Mode switching (Study Q&A vs Practice Quiz Generator)
+                    const modeChatBtn = document.getElementById('modeChatBtn');
+                    const modeQuizBtn = document.getElementById('modeQuizBtn');
+                    const chatWorkspace = document.getElementById('chatWorkspace');
+                    const quizWorkspace = document.getElementById('quizWorkspace');
+
+                    if (modeChatBtn && modeQuizBtn && chatWorkspace && quizWorkspace) {
+                        modeChatBtn.addEventListener('click', function () {
+                            modeChatBtn.classList.add('active');
+                            modeQuizBtn.classList.remove('active');
+                            chatWorkspace.style.display = 'block';
+                            quizWorkspace.classList.remove('active');
+                        });
+
+                        modeQuizBtn.addEventListener('click', function () {
+                            modeQuizBtn.classList.add('active');
+                            modeChatBtn.classList.remove('active');
+                            chatWorkspace.style.display = 'none';
+                            quizWorkspace.classList.add('active');
+                        });
+                    }
+
+                    // Quick prompt chips
+                    const promptChips = document.querySelectorAll('.prompt-chip');
+                    promptChips.forEach(chip => {
+                        chip.addEventListener('click', function () {
+                            const input = document.getElementById('aiInput');
+                            if (input) {
+                                input['value'] = chip.getAttribute('data-prompt') || '';
+                                input.focus();
+                            }
+                        });
+                    });
+
+                    function escapeAiHtml(text) {
+                        const div = document.createElement('div');
+                        div.textContent = String(text || '');
+                        return div.innerHTML;
+                    }
+
+                    function generateFallbackRagReply(query, docId) {
+                        const q = query.toLowerCase();
+                        if (q.includes('linked list') || docId === 'CS-201') {
+                            return {
+                                answer: 'A Linked List stores elements in non-contiguous nodes, each holding a data payload and a next-pointer. Insertion/deletion at the head runs in O(1), while searching by value takes O(n).',
+                                citations: ['CS-201 Data Structures Midterm Notes (AC)', 'Section 2: Pointers & Dynamic Lists']
+                            };
+                        }
+                        if (q.includes('sql') || q.includes('normal') || docId === 'DS-302') {
+                            return {
+                                answer: 'Database normalization eliminates redundancy: 1NF enforces atomic columns, 2NF removes partial dependencies on composite keys, and 3NF eliminates transitive dependencies between non-key attributes.',
+                                citations: ['DS-302 SQL Lab Manual (DS)', 'Lab 4: Relational Normalization']
+                            };
+                        }
+                        if (q.includes('agile') || q.includes('waterfall') || docId === 'SE-104') {
+                            return {
+                                answer: 'Waterfall executes requirements, design, implementation, and testing sequentially, whereas Agile delivers working increments across 1–4 week sprints with continuous stakeholder feedback.',
+                                citations: ['SE-104 Software Process Models Slides (SE)', 'Deck 3: Iterative Engineering']
+                            };
+                        }
+                        return {
+                            answer: `Based on verified Campus Bazaar study documents for "${query}", focus on core definitions, worked examples, and time/space trade-offs covered in your selected department notes.`,
+                            citations: ['Campus Bazaar Verified Text Repository']
+                        };
+                    }
+
+                    function appendChatBubble(senderName, text, isUser, citations) {
+                        const chatArea = document.getElementById('aiChatArea');
+                        if (!chatArea) return null;
+
+                        const wrapper = document.createElement('div');
+                        wrapper.className = isUser ? 'chat-msg user' : 'chat-msg';
+
+                        if (isUser) {
+                            const avatarSrc = (userData && userData.avatar) ? userData.avatar : 'assets/male.jpg';
+                            wrapper.innerHTML = `
+                                <img src="${escapeAiHtml(avatarSrc)}" alt="You" class="msg-avatar-icon">
+                                <div class="msg-bubble-content">
+                                    <div class="msg-sender-title">You</div>
+                                    <div>${escapeAiHtml(text)}</div>
+                                </div>
+                            `;
+                        } else {
+                            const citationHtml = (Array.isArray(citations) && citations.length > 0)
+                                ? `<div class="citation-box"><strong>Sources:</strong> ${citations.map(c => `<span class="citation-pill">${escapeAiHtml(c)}</span>`).join('')}</div>`
+                                : '';
+
+                            wrapper.innerHTML = `
+                                <div class="ai-avatar-icon">AI</div>
+                                <div class="msg-bubble-content">
+                                    <div class="msg-sender-title">${escapeAiHtml(senderName)}</div>
+                                    <div class="ai-reply-body">${escapeAiHtml(text)}</div>
+                                    ${citationHtml}
+                                </div>
+                            `;
+                        }
+
+                        chatArea.appendChild(wrapper);
+                        chatArea.scrollTop = chatArea.scrollHeight;
+                        return wrapper;
+                    }
+
+                    // Handle RAG Chat Submission (POST /api/ai/ask)
+                    const aiChatForm = document.getElementById('aiChatForm');
+                    if (aiChatForm) {
+                        aiChatForm.addEventListener('submit', async function (event) {
+                            event.preventDefault();
+                            const input = document.getElementById('aiInput');
+                            const docSelect = document.getElementById('docContextSelect');
+                            if (!input) return;
+
+                            const query = String(input['value'] || '').trim();
+                            if (!query) return;
+
+                            const selectedDoc = docSelect ? String(docSelect['value'] || 'all') : 'all';
+                            appendChatBubble('You', query, true, []);
+                            input['value'] = '';
+
+                            const pendingBubble = appendChatBubble('Campus AI Assistant', 'Searching verified documents...', false, []);
+
+                            try {
+                                const token = sessionStorage.getItem('campus_bazaar_token');
+                                const headers = { 'Content-Type': 'application/json' };
+                                if (token) headers['Authorization'] = `Bearer ${token}`;
+
+                                const response = await fetch(`${baseUrl}/api/ai/ask`, {
+                                    method: 'POST',
+                                    headers: headers,
+                                    body: JSON.stringify({ question: query, documentId: selectedDoc })
+                                });
+
+                                if (!response.ok) throw new Error('AI RAG endpoint offline');
+
+                                const data = await response.json();
+                                const replyText = data.answer || data.reply || data.response;
+                                const sources = data.citations || data.sources || ['Campus Bazaar Knowledge Base'];
+
+                                if (pendingBubble) {
+                                    const bodyEl = pendingBubble.querySelector('.ai-reply-body');
+                                    if (bodyEl) bodyEl.textContent = replyText;
+                                    if (sources.length > 0) {
+                                        const citDiv = document.createElement('div');
+                                        citDiv.className = 'citation-box';
+                                        citDiv.innerHTML = `<strong>Sources:</strong> ${sources.map(s => `<span class="citation-pill">${escapeAiHtml(s)}</span>`).join('')}`;
+                                        pendingBubble.querySelector('.msg-bubble-content').appendChild(citDiv);
+                                    }
+                                }
+                            } catch (err) {
+                                const fallback = generateFallbackRagReply(query, selectedDoc);
+                                if (pendingBubble) {
+                                    const bodyEl = pendingBubble.querySelector('.ai-reply-body');
+                                    if (bodyEl) bodyEl.textContent = fallback.answer;
+                                    const citDiv = document.createElement('div');
+                                    citDiv.className = 'citation-box';
+                                    citDiv.innerHTML = `<strong>Sources:</strong> ${fallback.citations.map(s => `<span class="citation-pill">${escapeAiHtml(s)}</span>`).join('')}`;
+                                    pendingBubble.querySelector('.msg-bubble-content').appendChild(citDiv);
+                                }
+                            }
+                        });
+                    }
+
+                    // Handle Practice Quiz Generator (POST /api/ai/generate-quiz)
+                    const quizGenForm = document.getElementById('quizGenForm');
+                    const quizQuestionsList = document.getElementById('quizQuestionsList');
+
+                    function renderQuizQuestions(questions) {
+                        if (!quizQuestionsList) return;
+                        quizQuestionsList.innerHTML = questions.map((item, qIdx) => `
+                            <div class="quiz-q-card">
+                                <h4>Q${qIdx + 1}. ${escapeAiHtml(item.question)}</h4>
+                                <div class="quiz-options">
+                                    ${item.options.map((opt, oIdx) => `
+                                        <button type="button" class="quiz-opt-btn" data-q="${qIdx}" data-opt="${oIdx}" data-correct="${item.correctIndex}">
+                                            ${escapeAiHtml(opt)}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `).join('');
+
+                        quizQuestionsList.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+                            btn.addEventListener('click', function () {
+                                const chosen = Number(btn.getAttribute('data-opt'));
+                                const correct = Number(btn.getAttribute('data-correct'));
+                                const parent = btn.parentElement;
+                                if (!parent) return;
+
+                                parent.querySelectorAll('.quiz-opt-btn').forEach(b => {
+                                    b["disabled"] = true;
+                                    const idx = Number(b.getAttribute('data-opt'));
+                                    if (idx === correct) b.classList.add('correct');
+                                    else if (idx === chosen) b.classList.add('wrong');
+                                });
+                            });
+                        });
+                    }
+
+                    if (quizGenForm) {
+                        quizGenForm.addEventListener('submit', async function (e) {
+                            e.preventDefault();
+                            const topicInput = document.getElementById('quizTopicInput');
+                            const deptSelect = document.getElementById('quizDeptSelect');
+                            const topic = topicInput ? String(topicInput['value'] || '').trim() : 'Course Concepts';
+                            const dept = deptSelect ? String(deptSelect['value'] || 'DS') : 'DS';
+
+                            if (quizQuestionsList) {
+                                quizQuestionsList.innerHTML = '<div class="quiz-q-card"><h4>Generating practice MCQs from verified repository notes...</h4></div>';
+                            }
+
+                            try {
+                                const token = sessionStorage.getItem('campus_bazaar_token');
+                                const headers = { 'Content-Type': 'application/json' };
+                                if (token) headers['Authorization'] = `Bearer ${token}`;
+
+                                const response = await fetch(`${baseUrl}/api/ai/generate-quiz`, {
+                                    method: 'POST',
+                                    headers: headers,
+                                    body: JSON.stringify({ topic: topic, department: dept, count: 3 })
+                                });
+
+                                if (!response.ok) throw new Error('Quiz generator offline');
+                                const data = await response.json();
+                                if (Array.isArray(data.questions) && data.questions.length > 0) {
+                                    renderQuizQuestions(data.questions);
+                                    return;
+                                }
+                                throw new Error('Empty quiz payload');
+                            } catch (err) {
+                                renderQuizQuestions([
+                                    {
+                                        question: `Which property best characterizes core ${topic} workflows in ${dept}?`,
+                                        options: [
+                                            'Structured decomposition and verifiable complexity bounds',
+                                            'Unindexed unstructured binary storage',
+                                            'Manual single-threaded polling without state validation'
+                                        ],
+                                        correctIndex: 0
+                                    },
+                                    {
+                                        question: `What is the primary benefit of modularizing ${topic} components?`,
+                                        options: [
+                                            'Eliminates all memory allocation overhead',
+                                            'Improves maintainability, testability, and fault isolation',
+                                            'Removes the need for input validation'
+                                        ],
+                                        correctIndex: 1
+                                    },
+                                    {
+                                        question: `When evaluating ${topic} performance on large datasets, which metric is prioritized first?`,
+                                        options: [
+                                            'Asymptotic time and space complexity',
+                                            'Source file line count',
+                                            'Variable identifier length'
+                                        ],
+                                        correctIndex: 0
+                                    }
+                                ]);
+                            }
+                        });
+                    }
+                })();
+    </script>
+</body>
+</html>

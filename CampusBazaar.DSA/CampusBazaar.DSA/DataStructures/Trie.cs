@@ -81,7 +81,7 @@ namespace CampusBazaar.DSA.DataStructures
 
             foreach (char ch in normalized)
             {
-                if (!current.Children.TryGetValue(ch, out TrieNode nextNode))
+                if (!current.Children.TryGetValue(ch, out TrieNode? nextNode))
                 {
                     return false;
                 }
@@ -104,7 +104,7 @@ namespace CampusBazaar.DSA.DataStructures
 
             foreach (char ch in normalized)
             {
-                if (!current.Children.TryGetValue(ch, out TrieNode nextNode))
+                if (!current.Children.TryGetValue(ch, out TrieNode? nextNode))
                 {
                     return results;
                 }
