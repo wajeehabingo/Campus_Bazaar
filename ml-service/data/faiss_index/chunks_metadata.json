@@ -1,0 +1,256 @@
+[
+  {
+    "chunk_id": 0,
+    "filename": "dsa_db_notes.pdf",
+    "department": "APC",
+    "category": "Notes",
+    "text": "Binary Search Trees allow O(log n) average search, insertion, and deletion when balanced."
+  },
+  {
+    "chunk_id": 1,
+    "filename": "dsa_db_notes.pdf",
+    "department": "APC",
+    "category": "Notes",
+    "text": "Normalization in relational databases reduces data redundancy through 1NF, 2NF, and 3NF."
+  },
+  {
+    "chunk_id": 2,
+    "filename": "Euclidean_Vector_Spaces.pdf",
+    "department": "DS",
+    "category": "Notes",
+    "text": "Topic: Euclidean Vector Spaces Physical Quantities: Physical quantities are of two types: i) Scalars: Quantities that are described by magnitude alone, e.g., distance and speed. ii) Vectors: Quantities that have both magnitude and direction, e.g., velocity and force. Vectors in 2-space, 3-space, and n-space: Vectors in two-dimensional space are called 2-space vectors, while vectors in three-dimensional space are called 3-space vectors. They are represented geometrically by arrows. In n-dimensional space, vectors are represented by ordered n-tuples. Direction and Magnitude of Vectors: The arrowhead indicates the direction of the vector. The length of the arrow represents the magnitude of the vector. The tail of the arrow is called the initial point, and the tip is called the terminal point of the vector. Representation: Vectors are denoted by boldface letters, such as a, b, v, while scalars are denoted by italic letters, such as a, k, v. Equivalent or Equal Vectors: Vectors having the same magnitude and direction are called equivalent or equal vectors. They are denoted by v = w. v = −−→AB A B w = −−→CD C D Zero Vector: A vector whose initial and terminal points coincide has zero magnitude. It is called the zero vector and is denoted by 0. Its direction is undefined. Vectors Addition and Subtraction 1. Vector Addition If v and w are vectors in R2 or R3, their sum v + w can be represented geometrically by the Parallel- ogram Rule or the Triangle Rule (Head-to-Tail Rule). In the parallelogram rule, the two vectors are drawn from the same initial point. Their sum is represented by the diagonal of the parallelogram that starts at this common initial point. In the triangle rule, the initial point of the second vector is placed at the terminal point of the first vector. The resultant vector extends from the initial point of the first vector to the terminal point of the second vector. v w v + w or v w v + w 1 Properties of Vector Addition (i) Commutative Property The order of addition does not affect the sum: v + w = w + v. v w w vv + w = w + v (ii) Associative Property The grouping of vectors does not affect their sum: (u + v) + w = u + (v + w). 2. Vector Subtraction The difference of two vectors is defined as the sum of the first vector and the negative of the second vector: v − w = v + (−w). The negative of a vector w, denoted by −w, has the same magnitude as w but points in the opposite direction. When v and w are drawn from the same initial point, v − w is represented by the vector directed from the terminal point of w to the terminal point of v. v w v − w or v −w v − w Numerical Examples Example 1: Vector Addition Given u = (4, −1) and v = (0, 5), find u + v. u"
+  },
+  {
+    "chunk_id": 3,
+    "filename": "Euclidean_Vector_Spaces.pdf",
+    "department": "DS",
+    "category": "Notes",
+    "text": "vector and the negative of the second vector: v − w = v + (−w). The negative of a vector w, denoted by −w, has the same magnitude as w but points in the opposite direction. When v and w are drawn from the same initial point, v − w is represented by the vector directed from the terminal point of w to the terminal point of v. v w v − w or v −w v − w Numerical Examples Example 1: Vector Addition Given u = (4, −1) and v = (0, 5), find u + v. u + v = (4, −1) + (0, 5) = (4 + 0, −1 + 5) = (4, 4). Example 2: Vector Subtraction Using the same vectors, find u − v. u − v = (4, −1) − (0, 5) = (4 − 0, −1 − 5) = (4, −6). Example 3: Subtraction of Vectors in R3 Let u = (−3, 1, 2) and v = (4, 0, −8). Find u − v. u − v = (−3, 1, 2) − (4, 0, −8) = (−3, 1, 2) + (−4, 0, 8) = (−3 − 4, 1 − 0, 2 + 8) = (−7, 1, 10). 2 3. Scalar Multiplication Multiplying a vector by a scalar may change its magnitude and its direction. Let v be a non-zero vector and k be a scalar. Then the following properties hold: • If k > 0, the vector kv has the same direction as v. • If k < 0, the vector kv has the opposite direction to v. • If k = 0, then kv = 0. • The magnitude of kv is ∥kv∥ = |k|∥v∥. In particular, 1v = v, (−1)v = −v. Example: Let u = (−7, 1, 10). If k = 2, 2u = (−14, 2, 20), If k = −2, −2u = (14, −2, −20). Parallel and Collinear Vectors: Two nonzero vectors v and w are parallel if one is a scalar multiple of the other, i.e. w = kv for some scalar k ̸= 0. If k > 0 they point in the same direction; if k < 0 they point in opposite directions. When v and w are placed with a common initial point, parallel vectors lie on the same line, and we say they are collinear. Example. Show that u = (−3, 1, 2) and v = (−6, 2, 4) are collinear. Look for a scalar k with v = ku: −6 −3 = 2, 2 1 = 2, 4 2 = 2. All ratios equal 2, so v = 2u. Hence u and v are parallel, point in the same direction, and are collinear. Vectors Whose Initial point is not at origin: Example. Find the components of the vector v = −−−→P1P2 with initial point P1(2, −1, 4) and terminal point P2(7, 5, −8). v = −−−→P1P2 = (7 − 2, 5 − (−1), −8 − 4) v = (5, 6, −12) n-Space: Vectors"
+  },
+  {
+    "chunk_id": 4,
+    "filename": "Euclidean_Vector_Spaces.pdf",
+    "department": "DS",
+    "category": "Notes",
+    "text": "v = (−6, 2, 4) are collinear. Look for a scalar k with v = ku: −6 −3 = 2, 2 1 = 2, 4 2 = 2. All ratios equal 2, so v = 2u. Hence u and v are parallel, point in the same direction, and are collinear. Vectors Whose Initial point is not at origin: Example. Find the components of the vector v = −−−→P1P2 with initial point P1(2, −1, 4) and terminal point P2(7, 5, −8). v = −−−→P1P2 = (7 − 2, 5 − (−1), −8 − 4) v = (5, 6, −12) n-Space: Vectors in one dimension are represented by R1, in two dimensions by R2, and in n dimensions by Rn. Their elements are called 1-tuples, 2-tuples, and n-tuples, respectively. An ordered sequence (v1, v2, . . . , vn) of n real numbers is called an ordered n-tuple. The set of all ordered n-tuples is called n-space and is denoted by Rn. e.g. if (v1, v2, . . . , vn) is called n-space and is denoted by Rn. Definition: If v = (v1, v2, . . . , vn) and w = (w1, w2, . . . , wn) are vectors in Rn and if k is any scalar, then v + w = (v1 + w1, v2 + w2, . . . , vn + wn) kv = (kv1, kv2, . . . , kvn) −v = (−v1, −v2, −v3, . . . , −vn) w − v = w + (−v) = (w1 − v1, w2 − v2, . . . , wn − vn) 3 Linear Combination: If w is a vector in Rn, then w is said to be a linear combination of vectors v1, v2, . . . , vr in Rn if it can be expressed as w = k1v1 + k2v2 + · · · + kr vr where k1, k2, . . . , kr are scalars. Norm In Rn: If v = (v1, v2, . . . , vn) is a vector in Rn, then norm of ’v’ (also called length or magnitude of v) is denoted by ∥v∥ and is defined by formula ∥v∥ = √︂ v2 1 + v2 2 + · · · + v2n e.g. Find norm of vector v = (−3, 2, 1) in R3. ∥v∥ = √︁ (−3)2 + (2)2 + (1)2 = √ 9 + 4 + 1 = √ 14 e.g. Find norm of vector v = (2, −1, 3, −5) in R4. ∥v∥ = √︁ (2)2 + (−1)2 + (3)2 + (−5)2 = √ 4 + 1 + 9 + 25 = √ 39 Theorem: If v is a vector in Rn, and if k is any scalar, then i) ∥v∥ ≥ 0 ii) ∥v∥ = 0 if and only if v = 0 iii) ∥kv∥ = |k|∥v∥ Proof: (iii) If v = (v1, v2, . . . , vn), then kv = (kv1, kv2, . . . , kvn) ⇒ ∥kv∥ ="
+  },
+  {
+    "chunk_id": 5,
+    "filename": "Euclidean_Vector_Spaces.pdf",
+    "department": "DS",
+    "category": "Notes",
+    "text": "4 + 1 = √ 14 e.g. Find norm of vector v = (2, −1, 3, −5) in R4. ∥v∥ = √︁ (2)2 + (−1)2 + (3)2 + (−5)2 = √ 4 + 1 + 9 + 25 = √ 39 Theorem: If v is a vector in Rn, and if k is any scalar, then i) ∥v∥ ≥ 0 ii) ∥v∥ = 0 if and only if v = 0 iii) ∥kv∥ = |k|∥v∥ Proof: (iii) If v = (v1, v2, . . . , vn), then kv = (kv1, kv2, . . . , kvn) ⇒ ∥kv∥ = √︁ (kv1)2 + (kv2)2 + · · · + (kvn)2 = √︂ (k2)(v2 1 ) + k2(v2 2 ) + · · · + k2(v2n) = √︂ k2(v2 1 + v2 2 + · · · + v2n) = |k| √︂ v2 1 + v2 2 + · · · + v2n = |k|∥v∥ Unit Vector: A vector of norm 1 is called unit vector. If v is any nonzero vector in Rn, then u = 1 ∥v∥ v → also called normalizing v. e.g. Find unit vector u that has same direction as v = (2, 2, −1). ∥v∥ = √︁ (2)2 + (2)2 + (−1)2 = √ 4 + 4 + 1 = 3 ∵ u = 1 ∥v∥ v = 1 3 (2, 2, −1) = (︃ 2 3 , 2 3 , − 1 3 )︃ 4 Standard Unit Vectors: The unit vectors along the positive coordinate axes are called standard unit vectors. In R2 and R3 these are denoted by i = (1, 0), j = (0, 1) → R2 i = (1, 0, 0), j = (0, 1, 0), k = (0, 0, 1) → R3 In general e1 = (1, 0, 0, . . . , 0), e2 = (0, 1, 0, . . . , 0), . . . , en = (0, 0, 0, . . . , 1) → Rn e.g. (2, −3, 4) = 2i − 3j + 4k → R3 (7, 3, −4, 5) = 7e1 + 3e2 − 4e3 + 5e4 → R4 (Linear Combination of standard units vectors) Distance: If u = (u1, u2, . . . , un) and v = (v1, v2, . . . , vn) are points in Rn, then distance between u and v is d(u, v) = ∥u − v∥ = √︁ (u1 − v1)2 + (u2 − v2)2 + · · · + (un − vn)2 e.g. If u = (1, 3, −2, 7) and v = (0, 7, 2, 2) find distance. d(u, v) = √︁ (1 − 0)2 + (3 − 7)2 + (−2 − 2)2 + (7 − 2)2 = √ 1 + 16 + 16 + 25 = √ 58 Dot Product: If u and v are non-zero vectors in R2 or R3, and if θ is angle b/w u and v, then dot product or Euclidean inner product u · v is u ·"
+  },
+  {
+    "chunk_id": 6,
+    "filename": "Euclidean_Vector_Spaces.pdf",
+    "department": "DS",
+    "category": "Notes",
+    "text": "= √︁ (u1 − v1)2 + (u2 − v2)2 + · · · + (un − vn)2 e.g. If u = (1, 3, −2, 7) and v = (0, 7, 2, 2) find distance. d(u, v) = √︁ (1 − 0)2 + (3 − 7)2 + (−2 − 2)2 + (7 − 2)2 = √ 1 + 16 + 16 + 25 = √ 58 Dot Product: If u and v are non-zero vectors in R2 or R3, and if θ is angle b/w u and v, then dot product or Euclidean inner product u · v is u · v = ∥u∥∥v∥ cos θ ⇒ cos θ = u · v ∥u∥∥v∥ , 0 ≤ θ ≤ π θ = cos−1 (︃ u · v ∥u∥∥v∥ )︃ i) If u · v > 0, then 0◦ ≤ θ < 90◦ (acute angle) ii) If u · v < 0, then 90◦ < θ ≤ 180◦ (obtuse angle) iii) If u · v = 0, then θ = π 2 (90◦), i.e. u and v are orthogonal iv) If u = v ⇒ v · v = v2 1 + v2 2 + · · · + v2 n = ∥v∥2 e.g. If u = (−1, 3, 5, 7), v = (−3, −4, 1, 0) Find the dot product and the angle between u and v. u · v = (−1, 3, 5, 7) · (−3, −4, 1, 0) = (−1)(−3) + (3)(−4) + (5)(1) + (7)(0) = −4 Now ∥u∥ = √︁ (−1)2 + (3)2 + (5)2 + (7)2 = √ 1 + 9 + 25 + 49 = √ 84 5 ∥v∥ = √︁ (−3)2 + (−4)2 + (1)2 + (0)2 = √ 9 + 16 + 1 + 0 = √ 26 Now cos θ = −4√ 84 √ 26 = −4√ 2184 ≈ −0.0856 ⇒ θ = cos−1(−0.0856) θ ≈ 94.91◦ Theorem: If u, v and w are vectors in Rn and if k is a scalar, then i) u · v = v · u → symmetry property ii) u · (v + w) = u · v + u · w → Distributive property iii) k(u · v) = (ku) · v → Homogeneity property iv) v · v ≥ 0 and v · v = 0 ⇔ v = 0 → positivity property. e.g. (u − 2v) · (3u + 4v) = u · (3u + 4v) − 2v · (3u + 4v) = 3(u · u) + 4(u · v) − 6(v · u) − 8(v · v) = 3∥u∥2 − 2(u · v) − 8∥v∥2 Triangle Inequality for Vectors Theorem: For any vectors u and v in Rn, ∥u + v∥ ≤ ∥u∥ + ∥v∥ Proof: ∥u + v∥2 = (u + v) · (u + v) (Definition of norm) = u · u + u · v + v · u + v · v (Distributive property) = ∥u∥2 + 2(u · v) + ∥v∥2 (Commutativity: v · u ="
+  },
+  {
+    "chunk_id": 7,
+    "filename": "Euclidean_Vector_Spaces.pdf",
+    "department": "DS",
+    "category": "Notes",
+    "text": "· (3u + 4v) − 2v · (3u + 4v) = 3(u · u) + 4(u · v) − 6(v · u) − 8(v · v) = 3∥u∥2 − 2(u · v) − 8∥v∥2 Triangle Inequality for Vectors Theorem: For any vectors u and v in Rn, ∥u + v∥ ≤ ∥u∥ + ∥v∥ Proof: ∥u + v∥2 = (u + v) · (u + v) (Definition of norm) = u · u + u · v + v · u + v · v (Distributive property) = ∥u∥2 + 2(u · v) + ∥v∥2 (Commutativity: v · u = u · v) ≤ ∥u∥2 + 2|u · v| + ∥v∥2 (Since x ≤ |x|) ≤ ∥u∥2 + 2∥u∥∥v∥ + ∥v∥2 (Cauchy-Schwarz: |u · v| ≤ ∥u∥∥v∥) = (∥u∥ + ∥v∥)2 Taking square roots of both sides gives: ∥u + v∥ ≤ ∥u∥ + ∥v∥ ■ Parallelogram Equation for Vectors Theorem: If u and v are vectors in Rn, then ∥u + v∥2 + ∥u − v∥2 = 2 (︁ ∥u∥2 + ∥v∥2)︁ Proof: 6 ∥u + v∥2 + ∥u − v∥2 = (u + v) · (u + v) + (u − v) · (u − v) (Definition of norm) = (u · u + 2u · v + v · v) + (u · u − 2u · v + v · v) (Distributive property) = ∥u∥2 + 2(u · v) + ∥v∥2 + ∥u∥2 − 2(u · v) + ∥v∥2 (Since x · x = ∥x∥2) = ∥u∥2 + ∥u∥2 + ∥v∥2 + ∥v∥2 + \u0018\u0018\u0018\u0018\u0018\u0018\u0018\u0018\u0018\u0018: 0 (2(u · v) − 2(u · v)) (Cancel cross terms) = 2∥u∥2 + 2∥v∥2 = 2 (︁ ∥u∥2 + ∥v∥2)︁ ■ Theorem: If u and v are vectors in Rn, then u · v = 1 4 ∥u + v∥2 − 1 4 ∥u − v∥2 Proof: Using the relation ∥x∥2 = x · x, expand both squared norms: ∥u + v∥2 = (u + v) · (u + v) = ∥u∥2 + 2(u · v) + ∥v∥2 (1) ∥u − v∥2 = (u − v) · (u − v) = ∥u∥2 − 2(u · v) + ∥v∥2 (2) Subtracting equation (2) from equation (1): ∥u + v∥2 − ∥u − v∥2 = 4(u · v) Dividing both sides by 4: u · v = 1 4 ∥u + v∥2 − 1 4 ∥u − v∥2 ■ Cauchy–Schwarz Inequality: If u = (u1, u2, . . . , un) and v = (v1, v2, . . . , vn) are vectors in Rn then |u · v| ≤ ∥u∥∥v∥ |u1v1 + u2v2 + · · · + unvn| ≤ (︁ u2 1 + u2 2 + · · · + u2 n )︁ 1 2 (︁ v2 1 + v2 2 + · · · + v2 n )︁ 1 2 Theorem: If u, v, and w are vectors in Rn, then i) ∥u + v∥ ≤ ∥u∥ + ∥v∥ → Triangular inequality for vectors. ii) d(u, v) ≤ d(u,"
+  },
+  {
+    "chunk_id": 8,
+    "filename": "Euclidean_Vector_Spaces.pdf",
+    "department": "DS",
+    "category": "Notes",
+    "text": "u = (u1, u2, . . . , un) and v = (v1, v2, . . . , vn) are vectors in Rn then |u · v| ≤ ∥u∥∥v∥ |u1v1 + u2v2 + · · · + unvn| ≤ (︁ u2 1 + u2 2 + · · · + u2 n )︁ 1 2 (︁ v2 1 + v2 2 + · · · + v2 n )︁ 1 2 Theorem: If u, v, and w are vectors in Rn, then i) ∥u + v∥ ≤ ∥u∥ + ∥v∥ → Triangular inequality for vectors. ii) d(u, v) ≤ d(u, w) + d(w, v) → Triangular inequality for distances. Orthogonality: Two non-zero vectors u and v in Rn are said to be orthogonal if u · v = 0. Since cos θ = u · v ∥u∥∥v∥ , the angle between two non-zero orthogonal vectors is θ = cos−1(0) = π 2 = 90◦. 7 The zero vector is orthogonal to every vector in Rn, since its dot product with any vector is zero. Example: If u = (−2, 3, 1, 4) and v = (1, 2, 0, −1), show that the vectors are orthogonal. u · v = (−2)(1) + (3)(2) + (1)(0) + (4)(−1) = −2 + 6 + 0 − 4 = 0. Hence, u and v are orthogonal. For the standard unit vectors in R3, i · j = i · k = j · k = 0, i · i = j · j = k · k = 1. Cross Product of Vectors: If u = (u1, u2, u3) and v = (v1, v2, v3) are vectors in 3-space, then the cross product u × v is the vector defined by u × v = (︃⃓⃓⃓⃓ u2 u3 v2 v3 ⃓⃓⃓⃓ , − ⃓⃓⃓⃓ u1 u3 v1 v3 ⃓⃓⃓⃓ , ⃓⃓⃓⃓ u1 u2 v1 v2 ⃓⃓⃓⃓ )︃ e.g. Find u × v, where u = (1, 2, −2), v = (3, 0, 1) u × v = (︃⃓⃓⃓⃓ 2 −2 0 1 ⃓⃓⃓⃓ , − ⃓⃓⃓⃓ 1 −2 3 1 ⃓⃓⃓⃓ , ⃓⃓⃓⃓ 1 2 3 0 ⃓⃓⃓⃓ )︃ = (2 + 0, −(1 + 6), 0 − 6) = (2, −7, −6) Lines and Planes Determined by Points and Normals: A line in R2 is determined uniquely by its slope and one of its point and a plane in R3 is determined uniquely by its inclination and one of its point. x y P (x, y) P0(x0, y0) (a, b) n Point-slope z y x P (x, y, z) P0(x0, y0, z0) (a, b, c) n One way of specifying slope and inclination is to use a non-zero vector n, called normal, that is orthogonal to line or plane. Line through point P0(x0, y0) that has normal n = (a, b) is represented by vector equation n · −−→P0P = 0 ⇒ (a, b) · (x − x0, y − y0) = 0 ⇒ a(x − x0) + b(y − y0) = 0"
+  },
+  {
+    "chunk_id": 9,
+    "filename": "Euclidean_Vector_Spaces.pdf",
+    "department": "DS",
+    "category": "Notes",
+    "text": "by its inclination and one of its point. x y P (x, y) P0(x0, y0) (a, b) n Point-slope z y x P (x, y, z) P0(x0, y0, z0) (a, b, c) n One way of specifying slope and inclination is to use a non-zero vector n, called normal, that is orthogonal to line or plane. Line through point P0(x0, y0) that has normal n = (a, b) is represented by vector equation n · −−→P0P = 0 ⇒ (a, b) · (x − x0, y − y0) = 0 ⇒ a(x − x0) + b(y − y0) = 0 → Point normal equation of line and the plane through the point P0(x0, y0, z0) that has n = (a, b, c) is represented by vector equation n · −−→P0P = (a, b, c) · (x − x0, y − y0, z − z0) = 0 ⇒ a(x − x0) + b(y − y0) + c(z − z0) = 0 → Point normal equation of plane. 8 e.g. In R2 the equation 6(x − 3) + (y + 7) = 0 represents the line through the point (3, −7) with normal n = (6, 1). e.g. If point P (3, 0, 7) and n = (4, 2, −5), find plane normal equation. ∵ n · −−→P0P = 0 (4, 2, −5) · (x − 3, y − 0, z − 7) = 0 ⇒ 4(x − 3) + 2y − 5(z − 7) = 0 Pythagoras Theorem in Rn: If u and v are orthogonal vectors in Rn with Euclidean inner product, then ∥u + v∥2 = ∥u∥2 + ∥v∥2 Proof: ∥u + v∥2 = (u + v) · (u + v) = u · u + u · v + v · u + v · v = ∥u∥2 + 2(u · v) + ∥v∥2 Since u and v are orthogonal ⇒ u · v = 0. So, = ∥u∥2 + ∥v∥2 e.g. u = (−2, 3, 1, 4), v = (1, 2, 0, −1) L.H.S u + v = (−2, 3, 1, 4) + (1, 2, 0, −1) = (−2 + 1, 3 + 2, 1 + 0, 4 − 1) = (−1, 5, 1, 3) ∥u + v∥2 = (−1)2 + (5)2 + (1)2 + (3)2 = 1 + 25 + 1 + 9 = 36 R.H.S ∥u∥2 = (−2)2 + (3)2 + (1)2 + (4)2 = 4 + 9 + 1 + 16 = 30 and ∥v∥2 = (1)2 + (2)2 + (0)2 + (−1)2 = 1 + 4 + 0 + 1 = 6 Now ∥u∥2 + ∥v∥2 = 30 + 6 = 36 Thus L.H.S = R.H.S. 9 Distance: i) Distance ’D’ in R2 b/w point P0(x0, y0) and line ax + by + c = 0 is D = |ax0 + by0 + c|√ a2 + b2 ii) Distance ’D’ in R3 b/w point P0(x0, y0, z0) and plane ax + by + cz + d = 0 is D = |ax0 +"
+  },
+  {
+    "chunk_id": 10,
+    "filename": "Euclidean_Vector_Spaces.pdf",
+    "department": "DS",
+    "category": "Notes",
+    "text": "4 + 9 + 1 + 16 = 30 and ∥v∥2 = (1)2 + (2)2 + (0)2 + (−1)2 = 1 + 4 + 0 + 1 = 6 Now ∥u∥2 + ∥v∥2 = 30 + 6 = 36 Thus L.H.S = R.H.S. 9 Distance: i) Distance ’D’ in R2 b/w point P0(x0, y0) and line ax + by + c = 0 is D = |ax0 + by0 + c|√ a2 + b2 ii) Distance ’D’ in R3 b/w point P0(x0, y0, z0) and plane ax + by + cz + d = 0 is D = |ax0 + by0 + cz0 + d|√ a2 + b2 + c2 e.g. Find distance b/w point (1, −4, −3) and plane 2x − 3y + 6z = −1. Sol: 2x − 3y + 6z + 1 = 0 Now D = |ax0 + by0 + cz0 + d|√ a2 + b2 + c2 = |2(1) + (−3)(−4) + (6)(−3) + 1|√︁ 22 + (−3)2 + 62 = |2 + 12 − 18 + 1|√4 + 9 + 36 = | − 3|√ 49 D = 3 7 Distance b/w Parallel planes: plane-1: x + 2y − 2z = 3 plane-2: 2x + 4y − 4z = 7 Since planes are parallel so, their normals are also parallel: (1, 2, −2) and (2, 4, −4). Sol: To find D, let y = z = 0 in 1st plane then point in this plane is P0(3, 0, 0). Put it in plane 2nd (2x + 4y − 4z = 7): ⇒ D = |2(3) + 4(0) + (−4)(0) − 7|√︁ 22 + 42 + (−4)2 = |6 + 0 − 0 − 7|√4 + 16 + 16 = | − 1|√ 36 = 1 6 Relationships Involving Cross product and Dot product: If u, v, and w are vectors in 3-space, then i) u · (u × v) = 0 ⇒ u × v is orthogonal to u ii) v · (u × v) = 0 ⇒ u × v is orthogonal to v iii) ∥u × v∥2 = ∥u∥2∥v∥2 − (u · v)2 → Lagrange’s identity iv) u × (v × w) = (u · w)v − (u · v)w }︄ Vector triple product. v) (u × v) × w = (u · w)v − (v · w)u 10 Example: Consider the vectors u = (1, 2, −2) and v = (3, 0, 1). Show that v is orthogonal to u × v. u × v = ⃓⃓⃓⃓⃓⃓ i j k 1 2 −2 3 0 1 ⃓⃓⃓⃓⃓⃓ = (2, −7, −6). Now, v · (u × v) = (3, 0, 1) · (2, −7, −6) = (3)(2) + (0)(−7) + (1)(−6) = 6 + 0 − 6 = 0. Hence, v is orthogonal to u × v. Properties of Cross product: If u, v and w are vectors in 3-space and k is any scalar, then i) u × v = −(v × u) ii) u × (v + w) ="
+  },
+  {
+    "chunk_id": 11,
+    "filename": "Euclidean_Vector_Spaces.pdf",
+    "department": "DS",
+    "category": "Notes",
+    "text": "0, 1). Show that v is orthogonal to u × v. u × v = ⃓⃓⃓⃓⃓⃓ i j k 1 2 −2 3 0 1 ⃓⃓⃓⃓⃓⃓ = (2, −7, −6). Now, v · (u × v) = (3, 0, 1) · (2, −7, −6) = (3)(2) + (0)(−7) + (1)(−6) = 6 + 0 − 6 = 0. Hence, v is orthogonal to u × v. Properties of Cross product: If u, v and w are vectors in 3-space and k is any scalar, then i) u × v = −(v × u) ii) u × (v + w) = (u × v) + (u × w) iii) (u + w) × v = (u × v) + (w × v) iv) k(u × v) = (ku) × v = u × (kv) v) u × 0 = 0 × u = 0 vi) v × v = 0 Cross Products of Standard unit vectors: i × i = 0 j × j = 0 k × k = 0 i × j = k j × k = i k × i = j j × i = −k k × j = −i i × k = −j i jk in general u × (v × w) ̸= (u × v) × w Norm of Cross product: The magnitude of the cross product of two vectors is given by ∥u × v∥ = ∥u∥∥v∥ sin θ where θ is the angle between u and v. So, if u and v are vectors in 3-space, then ∥u × v∥ is equal to the area of the parallelogram determined by u and v. ∥u∥ v ∥v∥ ∥v∥ sin θ θ 11 e.g. Find the area of triangle if P1(2, 2, 0), P2(−1, 0, 2) and P3(0, 4, 3). Sol: −−−→P1P2 = (−1, 0, 2) − (2, 2, 0) = (−3, −2, 2) −−−→P1P3 = (0, 4, 3) − (2, 2, 0) = (−2, 2, 3) Now, −−−→P1P2 × −−−→P1P3 = ⃓⃓⃓⃓⃓⃓ i j k −3 −2 2 −2 2 3 ⃓⃓⃓⃓⃓⃓ = i(−6 − 4) − j(−9 + 4) + k(−6 − 4) = −10ˆi + 5ˆj − 10ˆk = (−10, 5, −10) Since Area of triangle = 1 2 ∥−−−→P1P2 × −−−→P1P3∥ = 1 2 (︂√︁ (−10)2 + (5)2 + (−10)2 )︂ = 1 2 (︁√ 100 + 25 + 100 )︁ = 1 2 ( √ 225) = 1 2 (15) = 15 2 Scalar triple Product: If u, v and w are vectors in 3-space, then u · (v × w) is called scalar triple product of u, v and w. e.g. Find scalar triple product if u = 3i − 2j − 5k, v = i + 4j − 4k, w = 3j + 2k. u · (v × w) = ⃓⃓⃓⃓⃓⃓ 3 −2 −5 1 4 −4 0 3 2 ⃓⃓⃓⃓⃓⃓ = 3(8 + 12) + 2(2 + 0) − 5(3 − 0) = 60 + 4 − 15 = 49 Remark: (u · v)"
+  },
+  {
+    "chunk_id": 12,
+    "filename": "Euclidean_Vector_Spaces.pdf",
+    "department": "DS",
+    "category": "Notes",
+    "text": "1 2 (15) = 15 2 Scalar triple Product: If u, v and w are vectors in 3-space, then u · (v × w) is called scalar triple product of u, v and w. e.g. Find scalar triple product if u = 3i − 2j − 5k, v = i + 4j − 4k, w = 3j + 2k. u · (v × w) = ⃓⃓⃓⃓⃓⃓ 3 −2 −5 1 4 −4 0 3 2 ⃓⃓⃓⃓⃓⃓ = 3(8 + 12) + 2(2 + 0) − 5(3 − 0) = 60 + 4 − 15 = 49 Remark: (u · v) × w is not possible because we cannot form the cross product of a scalar and a vector. Theorem: i) Absolute value of the determinant det [︃u1 u2 v1 v2 ]︃ is equal to area of parallelogram in 2-space determined by the vectors u = (u1, u2) and v = (v1, v2). and 12 ii) Absolute value of the determinant det ⎡ ⎣ u1 u2 u3 v1 v2 v3 w1 w2 w3 ⎤ ⎦ is equal to the volume of parallelepiped in 3-space determined by the vectors u = (u1, u2, u3), v = (v1, v2, v3), and w = (w1, w2, w3). iii) If vectors u, v and w in 3-space have same initial point, then they lie in the same plane if and only if u · (v × w) = ⃓⃓⃓⃓⃓⃓ u1 u2 u3 v1 v2 v3 w1 w2 w3 ⃓⃓⃓⃓⃓⃓ = 0 13"
+  },
+  {
+    "chunk_id": 13,
+    "filename": "Euclidean_Vector_Spaces.pdf",
+    "department": "DS",
+    "departments": [
+      "DS",
+      "BDA",
+      "APC",
+      "SE"
+    ],
+    "category": "Notes",
+    "text": "Topic: Euclidean Vector Spaces Physical Quantities: Physical quantities are of two types: i) Scalars: Quantities that are described by magnitude alone, e.g., distance and speed. ii) Vectors: Quantities that have both magnitude and direction, e.g., velocity and force. Vectors in 2-space, 3-space, and n-space: Vectors in two-dimensional space are called 2-space vectors, while vectors in three-dimensional space are called 3-space vectors. They are represented geometrically by arrows. In n-dimensional space, vectors are represented by ordered n-tuples. Direction and Magnitude of Vectors: The arrowhead indicates the direction of the vector. The length of the arrow represents the magnitude of the vector. The tail of the arrow is called the initial point, and the tip is called the terminal point of the vector. Representation: Vectors are denoted by boldface letters, such as a, b, v, while scalars are denoted by italic letters, such as a, k, v. Equivalent or Equal Vectors: Vectors having the same magnitude and direction are called equivalent or equal vectors. They are denoted by v = w. v = −−→AB A B w = −−→CD C D Zero Vector: A vector whose initial and terminal points coincide has zero magnitude. It is called the zero vector and is denoted by 0. Its direction is undefined. Vectors Addition and Subtraction 1. Vector Addition If v and w are vectors in R2 or R3, their sum v + w can be represented geometrically by the Parallel- ogram Rule or the Triangle Rule (Head-to-Tail Rule). In the parallelogram rule, the two vectors are drawn from the same initial point. Their sum is represented by the diagonal of the parallelogram that starts at this common initial point. In the triangle rule, the initial point of the second vector is placed at the terminal point of the first vector. The resultant vector extends from the initial point of the first vector to the terminal point of the second vector. v w v + w or v w v + w 1 Properties of Vector Addition (i) Commutative Property The order of addition does not affect the sum: v + w = w + v. v w w vv + w = w + v (ii) Associative Property The grouping of vectors does not affect their sum: (u + v) + w = u + (v + w). 2. Vector Subtraction The difference of two vectors is defined as the sum of the first vector and the negative of the second vector: v − w = v + (−w). The negative of a vector w, denoted by −w, has the same magnitude as w but points in the opposite direction. When v and w are drawn from the same initial point, v − w is represented by the vector directed from the terminal point of w to the terminal point of v. v w v − w or v −w v − w Numerical Examples Example 1: Vector Addition Given u = (4, −1) and v = (0, 5), find u + v. u"
+  },
+  {
+    "chunk_id": 14,
+    "filename": "Euclidean_Vector_Spaces.pdf",
+    "department": "DS",
+    "departments": [
+      "DS",
+      "BDA",
+      "APC",
+      "SE"
+    ],
+    "category": "Notes",
+    "text": "vector and the negative of the second vector: v − w = v + (−w). The negative of a vector w, denoted by −w, has the same magnitude as w but points in the opposite direction. When v and w are drawn from the same initial point, v − w is represented by the vector directed from the terminal point of w to the terminal point of v. v w v − w or v −w v − w Numerical Examples Example 1: Vector Addition Given u = (4, −1) and v = (0, 5), find u + v. u + v = (4, −1) + (0, 5) = (4 + 0, −1 + 5) = (4, 4). Example 2: Vector Subtraction Using the same vectors, find u − v. u − v = (4, −1) − (0, 5) = (4 − 0, −1 − 5) = (4, −6). Example 3: Subtraction of Vectors in R3 Let u = (−3, 1, 2) and v = (4, 0, −8). Find u − v. u − v = (−3, 1, 2) − (4, 0, −8) = (−3, 1, 2) + (−4, 0, 8) = (−3 − 4, 1 − 0, 2 + 8) = (−7, 1, 10). 2 3. Scalar Multiplication Multiplying a vector by a scalar may change its magnitude and its direction. Let v be a non-zero vector and k be a scalar. Then the following properties hold: • If k > 0, the vector kv has the same direction as v. • If k < 0, the vector kv has the opposite direction to v. • If k = 0, then kv = 0. • The magnitude of kv is ∥kv∥ = |k|∥v∥. In particular, 1v = v, (−1)v = −v. Example: Let u = (−7, 1, 10). If k = 2, 2u = (−14, 2, 20), If k = −2, −2u = (14, −2, −20). Parallel and Collinear Vectors: Two nonzero vectors v and w are parallel if one is a scalar multiple of the other, i.e. w = kv for some scalar k ̸= 0. If k > 0 they point in the same direction; if k < 0 they point in opposite directions. When v and w are placed with a common initial point, parallel vectors lie on the same line, and we say they are collinear. Example. Show that u = (−3, 1, 2) and v = (−6, 2, 4) are collinear. Look for a scalar k with v = ku: −6 −3 = 2, 2 1 = 2, 4 2 = 2. All ratios equal 2, so v = 2u. Hence u and v are parallel, point in the same direction, and are collinear. Vectors Whose Initial point is not at origin: Example. Find the components of the vector v = −−−→P1P2 with initial point P1(2, −1, 4) and terminal point P2(7, 5, −8). v = −−−→P1P2 = (7 − 2, 5 − (−1), −8 − 4) v = (5, 6, −12) n-Space: Vectors"
+  },
+  {
+    "chunk_id": 15,
+    "filename": "Euclidean_Vector_Spaces.pdf",
+    "department": "DS",
+    "departments": [
+      "DS",
+      "BDA",
+      "APC",
+      "SE"
+    ],
+    "category": "Notes",
+    "text": "v = (−6, 2, 4) are collinear. Look for a scalar k with v = ku: −6 −3 = 2, 2 1 = 2, 4 2 = 2. All ratios equal 2, so v = 2u. Hence u and v are parallel, point in the same direction, and are collinear. Vectors Whose Initial point is not at origin: Example. Find the components of the vector v = −−−→P1P2 with initial point P1(2, −1, 4) and terminal point P2(7, 5, −8). v = −−−→P1P2 = (7 − 2, 5 − (−1), −8 − 4) v = (5, 6, −12) n-Space: Vectors in one dimension are represented by R1, in two dimensions by R2, and in n dimensions by Rn. Their elements are called 1-tuples, 2-tuples, and n-tuples, respectively. An ordered sequence (v1, v2, . . . , vn) of n real numbers is called an ordered n-tuple. The set of all ordered n-tuples is called n-space and is denoted by Rn. e.g. if (v1, v2, . . . , vn) is called n-space and is denoted by Rn. Definition: If v = (v1, v2, . . . , vn) and w = (w1, w2, . . . , wn) are vectors in Rn and if k is any scalar, then v + w = (v1 + w1, v2 + w2, . . . , vn + wn) kv = (kv1, kv2, . . . , kvn) −v = (−v1, −v2, −v3, . . . , −vn) w − v = w + (−v) = (w1 − v1, w2 − v2, . . . , wn − vn) 3 Linear Combination: If w is a vector in Rn, then w is said to be a linear combination of vectors v1, v2, . . . , vr in Rn if it can be expressed as w = k1v1 + k2v2 + · · · + kr vr where k1, k2, . . . , kr are scalars. Norm In Rn: If v = (v1, v2, . . . , vn) is a vector in Rn, then norm of ’v’ (also called length or magnitude of v) is denoted by ∥v∥ and is defined by formula ∥v∥ = √︂ v2 1 + v2 2 + · · · + v2n e.g. Find norm of vector v = (−3, 2, 1) in R3. ∥v∥ = √︁ (−3)2 + (2)2 + (1)2 = √ 9 + 4 + 1 = √ 14 e.g. Find norm of vector v = (2, −1, 3, −5) in R4. ∥v∥ = √︁ (2)2 + (−1)2 + (3)2 + (−5)2 = √ 4 + 1 + 9 + 25 = √ 39 Theorem: If v is a vector in Rn, and if k is any scalar, then i) ∥v∥ ≥ 0 ii) ∥v∥ = 0 if and only if v = 0 iii) ∥kv∥ = |k|∥v∥ Proof: (iii) If v = (v1, v2, . . . , vn), then kv = (kv1, kv2, . . . , kvn) ⇒ ∥kv∥ ="
+  },
+  {
+    "chunk_id": 16,
+    "filename": "Euclidean_Vector_Spaces.pdf",
+    "department": "DS",
+    "departments": [
+      "DS",
+      "BDA",
+      "APC",
+      "SE"
+    ],
+    "category": "Notes",
+    "text": "4 + 1 = √ 14 e.g. Find norm of vector v = (2, −1, 3, −5) in R4. ∥v∥ = √︁ (2)2 + (−1)2 + (3)2 + (−5)2 = √ 4 + 1 + 9 + 25 = √ 39 Theorem: If v is a vector in Rn, and if k is any scalar, then i) ∥v∥ ≥ 0 ii) ∥v∥ = 0 if and only if v = 0 iii) ∥kv∥ = |k|∥v∥ Proof: (iii) If v = (v1, v2, . . . , vn), then kv = (kv1, kv2, . . . , kvn) ⇒ ∥kv∥ = √︁ (kv1)2 + (kv2)2 + · · · + (kvn)2 = √︂ (k2)(v2 1 ) + k2(v2 2 ) + · · · + k2(v2n) = √︂ k2(v2 1 + v2 2 + · · · + v2n) = |k| √︂ v2 1 + v2 2 + · · · + v2n = |k|∥v∥ Unit Vector: A vector of norm 1 is called unit vector. If v is any nonzero vector in Rn, then u = 1 ∥v∥ v → also called normalizing v. e.g. Find unit vector u that has same direction as v = (2, 2, −1). ∥v∥ = √︁ (2)2 + (2)2 + (−1)2 = √ 4 + 4 + 1 = 3 ∵ u = 1 ∥v∥ v = 1 3 (2, 2, −1) = (︃ 2 3 , 2 3 , − 1 3 )︃ 4 Standard Unit Vectors: The unit vectors along the positive coordinate axes are called standard unit vectors. In R2 and R3 these are denoted by i = (1, 0), j = (0, 1) → R2 i = (1, 0, 0), j = (0, 1, 0), k = (0, 0, 1) → R3 In general e1 = (1, 0, 0, . . . , 0), e2 = (0, 1, 0, . . . , 0), . . . , en = (0, 0, 0, . . . , 1) → Rn e.g. (2, −3, 4) = 2i − 3j + 4k → R3 (7, 3, −4, 5) = 7e1 + 3e2 − 4e3 + 5e4 → R4 (Linear Combination of standard units vectors) Distance: If u = (u1, u2, . . . , un) and v = (v1, v2, . . . , vn) are points in Rn, then distance between u and v is d(u, v) = ∥u − v∥ = √︁ (u1 − v1)2 + (u2 − v2)2 + · · · + (un − vn)2 e.g. If u = (1, 3, −2, 7) and v = (0, 7, 2, 2) find distance. d(u, v) = √︁ (1 − 0)2 + (3 − 7)2 + (−2 − 2)2 + (7 − 2)2 = √ 1 + 16 + 16 + 25 = √ 58 Dot Product: If u and v are non-zero vectors in R2 or R3, and if θ is angle b/w u and v, then dot product or Euclidean inner product u · v is u ·"
+  },
+  {
+    "chunk_id": 17,
+    "filename": "Euclidean_Vector_Spaces.pdf",
+    "department": "DS",
+    "departments": [
+      "DS",
+      "BDA",
+      "APC",
+      "SE"
+    ],
+    "category": "Notes",
+    "text": "= √︁ (u1 − v1)2 + (u2 − v2)2 + · · · + (un − vn)2 e.g. If u = (1, 3, −2, 7) and v = (0, 7, 2, 2) find distance. d(u, v) = √︁ (1 − 0)2 + (3 − 7)2 + (−2 − 2)2 + (7 − 2)2 = √ 1 + 16 + 16 + 25 = √ 58 Dot Product: If u and v are non-zero vectors in R2 or R3, and if θ is angle b/w u and v, then dot product or Euclidean inner product u · v is u · v = ∥u∥∥v∥ cos θ ⇒ cos θ = u · v ∥u∥∥v∥ , 0 ≤ θ ≤ π θ = cos−1 (︃ u · v ∥u∥∥v∥ )︃ i) If u · v > 0, then 0◦ ≤ θ < 90◦ (acute angle) ii) If u · v < 0, then 90◦ < θ ≤ 180◦ (obtuse angle) iii) If u · v = 0, then θ = π 2 (90◦), i.e. u and v are orthogonal iv) If u = v ⇒ v · v = v2 1 + v2 2 + · · · + v2 n = ∥v∥2 e.g. If u = (−1, 3, 5, 7), v = (−3, −4, 1, 0) Find the dot product and the angle between u and v. u · v = (−1, 3, 5, 7) · (−3, −4, 1, 0) = (−1)(−3) + (3)(−4) + (5)(1) + (7)(0) = −4 Now ∥u∥ = √︁ (−1)2 + (3)2 + (5)2 + (7)2 = √ 1 + 9 + 25 + 49 = √ 84 5 ∥v∥ = √︁ (−3)2 + (−4)2 + (1)2 + (0)2 = √ 9 + 16 + 1 + 0 = √ 26 Now cos θ = −4√ 84 √ 26 = −4√ 2184 ≈ −0.0856 ⇒ θ = cos−1(−0.0856) θ ≈ 94.91◦ Theorem: If u, v and w are vectors in Rn and if k is a scalar, then i) u · v = v · u → symmetry property ii) u · (v + w) = u · v + u · w → Distributive property iii) k(u · v) = (ku) · v → Homogeneity property iv) v · v ≥ 0 and v · v = 0 ⇔ v = 0 → positivity property. e.g. (u − 2v) · (3u + 4v) = u · (3u + 4v) − 2v · (3u + 4v) = 3(u · u) + 4(u · v) − 6(v · u) − 8(v · v) = 3∥u∥2 − 2(u · v) − 8∥v∥2 Triangle Inequality for Vectors Theorem: For any vectors u and v in Rn, ∥u + v∥ ≤ ∥u∥ + ∥v∥ Proof: ∥u + v∥2 = (u + v) · (u + v) (Definition of norm) = u · u + u · v + v · u + v · v (Distributive property) = ∥u∥2 + 2(u · v) + ∥v∥2 (Commutativity: v · u ="
+  },
+  {
+    "chunk_id": 18,
+    "filename": "Euclidean_Vector_Spaces.pdf",
+    "department": "DS",
+    "departments": [
+      "DS",
+      "BDA",
+      "APC",
+      "SE"
+    ],
+    "category": "Notes",
+    "text": "· (3u + 4v) − 2v · (3u + 4v) = 3(u · u) + 4(u · v) − 6(v · u) − 8(v · v) = 3∥u∥2 − 2(u · v) − 8∥v∥2 Triangle Inequality for Vectors Theorem: For any vectors u and v in Rn, ∥u + v∥ ≤ ∥u∥ + ∥v∥ Proof: ∥u + v∥2 = (u + v) · (u + v) (Definition of norm) = u · u + u · v + v · u + v · v (Distributive property) = ∥u∥2 + 2(u · v) + ∥v∥2 (Commutativity: v · u = u · v) ≤ ∥u∥2 + 2|u · v| + ∥v∥2 (Since x ≤ |x|) ≤ ∥u∥2 + 2∥u∥∥v∥ + ∥v∥2 (Cauchy-Schwarz: |u · v| ≤ ∥u∥∥v∥) = (∥u∥ + ∥v∥)2 Taking square roots of both sides gives: ∥u + v∥ ≤ ∥u∥ + ∥v∥ ■ Parallelogram Equation for Vectors Theorem: If u and v are vectors in Rn, then ∥u + v∥2 + ∥u − v∥2 = 2 (︁ ∥u∥2 + ∥v∥2)︁ Proof: 6 ∥u + v∥2 + ∥u − v∥2 = (u + v) · (u + v) + (u − v) · (u − v) (Definition of norm) = (u · u + 2u · v + v · v) + (u · u − 2u · v + v · v) (Distributive property) = ∥u∥2 + 2(u · v) + ∥v∥2 + ∥u∥2 − 2(u · v) + ∥v∥2 (Since x · x = ∥x∥2) = ∥u∥2 + ∥u∥2 + ∥v∥2 + ∥v∥2 + \u0018\u0018\u0018\u0018\u0018\u0018\u0018\u0018\u0018\u0018: 0 (2(u · v) − 2(u · v)) (Cancel cross terms) = 2∥u∥2 + 2∥v∥2 = 2 (︁ ∥u∥2 + ∥v∥2)︁ ■ Theorem: If u and v are vectors in Rn, then u · v = 1 4 ∥u + v∥2 − 1 4 ∥u − v∥2 Proof: Using the relation ∥x∥2 = x · x, expand both squared norms: ∥u + v∥2 = (u + v) · (u + v) = ∥u∥2 + 2(u · v) + ∥v∥2 (1) ∥u − v∥2 = (u − v) · (u − v) = ∥u∥2 − 2(u · v) + ∥v∥2 (2) Subtracting equation (2) from equation (1): ∥u + v∥2 − ∥u − v∥2 = 4(u · v) Dividing both sides by 4: u · v = 1 4 ∥u + v∥2 − 1 4 ∥u − v∥2 ■ Cauchy–Schwarz Inequality: If u = (u1, u2, . . . , un) and v = (v1, v2, . . . , vn) are vectors in Rn then |u · v| ≤ ∥u∥∥v∥ |u1v1 + u2v2 + · · · + unvn| ≤ (︁ u2 1 + u2 2 + · · · + u2 n )︁ 1 2 (︁ v2 1 + v2 2 + · · · + v2 n )︁ 1 2 Theorem: If u, v, and w are vectors in Rn, then i) ∥u + v∥ ≤ ∥u∥ + ∥v∥ → Triangular inequality for vectors. ii) d(u, v) ≤ d(u,"
+  },
+  {
+    "chunk_id": 19,
+    "filename": "Euclidean_Vector_Spaces.pdf",
+    "department": "DS",
+    "departments": [
+      "DS",
+      "BDA",
+      "APC",
+      "SE"
+    ],
+    "category": "Notes",
+    "text": "u = (u1, u2, . . . , un) and v = (v1, v2, . . . , vn) are vectors in Rn then |u · v| ≤ ∥u∥∥v∥ |u1v1 + u2v2 + · · · + unvn| ≤ (︁ u2 1 + u2 2 + · · · + u2 n )︁ 1 2 (︁ v2 1 + v2 2 + · · · + v2 n )︁ 1 2 Theorem: If u, v, and w are vectors in Rn, then i) ∥u + v∥ ≤ ∥u∥ + ∥v∥ → Triangular inequality for vectors. ii) d(u, v) ≤ d(u, w) + d(w, v) → Triangular inequality for distances. Orthogonality: Two non-zero vectors u and v in Rn are said to be orthogonal if u · v = 0. Since cos θ = u · v ∥u∥∥v∥ , the angle between two non-zero orthogonal vectors is θ = cos−1(0) = π 2 = 90◦. 7 The zero vector is orthogonal to every vector in Rn, since its dot product with any vector is zero. Example: If u = (−2, 3, 1, 4) and v = (1, 2, 0, −1), show that the vectors are orthogonal. u · v = (−2)(1) + (3)(2) + (1)(0) + (4)(−1) = −2 + 6 + 0 − 4 = 0. Hence, u and v are orthogonal. For the standard unit vectors in R3, i · j = i · k = j · k = 0, i · i = j · j = k · k = 1. Cross Product of Vectors: If u = (u1, u2, u3) and v = (v1, v2, v3) are vectors in 3-space, then the cross product u × v is the vector defined by u × v = (︃⃓⃓⃓⃓ u2 u3 v2 v3 ⃓⃓⃓⃓ , − ⃓⃓⃓⃓ u1 u3 v1 v3 ⃓⃓⃓⃓ , ⃓⃓⃓⃓ u1 u2 v1 v2 ⃓⃓⃓⃓ )︃ e.g. Find u × v, where u = (1, 2, −2), v = (3, 0, 1) u × v = (︃⃓⃓⃓⃓ 2 −2 0 1 ⃓⃓⃓⃓ , − ⃓⃓⃓⃓ 1 −2 3 1 ⃓⃓⃓⃓ , ⃓⃓⃓⃓ 1 2 3 0 ⃓⃓⃓⃓ )︃ = (2 + 0, −(1 + 6), 0 − 6) = (2, −7, −6) Lines and Planes Determined by Points and Normals: A line in R2 is determined uniquely by its slope and one of its point and a plane in R3 is determined uniquely by its inclination and one of its point. x y P (x, y) P0(x0, y0) (a, b) n Point-slope z y x P (x, y, z) P0(x0, y0, z0) (a, b, c) n One way of specifying slope and inclination is to use a non-zero vector n, called normal, that is orthogonal to line or plane. Line through point P0(x0, y0) that has normal n = (a, b) is represented by vector equation n · −−→P0P = 0 ⇒ (a, b) · (x − x0, y − y0) = 0 ⇒ a(x − x0) + b(y − y0) = 0"
+  },
+  {
+    "chunk_id": 20,
+    "filename": "Euclidean_Vector_Spaces.pdf",
+    "department": "DS",
+    "departments": [
+      "DS",
+      "BDA",
+      "APC",
+      "SE"
+    ],
+    "category": "Notes",
+    "text": "by its inclination and one of its point. x y P (x, y) P0(x0, y0) (a, b) n Point-slope z y x P (x, y, z) P0(x0, y0, z0) (a, b, c) n One way of specifying slope and inclination is to use a non-zero vector n, called normal, that is orthogonal to line or plane. Line through point P0(x0, y0) that has normal n = (a, b) is represented by vector equation n · −−→P0P = 0 ⇒ (a, b) · (x − x0, y − y0) = 0 ⇒ a(x − x0) + b(y − y0) = 0 → Point normal equation of line and the plane through the point P0(x0, y0, z0) that has n = (a, b, c) is represented by vector equation n · −−→P0P = (a, b, c) · (x − x0, y − y0, z − z0) = 0 ⇒ a(x − x0) + b(y − y0) + c(z − z0) = 0 → Point normal equation of plane. 8 e.g. In R2 the equation 6(x − 3) + (y + 7) = 0 represents the line through the point (3, −7) with normal n = (6, 1). e.g. If point P (3, 0, 7) and n = (4, 2, −5), find plane normal equation. ∵ n · −−→P0P = 0 (4, 2, −5) · (x − 3, y − 0, z − 7) = 0 ⇒ 4(x − 3) + 2y − 5(z − 7) = 0 Pythagoras Theorem in Rn: If u and v are orthogonal vectors in Rn with Euclidean inner product, then ∥u + v∥2 = ∥u∥2 + ∥v∥2 Proof: ∥u + v∥2 = (u + v) · (u + v) = u · u + u · v + v · u + v · v = ∥u∥2 + 2(u · v) + ∥v∥2 Since u and v are orthogonal ⇒ u · v = 0. So, = ∥u∥2 + ∥v∥2 e.g. u = (−2, 3, 1, 4), v = (1, 2, 0, −1) L.H.S u + v = (−2, 3, 1, 4) + (1, 2, 0, −1) = (−2 + 1, 3 + 2, 1 + 0, 4 − 1) = (−1, 5, 1, 3) ∥u + v∥2 = (−1)2 + (5)2 + (1)2 + (3)2 = 1 + 25 + 1 + 9 = 36 R.H.S ∥u∥2 = (−2)2 + (3)2 + (1)2 + (4)2 = 4 + 9 + 1 + 16 = 30 and ∥v∥2 = (1)2 + (2)2 + (0)2 + (−1)2 = 1 + 4 + 0 + 1 = 6 Now ∥u∥2 + ∥v∥2 = 30 + 6 = 36 Thus L.H.S = R.H.S. 9 Distance: i) Distance ’D’ in R2 b/w point P0(x0, y0) and line ax + by + c = 0 is D = |ax0 + by0 + c|√ a2 + b2 ii) Distance ’D’ in R3 b/w point P0(x0, y0, z0) and plane ax + by + cz + d = 0 is D = |ax0 +"
+  },
+  {
+    "chunk_id": 21,
+    "filename": "Euclidean_Vector_Spaces.pdf",
+    "department": "DS",
+    "departments": [
+      "DS",
+      "BDA",
+      "APC",
+      "SE"
+    ],
+    "category": "Notes",
+    "text": "4 + 9 + 1 + 16 = 30 and ∥v∥2 = (1)2 + (2)2 + (0)2 + (−1)2 = 1 + 4 + 0 + 1 = 6 Now ∥u∥2 + ∥v∥2 = 30 + 6 = 36 Thus L.H.S = R.H.S. 9 Distance: i) Distance ’D’ in R2 b/w point P0(x0, y0) and line ax + by + c = 0 is D = |ax0 + by0 + c|√ a2 + b2 ii) Distance ’D’ in R3 b/w point P0(x0, y0, z0) and plane ax + by + cz + d = 0 is D = |ax0 + by0 + cz0 + d|√ a2 + b2 + c2 e.g. Find distance b/w point (1, −4, −3) and plane 2x − 3y + 6z = −1. Sol: 2x − 3y + 6z + 1 = 0 Now D = |ax0 + by0 + cz0 + d|√ a2 + b2 + c2 = |2(1) + (−3)(−4) + (6)(−3) + 1|√︁ 22 + (−3)2 + 62 = |2 + 12 − 18 + 1|√4 + 9 + 36 = | − 3|√ 49 D = 3 7 Distance b/w Parallel planes: plane-1: x + 2y − 2z = 3 plane-2: 2x + 4y − 4z = 7 Since planes are parallel so, their normals are also parallel: (1, 2, −2) and (2, 4, −4). Sol: To find D, let y = z = 0 in 1st plane then point in this plane is P0(3, 0, 0). Put it in plane 2nd (2x + 4y − 4z = 7): ⇒ D = |2(3) + 4(0) + (−4)(0) − 7|√︁ 22 + 42 + (−4)2 = |6 + 0 − 0 − 7|√4 + 16 + 16 = | − 1|√ 36 = 1 6 Relationships Involving Cross product and Dot product: If u, v, and w are vectors in 3-space, then i) u · (u × v) = 0 ⇒ u × v is orthogonal to u ii) v · (u × v) = 0 ⇒ u × v is orthogonal to v iii) ∥u × v∥2 = ∥u∥2∥v∥2 − (u · v)2 → Lagrange’s identity iv) u × (v × w) = (u · w)v − (u · v)w }︄ Vector triple product. v) (u × v) × w = (u · w)v − (v · w)u 10 Example: Consider the vectors u = (1, 2, −2) and v = (3, 0, 1). Show that v is orthogonal to u × v. u × v = ⃓⃓⃓⃓⃓⃓ i j k 1 2 −2 3 0 1 ⃓⃓⃓⃓⃓⃓ = (2, −7, −6). Now, v · (u × v) = (3, 0, 1) · (2, −7, −6) = (3)(2) + (0)(−7) + (1)(−6) = 6 + 0 − 6 = 0. Hence, v is orthogonal to u × v. Properties of Cross product: If u, v and w are vectors in 3-space and k is any scalar, then i) u × v = −(v × u) ii) u × (v + w) ="
+  },
+  {
+    "chunk_id": 22,
+    "filename": "Euclidean_Vector_Spaces.pdf",
+    "department": "DS",
+    "departments": [
+      "DS",
+      "BDA",
+      "APC",
+      "SE"
+    ],
+    "category": "Notes",
+    "text": "0, 1). Show that v is orthogonal to u × v. u × v = ⃓⃓⃓⃓⃓⃓ i j k 1 2 −2 3 0 1 ⃓⃓⃓⃓⃓⃓ = (2, −7, −6). Now, v · (u × v) = (3, 0, 1) · (2, −7, −6) = (3)(2) + (0)(−7) + (1)(−6) = 6 + 0 − 6 = 0. Hence, v is orthogonal to u × v. Properties of Cross product: If u, v and w are vectors in 3-space and k is any scalar, then i) u × v = −(v × u) ii) u × (v + w) = (u × v) + (u × w) iii) (u + w) × v = (u × v) + (w × v) iv) k(u × v) = (ku) × v = u × (kv) v) u × 0 = 0 × u = 0 vi) v × v = 0 Cross Products of Standard unit vectors: i × i = 0 j × j = 0 k × k = 0 i × j = k j × k = i k × i = j j × i = −k k × j = −i i × k = −j i jk in general u × (v × w) ̸= (u × v) × w Norm of Cross product: The magnitude of the cross product of two vectors is given by ∥u × v∥ = ∥u∥∥v∥ sin θ where θ is the angle between u and v. So, if u and v are vectors in 3-space, then ∥u × v∥ is equal to the area of the parallelogram determined by u and v. ∥u∥ v ∥v∥ ∥v∥ sin θ θ 11 e.g. Find the area of triangle if P1(2, 2, 0), P2(−1, 0, 2) and P3(0, 4, 3). Sol: −−−→P1P2 = (−1, 0, 2) − (2, 2, 0) = (−3, −2, 2) −−−→P1P3 = (0, 4, 3) − (2, 2, 0) = (−2, 2, 3) Now, −−−→P1P2 × −−−→P1P3 = ⃓⃓⃓⃓⃓⃓ i j k −3 −2 2 −2 2 3 ⃓⃓⃓⃓⃓⃓ = i(−6 − 4) − j(−9 + 4) + k(−6 − 4) = −10ˆi + 5ˆj − 10ˆk = (−10, 5, −10) Since Area of triangle = 1 2 ∥−−−→P1P2 × −−−→P1P3∥ = 1 2 (︂√︁ (−10)2 + (5)2 + (−10)2 )︂ = 1 2 (︁√ 100 + 25 + 100 )︁ = 1 2 ( √ 225) = 1 2 (15) = 15 2 Scalar triple Product: If u, v and w are vectors in 3-space, then u · (v × w) is called scalar triple product of u, v and w. e.g. Find scalar triple product if u = 3i − 2j − 5k, v = i + 4j − 4k, w = 3j + 2k. u · (v × w) = ⃓⃓⃓⃓⃓⃓ 3 −2 −5 1 4 −4 0 3 2 ⃓⃓⃓⃓⃓⃓ = 3(8 + 12) + 2(2 + 0) − 5(3 − 0) = 60 + 4 − 15 = 49 Remark: (u · v)"
+  },
+  {
+    "chunk_id": 23,
+    "filename": "Euclidean_Vector_Spaces.pdf",
+    "department": "DS",
+    "departments": [
+      "DS",
+      "BDA",
+      "APC",
+      "SE"
+    ],
+    "category": "Notes",
+    "text": "1 2 (15) = 15 2 Scalar triple Product: If u, v and w are vectors in 3-space, then u · (v × w) is called scalar triple product of u, v and w. e.g. Find scalar triple product if u = 3i − 2j − 5k, v = i + 4j − 4k, w = 3j + 2k. u · (v × w) = ⃓⃓⃓⃓⃓⃓ 3 −2 −5 1 4 −4 0 3 2 ⃓⃓⃓⃓⃓⃓ = 3(8 + 12) + 2(2 + 0) − 5(3 − 0) = 60 + 4 − 15 = 49 Remark: (u · v) × w is not possible because we cannot form the cross product of a scalar and a vector. Theorem: i) Absolute value of the determinant det [︃u1 u2 v1 v2 ]︃ is equal to area of parallelogram in 2-space determined by the vectors u = (u1, u2) and v = (v1, v2). and 12 ii) Absolute value of the determinant det ⎡ ⎣ u1 u2 u3 v1 v2 v3 w1 w2 w3 ⎤ ⎦ is equal to the volume of parallelepiped in 3-space determined by the vectors u = (u1, u2, u3), v = (v1, v2, v3), and w = (w1, w2, w3). iii) If vectors u, v and w in 3-space have same initial point, then they lie in the same plane if and only if u · (v × w) = ⃓⃓⃓⃓⃓⃓ u1 u2 u3 v1 v2 v3 w1 w2 w3 ⃓⃓⃓⃓⃓⃓ = 0 13"
+  },
+  {
+    "chunk_id": 24,
+    "filename": "Searching Lecture 4.pptx",
+    "department": "DS",
+    "departments": [
+      "DS"
+    ],
+    "category": "Notes",
+    "text": "Searching in Data Structures Linear and Binary Search Algorithms What is Searching in Data Structures? Searching is the fundamental process of locating a specific element within a data collection. It's one of the most common operations performed in computing and is essential for efficient data retrieval. Success means finding the target element and returning its position. Failure indicates the element doesn't exist in the collection. Two Main Categories of Searching Sequential Search Examines elements one by one in order, starting from the beginning. This approach is straightforward and works with any data organization. No special data requirements Simple implementation Example: Linear Search Interval Search Divides data into intervals and eliminates portions that can't contain the target. This method is more efficient but requires sorted data. Requires sorted data structure Uses divide-and-conquer strategy Example: Binary Search Linear Search: The Sequential Approach Linear search is the simplest searching algorithm. It sequentially checks each element in the collection, starting from the first position, until it finds the target value or reaches the end of the list. Key Characteristics Works on both sorted and unsorted data No preprocessing required Simple to implement and understand Can be slow for large datasets This method is ideal when dealing with small datasets or when data cannot be sorted. Linear Search Algorithm Initialize Set index i = 0 to start at the beginning of the array 02 Iterate While i < n, check if the current element matches the target 01 03 Compare If element[i] == target, return the index i 04 Continue or Fail If not matched, increment i and repeat. If loop ends, return -1 Linear Search Time Complexity O(1) Best Case Target is at the first position—found immediately O(n) Worst Case Target is at the end or absent, checks all elements O(n) Average Case On average, approximately half the list is examined Binary Search: The Interval Approach Binary search is a highly efficient algorithm that uses a divide-and-conquer strategy. By repeatedly dividing the search interval in half, it quickly narrows down the location of the target element. How It Works Compare target with the middle element If equal, return the index If target is smaller, search the left half If target is larger, search the right half Repeat until found or interval is empty Binary Search Algorithm Initialize Pointers Set low = 0 and high = n - 1 to define search boundaries Calculate Middle While low ≤ high, compute mid = (low + high) / 2 Compare and Decide If arr[mid] == target, return mid. Otherwise, adjust boundaries Adjust Search Space If target < arr[mid], set high = mid - 1. Else, low = mid + 1 Complete or Fail Continue until found or low > high. Return -1 if not found Binary search time complexity O(1) Best Case Target found at middle position on first comparison O(log n) Worst Case Search space halved with each iteration until last element O(log n) Average Case Logarithmic performance makes it ideal for large datasets Performance Advantage:"
+  },
+  {
+    "chunk_id": 25,
+    "filename": "Searching Lecture 4.pptx",
+    "department": "DS",
+    "departments": [
+      "DS"
+    ],
+    "category": "Notes",
+    "text": "While low ≤ high, compute mid = (low + high) / 2 Compare and Decide If arr[mid] == target, return mid. Otherwise, adjust boundaries Adjust Search Space If target < arr[mid], set high = mid - 1. Else, low = mid + 1 Complete or Fail Continue until found or low > high. Return -1 if not found Binary search time complexity O(1) Best Case Target found at middle position on first comparison O(log n) Worst Case Search space halved with each iteration until last element O(log n) Average Case Logarithmic performance makes it ideal for large datasets Performance Advantage: For a dataset of 1 million elements, binary search requires at most 20 comparisons, while linear search could need 1 million comparisons in the worst case."
+  }
+]

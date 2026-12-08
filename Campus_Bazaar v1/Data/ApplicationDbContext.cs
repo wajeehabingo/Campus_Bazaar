@@ -14,7 +14,10 @@ namespace Campus_Bazaar_v1.Data
         public DbSet<User> Users => Set<User>();
         public DbSet<Course> Courses => Set<Course>();
         public DbSet<Resource> Resources => Set<Resource>();
+<<<<<<< HEAD
         public DbSet<ResourceRating> ResourceRatings => Set<ResourceRating>();
+=======
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -93,6 +96,7 @@ namespace Campus_Bazaar_v1.Data
                     .HasForeignKey(r => r.UploadedByUserId)
                     .OnDelete(DeleteBehavior.Restrict);
             });
+<<<<<<< HEAD
 
             modelBuilder.Entity<ResourceRating>(entity =>
             {
@@ -111,3 +115,8 @@ namespace Campus_Bazaar_v1.Data
         }
     }
 }
+=======
+        }
+    }
+}
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f

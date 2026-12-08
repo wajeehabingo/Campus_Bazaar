@@ -618,6 +618,10 @@
                 <a href="resources.html" class="active-link">Resources</a>
                 <a href="upload.html">Upload</a>
                 <a href="mentorship.html">Mentorship</a>
+<<<<<<< HEAD
+=======
+                <a href="profile.html">My Profile</a>
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                 <a href="chat.html">Messages</a>
                 <a href="ai-assistant.html">AI Assistant</a>
             </nav>
@@ -653,7 +657,11 @@
                     <option value="DS">DS — Data Science</option>
                     <option value="SE">SE — Software Engineering</option>
                     <option value="BDA">BDA — Business Data Analytics</option>
+<<<<<<< HEAD
                     <option value="AC">AC — Applied Computing</option>
+=======
+                    <option value="APC">APC — Applied Computing</option>
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                 </select>
 
                 <select id="typeFilter" class="filter-select" aria-label="Filter by File Type">
@@ -714,10 +722,15 @@
         </div>
     </footer>
 
+<<<<<<< HEAD
+=======
+    <script src="js/api-config.js"></script>
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
     <script src="js/config.js"></script>
     <script src="js/main.js"></script>
 
     <script>
+<<<<<<< HEAD
                 (function () {
 <<<<<<< HEAD
         let allResources = [];
@@ -1045,6 +1058,328 @@
                     // Initial load
                     executeSearch();
                 })();
+=======
+        (function () {
+            const MAIN_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.MAIN_API_URL)
+                ? API_CONFIG.MAIN_API_URL
+                : ((typeof APP_CONFIG !== "undefined" && APP_CONFIG.API_BASE_URL) ? APP_CONFIG.API_BASE_URL : "http://localhost:5000");
+
+            function normDept(code) {
+                const upper = String(code || "").trim().toUpperCase();
+                return upper === "APC" ? "APC" : upper;
+            }
+
+            const fallbackResources = [
+                {
+                    id: 1,
+                    title: "Data Structures & Algorithms Midterm Notes",
+                    courseCode: "CS-201",
+                    department: "APC",
+                    category: "PDFs",
+                    fileType: "pdf",
+                    sizeKb: 420,
+                    keywords: "linked lists, stacks, queues, binary search trees",
+                    description: "Transcribed mid-term preparation notes covering Linked Lists, Stacks, Queues, and Binary Search Trees.",
+                    uploadedAt: "2026-11-16T10:00:00Z",
+                    uploadedLabel: "2d ago",
+                    avatar: "assets/male.jpg"
+                },
+                {
+                    id: 2,
+                    title: "Database Systems SQL Lab Manual",
+                    courseCode: "DS-302",
+                    department: "DS",
+                    category: "Manuals",
+                    fileType: "docx",
+                    sizeKb: 315,
+                    keywords: "sql, relational joins, normalization, queries",
+                    description: "Hands-on SQL query manual featuring relational joins, aggregate functions, and 3NF normalization exercises.",
+                    uploadedAt: "2026-11-14T14:00:00Z",
+                    uploadedLabel: "4d ago",
+                    avatar: "assets/female.jpg"
+                },
+                {
+                    id: 3,
+                    title: "Software Process Models & Agile Slides",
+                    courseCode: "SE-104",
+                    department: "SE",
+                    category: "Books",
+                    fileType: "pptx",
+                    sizeKb: 780,
+                    keywords: "waterfall, scrum, agile, sdlc",
+                    description: "Lecture slide deck explaining Waterfall, V-Model, Spiral, Scrum, and Agile software development life cycles.",
+                    uploadedAt: "2026-11-11T09:30:00Z",
+                    uploadedLabel: "1w ago",
+                    avatar: "assets/male m.jpg"
+                },
+                {
+                    id: 4,
+                    title: "Business Predictive Analytics Past Paper 2025",
+                    courseCode: "BDA-210",
+                    department: "BDA",
+                    category: "Past Papers",
+                    fileType: "pdf",
+                    sizeKb: 260,
+                    keywords: "regression, forecasting, past paper, kpi",
+                    description: "Solved past paper covering time-series forecasting, regression diagnostics, and business KPI modeling.",
+                    uploadedAt: "2026-11-09T12:00:00Z",
+                    uploadedLabel: "9d ago",
+                    avatar: "assets/female m.jpg"
+                },
+                {
+                    id: 5,
+                    title: "Capstone SRS & UML Architecture Project",
+                    courseCode: "SE-305",
+                    department: "SE",
+                    category: "Projects",
+                    fileType: "docx",
+                    sizeKb: 540,
+                    keywords: "srs, uml, class diagram, sequence diagram",
+                    description: "Complete Software Requirements Specification template with functional specs and UML system workflows.",
+                    uploadedAt: "2026-11-05T16:20:00Z",
+                    uploadedLabel: "2w ago",
+                    avatar: "assets/male.jpg"
+                },
+                {
+                    id: 6,
+                    title: "Inferential Statistics & Probability Quiz Bank",
+                    courseCode: "DS-208",
+                    department: "DS",
+                    category: "Quizzes",
+                    fileType: "pdf",
+                    sizeKb: 195,
+                    keywords: "hypothesis testing, variance, probability, quiz",
+                    description: "Solved MCQ and calculation practice quiz bank on confidence intervals, variance, and hypothesis testing.",
+                    uploadedAt: "2026-11-02T08:15:00Z",
+                    uploadedLabel: "2w ago",
+                    avatar: "assets/female.jpg"
+                }
+            ];
+
+            let allResources = [...fallbackResources];
+            let selectedCategory = "all";
+            let debounceTimer = null;
+
+            // Mobile navigation toggle
+            const menuToggle = document.getElementById("menuToggle");
+            const navLinks = document.getElementById("navLinks");
+
+            if (menuToggle && navLinks) {
+                menuToggle.addEventListener("click", function () {
+                    navLinks.classList.toggle("active");
+                    const isOpen = navLinks.classList.contains("active");
+                    menuToggle.setAttribute("aria-expanded", String(isOpen));
+                    menuToggle.textContent = isOpen ? "Close" : "Menu";
+                });
+            }
+
+            const searchInput = document.getElementById("searchInput");
+            const deptFilter = document.getElementById("deptFilter");
+            const typeFilter = document.getElementById("typeFilter");
+            const sortFilter = document.getElementById("sortFilter");
+            const searchBtn = document.getElementById("searchBtn");
+            const resourcesGrid = document.getElementById("resourcesGrid");
+            const resultCount = document.getElementById("resultCount");
+
+            function escapeResHtml(text) {
+                const div = document.createElement("div");
+                div.textContent = String(text || "");
+                return div.innerHTML;
+            }
+
+            function renderResourceCards(items) {
+                if (!resourcesGrid) return;
+
+                if (resultCount) {
+                    resultCount.textContent = `${items.length} Resource${items.length === 1 ? "" : "s"}`;
+                }
+
+                if (!items || items.length === 0) {
+                    resourcesGrid.innerHTML = `
+                        <div class="empty-state">
+                            No matching resources found. Try clearing filters or searching another keyword.
+                        </div>
+                    `;
+                    return;
+                }
+
+                resourcesGrid.innerHTML = items.map(item => {
+                    const ext = String(item.fileType || item.fileFormat || "pdf").toUpperCase();
+                    const deptCode = normDept(item.department || item.departmentCode || "DS");
+                    const sizeText = item.sizeKb ? `${item.sizeKb} KB` : "< 1 MB";
+                    const dateLabel = item.uploadedLabel || "Recently";
+                    const avatarSrc = item.avatar || "assets/male.jpg";
+
+                    return `
+                        <article class="resource-card">
+                            <div class="card-body-wrap">
+                                <div class="card-top">
+                                    <div class="resource-type-tag">${escapeResHtml(ext)}</div>
+                                    <div class="card-meta">
+                                        <div class="card-badges">
+                                            <span class="badge-pill">${escapeResHtml(deptCode)}</span>
+                                            <span class="badge-pill">${escapeResHtml(item.courseCode || "CORE")}</span>
+                                            <span class="badge-pill badge-cat">${escapeResHtml(item.category || "Notes")}</span>
+                                        </div>
+                                        <h3>${escapeResHtml(item.title)}</h3>
+                                        <p>Text-Based ${escapeResHtml(ext)} &bull; ${escapeResHtml(sizeText)}</p>
+                                    </div>
+                                </div>
+                                <p class="card-desc">${escapeResHtml(item.description || "")}</p>
+                            </div>
+                            <div class="card-bottom">
+                                <div class="uploader-info">
+                                    <img src="${escapeResHtml(avatarSrc)}" alt="Uploader" class="uploader-avatar">
+                                    <span>Uploaded ${escapeResHtml(dateLabel)}</span>
+                                </div>
+                                <a href="resource-details.html?id=${encodeURIComponent(item.id)}" class="btn-download">View Resource</a>
+                            </div>
+                        </article>
+                    `;
+                }).join("");
+            }
+
+            function applyLocalFilterAndSort(sourceList) {
+                const query = searchInput ? String(searchInput.value || "").trim().toLowerCase() : "";
+                const dept = deptFilter ? String(deptFilter.value || "all") : "all";
+                const type = typeFilter ? String(typeFilter.value || "all").toLowerCase() : "all";
+                const sortBy = sortFilter ? String(sortFilter.value || "newest") : "newest";
+
+                const normalizedDept = dept === "all" ? "all" : normDept(dept);
+
+                const filtered = sourceList.filter(item => {
+                    const haystack = `${item.title} ${item.courseCode} ${item.keywords || ""} ${item.description}`.toLowerCase();
+                    const itemDept = normDept(item.department || item.departmentCode);
+                    const itemType = String(item.fileType || item.fileFormat || "").toLowerCase();
+
+                    const matchesQuery = !query || haystack.includes(query);
+                    const matchesDept = normalizedDept === "all" || itemDept === normalizedDept;
+                    const matchesType = type === "all" || itemType === type;
+                    const matchesCategory = selectedCategory === "all" || String(item.category).toLowerCase() === selectedCategory.toLowerCase();
+
+                    return matchesQuery && matchesDept && matchesType && matchesCategory;
+                });
+
+                filtered.sort((a, b) => {
+                    if (sortBy === "title") {
+                        return String(a.title).localeCompare(String(b.title));
+                    }
+                    const timeA = new Date(a.uploadedAt || a.createdAt || 0).getTime();
+                    const timeB = new Date(b.uploadedAt || b.createdAt || 0).getTime();
+                    return sortBy === "oldest" ? timeA - timeB : timeB - timeA;
+                });
+
+                renderResourceCards(filtered);
+            }
+
+            async function executeSearch() {
+                const query = searchInput ? String(searchInput.value || "").trim() : "";
+                const dept = deptFilter ? String(deptFilter.value || "all") : "all";
+                const type = typeFilter ? String(typeFilter.value || "all") : "all";
+                const sortBy = sortFilter ? String(sortFilter.value || "newest") : "newest";
+
+                const params = new URLSearchParams();
+                if (query) params.set("keyword", query);
+                if (dept !== "all") params.set("department", normDept(dept));
+                if (type !== "all") params.set("fileType", type);
+                if (selectedCategory !== "all") params.set("category", selectedCategory);
+                params.set("sortBy", sortBy);
+
+                try {
+                    const endpoint = params.toString()
+                        ? `${MAIN_API_BASE}/api/resources/search?${params.toString()}`
+                        : `${MAIN_API_BASE}/api/resources`;
+
+                    const response = await fetch(endpoint);
+                    if (!response.ok) throw new Error(`Server returned ${response.status}`);
+
+                    const payload = await response.json();
+                    const items = Array.isArray(payload)
+                        ? payload
+                        : (payload.data || payload.resources || payload.items || []);
+                    allResources = items;
+                    applyLocalFilterAndSort(allResources);
+                } catch (err) {
+                    applyLocalFilterAndSort(allResources);
+                }
+            }
+
+            // Debounced search input
+            if (searchInput) {
+                searchInput.addEventListener("input", function () {
+                    clearTimeout(debounceTimer);
+                    debounceTimer = setTimeout(executeSearch, 250);
+                });
+            }
+
+            if (deptFilter) deptFilter.addEventListener("change", executeSearch);
+            if (typeFilter) typeFilter.addEventListener("change", executeSearch);
+            if (sortFilter) sortFilter.addEventListener("change", executeSearch);
+            if (searchBtn) searchBtn.addEventListener("click", executeSearch);
+
+            // Category chip tabs
+            const catChips = document.querySelectorAll(".cat-chip");
+            catChips.forEach(chip => {
+                chip.addEventListener("click", function () {
+                    catChips.forEach(c => c.classList.remove("active"));
+                    chip.classList.add("active");
+                    selectedCategory = chip.getAttribute("data-category") || "all";
+                    executeSearch();
+                });
+            });
+
+            // Grid vs List view toggle
+            const gridViewBtn = document.getElementById("gridViewBtn");
+            const listViewBtn = document.getElementById("listViewBtn");
+
+            if (gridViewBtn && listViewBtn && resourcesGrid) {
+                gridViewBtn.addEventListener("click", function () {
+                    resourcesGrid.classList.remove("list-view");
+                    gridViewBtn.classList.add("active");
+                    listViewBtn.classList.remove("active");
+                });
+
+                listViewBtn.addEventListener("click", function () {
+                    resourcesGrid.classList.add("list-view");
+                    listViewBtn.classList.add("active");
+                    gridViewBtn.classList.remove("active");
+                });
+            }
+
+            // Load active user profile state
+            const userData = JSON.parse(localStorage.getItem("cb_user") || "null") ||
+                             JSON.parse(localStorage.getItem("registeredStudent") || "null") ||
+                             JSON.parse(localStorage.getItem("currentUser") || "null");
+
+            const navName = document.getElementById("navName");
+            const navAvatar = document.getElementById("navAvatar");
+
+            if (userData) {
+                if (navName) {
+                    navName.textContent = userData.fullName || userData.name || userData.registrationNumber || userData.regNo || "User";
+                }
+                if (navAvatar && userData.avatar) {
+                    navAvatar.setAttribute("src", userData.avatar);
+                }
+            }
+
+            // Logout button handler
+            const logoutBtn = document.getElementById("logoutBtn");
+            if (logoutBtn) {
+                logoutBtn.addEventListener("click", function () {
+                    localStorage.removeItem("cb_token");
+                    localStorage.removeItem("cb_user");
+                    localStorage.removeItem("currentUser");
+                    sessionStorage.removeItem("campus_bazaar_token");
+                    alert("You have logged out.");
+                    window.location.href = "login.html";
+                });
+            }
+
+            // Initial load
+            executeSearch();
+        })();
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
     </script>
 </body>
 </html>

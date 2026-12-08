@@ -64,11 +64,15 @@ document.addEventListener("DOMContentLoaded", function () {
         currentPage === "index.html" ||
         currentPage === "home page.html" ||
 <<<<<<< HEAD
+<<<<<<< HEAD
         currentPage === "login.html";
 =======
         currentPage === "login.html" ||
         currentPage === "register.html";
 >>>>>>> 71a9da39de06481d26c30edff9c87f5cf4183284
+=======
+        currentPage === "login.html";
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
     const isFullAiPage = currentPage === "ai-assistant.html";
 
     const globalWidgetStyles = document.createElement("style");
@@ -307,10 +311,14 @@ document.addEventListener("DOMContentLoaded", function () {
                 <div>
                     <div class="cb-ai-header-title">Campus Bazaar AI</div>
 <<<<<<< HEAD
+<<<<<<< HEAD
                     <div class="cb-ai-header-sub">DS &bull; SE &bull; BDA &bull; APC Study Helper</div>
 =======
                     <div class="cb-ai-header-sub">DS &bull; SE &bull; BDA &bull; AC Study Helper</div>
 >>>>>>> 71a9da39de06481d26c30edff9c87f5cf4183284
+=======
+                    <div class="cb-ai-header-sub">DS &bull; SE &bull; BDA &bull; APC Study Helper</div>
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                 </div>
                 <button type="button" class="cb-ai-close" id="cbAiCloseBtn" aria-label="Close AI chat">&times;</button>
             </div>
@@ -368,10 +376,14 @@ document.addEventListener("DOMContentLoaded", function () {
                 return "Stacks follow LIFO (O(1) push/pop), Queues follow FIFO, and balanced BSTs support O(log n) search, insert, and delete.";
             }
 <<<<<<< HEAD
+<<<<<<< HEAD
             return "You can open the full AI Assistant tab for document-grounded Q&A and practice quiz generation across DS, SE, BDA, and APC courses!";
 =======
             return "You can open the full AI Assistant tab for document-grounded Q&A and practice quiz generation across DS, SE, BDA, and AC courses!";
 >>>>>>> 71a9da39de06481d26c30edff9c87f5cf4183284
+=======
+            return "You can open the full AI Assistant tab for document-grounded Q&A and practice quiz generation across DS, SE, BDA, and APC courses!";
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
         }
 
         if (aiForm && aiInput) {
@@ -387,10 +399,14 @@ document.addEventListener("DOMContentLoaded", function () {
                 const baseUrl = (typeof APP_CONFIG !== "undefined" && APP_CONFIG.API_BASE_URL)
                     ? APP_CONFIG.API_BASE_URL
 <<<<<<< HEAD
+<<<<<<< HEAD
                     : "https://localhost:7195";
 =======
                     : "http://localhost:5195";
 >>>>>>> 71a9da39de06481d26c30edff9c87f5cf4183284
+=======
+                    : "http://localhost:5195";
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
 
                 try {
                     const token = sessionStorage.getItem("campus_bazaar_token");

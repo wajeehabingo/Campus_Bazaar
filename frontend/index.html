@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 
 <!DOCTYPE html>
 <html lang="en">
@@ -63,3 +64,72 @@
     <script src="js/main.js"></script>
 </body>
 </html>
+=======
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Bazaar | Institute of Data Science</title>
+    <meta http-equiv="refresh" content="0; url=home page.html">
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f1f3f5;
+            color: #153e63;
+        }
+        .redirect-box {
+            text-align: center;
+            background: #ffffff;
+            border: 1px solid #e0e5ea;
+            border-top: 4px solid #ffd84d;
+            border-radius: 12px;
+            padding: 28px 34px;
+            box-shadow: 0 8px 24px rgba(21, 62, 99, 0.06);
+        }
+        .redirect-box h1 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+        .redirect-box p {
+            font-size: 13px;
+            color: #687582;
+        }
+        .redirect-box a {
+            color: #153e63;
+            font-weight: 700;
+            text-decoration: underline;
+        }
+    </style>
+    <script>
+        (function () {
+            const adminSession = sessionStorage.getItem("cb_admin_session");
+            if (adminSession) {
+                window.location.replace("admin-dashboard.html");
+                return;
+            }
+
+            const studentSession = localStorage.getItem("cb_user") ||
+                                   localStorage.getItem("registeredStudent") ||
+                                   localStorage.getItem("currentUser");
+            if (studentSession) {
+                window.location.replace("dashboard.html");
+                return;
+            }
+
+            window.location.replace("home page.html");
+        })();
+    </script>
+</head>
+<body>
+    <div class="redirect-box">
+        <h1>Campus Bazaar</h1>
+        <p>Redirecting to portal... <a href="home page.html">Click here if not redirected</a>.</p>
+    </div>
+</body>
+</html>
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f

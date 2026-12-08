@@ -3,11 +3,15 @@ using System.Security.Cryptography;
 using System.Text;
 using Campus_Bazaar_v1.Data;
 using Campus_Bazaar_v1.DTOs;
+<<<<<<< HEAD
 using Campus_Bazaar_v1.Mappers;
 using Campus_Bazaar_v1.Models;
 using CampusBazaar.DSA.DataStructures;
 using CampusBazaar.DSA.Models;
 using CampusBazaar.DSA.Services;
+=======
+using Campus_Bazaar_v1.Models;
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
@@ -62,11 +66,14 @@ namespace Campus_Bazaar_v1.Controllers
                 sortBy,
                 cancellationToken);
 
+<<<<<<< HEAD
             // Live SQL Server DTOs translated into pure DSA models
             List<ResourceItem> dsaItems = items.ToResourceItems();
 
             // TODO: Pass `dsaItems` into your CampusBazaar.DSA discovery/sorting service if needed
 
+=======
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
             return Ok(ApiResponse<List<ResourceResponseDto>>.SuccessResult(
                 items,
                 "Resources retrieved successfully."
@@ -92,6 +99,7 @@ namespace Campus_Bazaar_v1.Controllers
                 sortBy,
                 cancellationToken);
 
+<<<<<<< HEAD
             // Live SQL Server DTOs translated into pure DSA models
             List<ResourceItem> dsaItems = items.ToResourceItems();
 
@@ -137,6 +145,28 @@ namespace Campus_Bazaar_v1.Controllers
 
             if (resource == null)
             {
+=======
+            return Ok(ApiResponse<List<ResourceResponseDto>>.SuccessResult(
+                items,
+                "Filtered resources retrieved successfully."
+            ));
+        }
+
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult<ApiResponse<ResourceDetailDto>>> GetResourceById(
+            int id,
+            CancellationToken cancellationToken = default)
+        {
+            var resource = await _context.Resources
+                .AsNoTracking()
+                .Include(r => r.Course)
+                    .ThenInclude(c => c!.Department)
+                .Include(r => r.Uploader)
+                .FirstOrDefaultAsync(r => r.ResourceId == id && r.Status == "Published", cancellationToken);
+
+            if (resource == null)
+            {
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                 return NotFound(ApiResponse<ResourceDetailDto>.FailureResult(
                     $"Resource with ID {id} was not found."
                 ));
@@ -736,6 +766,7 @@ namespace Campus_Bazaar_v1.Controllers
             {
                 return (0, 0);
             }
+<<<<<<< HEAD
         }
         public class RateResourceRequestDto
         {
@@ -851,6 +882,8 @@ namespace Campus_Bazaar_v1.Controllers
                     reviews
                 }
             });
+=======
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
         }
     }
 }

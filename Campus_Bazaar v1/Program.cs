@@ -17,6 +17,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 
 // Register Application Services
 builder.Services.AddSingleton<JwtTokenService>();
+<<<<<<< HEAD
 var pythonBaseUrl = builder.Configuration["PythonAnalytics:BaseUrl"] ?? "http://localhost:8000";
 
 builder.Services.AddHttpClient<Campus_Bazaar_v1.Services.PythonAnalyticsService>(client =>
@@ -27,6 +28,11 @@ builder.Services.AddHttpClient<Campus_Bazaar_v1.Services.PythonAnalyticsService>
 
 // Register Controllers and MVC Views
 builder.Services.AddControllersWithViews();
+=======
+
+// Register Controllers
+builder.Services.AddControllers();
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
 
 // Configure CORS for Frontend (http://localhost:5500)
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>();
@@ -112,9 +118,12 @@ app.Use(async (context, next) =>
 app.UseAuthorization();
 
 app.MapControllers();
+<<<<<<< HEAD
 
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+=======
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
 
 app.Run();

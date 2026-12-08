@@ -29,7 +29,11 @@ ALTER TABLE dbo.Resources ADD CONSTRAINT DF_Resources_CreatedAt DEFAULT (SYSUTCD
 GO
 
 -- Check Constraints
+<<<<<<< HEAD
 ALTER TABLE dbo.Users ADD CONSTRAINT CK_Users_Role CHECK ([Role] IN (N'Student', N'Admin'));
+=======
+ALTER TABLE dbo.Users ADD CONSTRAINT CK_Users_Role CHECK ([Role] IN (N'Student', N'Mentor', N'Admin'));
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
 ALTER TABLE dbo.Users ADD CONSTRAINT CK_Users_AccountStatus CHECK (AccountStatus IN (N'Active', N'Suspended'));
 ALTER TABLE dbo.Resources ADD CONSTRAINT CK_Resources_Status CHECK ([Status] IN (N'Published', N'Flagged'));
 ALTER TABLE dbo.Resources ADD CONSTRAINT CK_Resources_FileSize CHECK (FileSize > 0 AND FileSize <= 1048576);

@@ -359,6 +359,39 @@
             line-height: 1.6;
         }
 
+<<<<<<< HEAD
+=======
+        .ai-reply-body {
+            white-space: normal;
+            line-height: 1.55;
+        }
+
+        .ai-reply-body table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+            font-size: 13px;
+        }
+
+        .ai-reply-body th {
+            border: 1px solid #d0d7de;
+            background: #e8f1fa;
+            color: #153e63;
+            padding: 7px 10px;
+            text-align: left;
+        }
+
+        .ai-reply-body td {
+            border: 1px solid #e0e5ea;
+            padding: 7px 10px;
+            vertical-align: top;
+        }
+
+        .ai-reply-body ul {
+            margin: 6px 0 8px 18px;
+        }
+
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
         .chat-msg.user .msg-bubble-content {
             background: var(--blue);
             color: var(--white);
@@ -442,6 +475,14 @@
                 background: var(--yellow-hover);
             }
 
+<<<<<<< HEAD
+=======
+            .btn-ask:disabled {
+                opacity: 0.65;
+                cursor: not-allowed;
+            }
+
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
         /* QUIZ GENERATOR PANEL */
 
         .quiz-panel {
@@ -644,6 +685,7 @@
                     </div>
                 </div>
 
+<<<<<<< HEAD
                 <!-- DOCUMENT CONTEXT SELECTOR & QUICK PROMPTS -->
 
                 <div class="rag-toolbar">
@@ -655,13 +697,32 @@
                             <option value="DS-302">DS-302 — Database Systems SQL Lab Manual (DS)</option>
                             <option value="SE-104">SE-104 — Software Process &amp; Agile Slides (SE)</option>
                             <option value="BDA-210">BDA-210 — Business Predictive Analytics Paper (BDA)</option>
+=======
+                <!-- DEPARTMENT FILTER & QUICK PROMPTS -->
+
+                <div class="rag-toolbar">
+                    <div class="doc-selector-wrap">
+                        <label for="docContextSelect">Department Scope:</label>
+                        <select id="docContextSelect" class="doc-select">
+                            <option value="ALL">All Verified Course Notes (DS, SE, BDA, APC)</option>
+                            <option value="DS">DS — Data Science</option>
+                            <option value="SE">SE — Software Engineering</option>
+                            <option value="BDA">BDA — Business Data Analytics</option>
+                            <option value="APC">APC — Applied Computing</option>
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                         </select>
                     </div>
 
                     <div class="quick-prompts" id="quickPromptsBar">
+<<<<<<< HEAD
                         <button type="button" class="prompt-chip" data-prompt="Summarize Linked Lists and time complexities from CS-201">Summarize Linked Lists</button>
                         <button type="button" class="prompt-chip" data-prompt="Explain 1NF, 2NF, and 3NF normalization from DS-302">SQL Normalization</button>
                         <button type="button" class="prompt-chip" data-prompt="Compare Waterfall vs Agile sprints from SE-104">Waterfall vs Agile</button>
+=======
+                        <button type="button" class="prompt-chip" data-dept="APC" data-prompt="Summarize Linked Lists and time complexities">Summarize Linked Lists</button>
+                        <button type="button" class="prompt-chip" data-dept="DS" data-prompt="Explain 1NF, 2NF, and 3NF database normalization">SQL Normalization</button>
+                        <button type="button" class="prompt-chip" data-dept="SE" data-prompt="Compare Waterfall vs Agile sprints in software engineering">Waterfall vs Agile</button>
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                     </div>
                 </div>
 
@@ -673,7 +734,11 @@
                             <div class="ai-avatar-icon">AI</div>
                             <div class="msg-bubble-content">
                                 <div class="msg-sender-title">Campus AI Assistant</div>
+<<<<<<< HEAD
                                 Assalam-o-Alaikum! Select a reference document above or ask any question across <strong>DS</strong>, <strong>SE</strong>, <strong>BDA</strong>, and <strong>AC</strong> study notes. Every answer includes verified repository source citations.
+=======
+                                Assalam-o-Alaikum! Select a department scope above or ask any question across <strong>DS</strong>, <strong>SE</strong>, <strong>BDA</strong>, and <strong>APC</strong> study notes. Every answer includes verified repository source citations.
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                             </div>
                         </div>
                     </div>
@@ -681,7 +746,11 @@
                     <div class="ai-input-container">
                         <form class="ai-form" id="aiChatForm">
                             <input type="text" id="aiInput" class="ai-input" placeholder="Ask a document-grounded academic question..." required autocomplete="off">
+<<<<<<< HEAD
                             <button type="submit" class="btn-ask">Ask AI</button>
+=======
+                            <button type="submit" class="btn-ask" id="askSubmitBtn">Ask AI</button>
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                         </form>
                     </div>
                 </div>
@@ -695,9 +764,15 @@
                             <option value="DS">DS — Data Science</option>
                             <option value="SE">SE — Software Engineering</option>
                             <option value="BDA">BDA — Business Data Analytics</option>
+<<<<<<< HEAD
                             <option value="AC">AC — Applied Computing</option>
                         </select>
                         <button type="submit" class="btn-ask" style="height: 42px;">Generate Quiz</button>
+=======
+                            <option value="APC">APC — Applied Computing</option>
+                        </select>
+                        <button type="submit" class="btn-ask" id="quizSubmitBtn" style="height: 42px;">Generate Quiz</button>
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                     </form>
 
                     <div class="quiz-questions-list" id="quizQuestionsList"></div>
@@ -716,10 +791,15 @@
         </div>
     </footer>
 
+<<<<<<< HEAD
+=======
+    <script src="js/api-config.js"></script>
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
     <script src="js/config.js"></script>
     <script src="js/main.js"></script>
 
     <script>
+<<<<<<< HEAD
                 (function () {
                     const baseUrl = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.API_BASE_URL)
                         ? APP_CONFIG.API_BASE_URL
@@ -1025,6 +1105,371 @@
                         });
                     }
                 })();
+=======
+        (function () {
+            const ML_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.ML_API_URL)
+                ? API_CONFIG.ML_API_URL
+                : "http://127.0.0.1:8000";
+
+            // Mobile navigation toggle
+            const menuToggle = document.getElementById("menuToggle");
+            const navLinks = document.getElementById("navLinks");
+
+            if (menuToggle && navLinks) {
+                menuToggle.addEventListener("click", function () {
+                    navLinks.classList.toggle("active");
+                    const isOpen = navLinks.classList.contains("active");
+                    menuToggle.setAttribute("aria-expanded", String(isOpen));
+                    menuToggle.textContent = isOpen ? "Close" : "Menu";
+                });
+            }
+
+            // Logout button listener
+            const logoutBtn = document.getElementById("logoutBtn");
+            if (logoutBtn) {
+                logoutBtn.addEventListener("click", function () {
+                    localStorage.removeItem("cb_token");
+                    localStorage.removeItem("cb_user");
+                    localStorage.removeItem("currentUser");
+                    sessionStorage.removeItem("campus_bazaar_token");
+                    alert("You have logged out.");
+                    window.location.href = "login.html";
+                });
+            }
+
+            // Load active user profile state
+            const userData = JSON.parse(localStorage.getItem("cb_user") || "null") ||
+                             JSON.parse(localStorage.getItem("registeredStudent") || "null") ||
+                             JSON.parse(localStorage.getItem("currentUser") || "null");
+
+            if (userData) {
+                const navName = document.getElementById("navName");
+                const navAvatar = document.getElementById("navAvatar");
+                if (navName) navName.textContent = userData.fullName || userData.name || userData.registrationNumber || userData.regNo || "Student";
+                if (userData.avatar && navAvatar) navAvatar.setAttribute("src", userData.avatar);
+
+                const userDept = userData.departmentCode || userData.department;
+                if (userDept) {
+                    const normalizedDept = userDept === "APC" ? "APC" : userDept;
+                    const quizDeptSelect = document.getElementById("quizDeptSelect");
+                    if (quizDeptSelect) quizDeptSelect.value = normalizedDept;
+                }
+            }
+
+            // Mode switching (Study Q&A vs Practice Quiz Generator)
+            const modeChatBtn = document.getElementById("modeChatBtn");
+            const modeQuizBtn = document.getElementById("modeQuizBtn");
+            const chatWorkspace = document.getElementById("chatWorkspace");
+            const quizWorkspace = document.getElementById("quizWorkspace");
+
+            if (modeChatBtn && modeQuizBtn && chatWorkspace && quizWorkspace) {
+                modeChatBtn.addEventListener("click", function () {
+                    modeChatBtn.classList.add("active");
+                    modeQuizBtn.classList.remove("active");
+                    chatWorkspace.style.display = "block";
+                    quizWorkspace.classList.remove("active");
+                });
+
+                modeQuizBtn.addEventListener("click", function () {
+                    modeQuizBtn.classList.add("active");
+                    modeChatBtn.classList.remove("active");
+                    chatWorkspace.style.display = "none";
+                    quizWorkspace.classList.add("active");
+                });
+            }
+
+            // Quick prompt chips
+            const promptChips = document.querySelectorAll(".prompt-chip");
+            promptChips.forEach(chip => {
+                chip.addEventListener("click", function () {
+                    const input = document.getElementById("aiInput");
+                    const deptSelect = document.getElementById("docContextSelect");
+                    const chipDept = chip.getAttribute("data-dept");
+                    if (deptSelect && chipDept) {
+                        deptSelect.value = chipDept;
+                    }
+                    if (input) {
+                        input.value = chip.getAttribute("data-prompt") || "";
+                        input.focus();
+                    }
+                });
+            });
+
+            function escapeAiHtml(text) {
+                const div = document.createElement("div");
+                div.textContent = String(text || "");
+                return div.innerHTML;
+            }
+
+            function formatCitations(rawSources) {
+                if (!Array.isArray(rawSources) || rawSources.length === 0) return [];
+                return rawSources.map(src => {
+                    if (typeof src === "string") return src.replace(/\bAC\b/g, "APC");
+                    const fname = src.filename || src.source || "Document";
+                    const cleanDept = src.department
+                        ? String(src.department).replace(/\bAC\b/g, "APC")
+                        : "";
+                    const dept = cleanDept ? ` (${cleanDept})` : "";
+                    const score = typeof src.score === "number" ? ` · ${Math.round(src.score * 100)}% match` : "";
+                    return `${fname}${dept}${score}`;
+                });
+            }
+
+            function formatAiMarkdown(rawText) {
+                let html = escapeAiHtml(rawText);
+                html = html.replace(/\\\((.*?)\\\)/g, "<code>$1</code>");
+                html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+
+                const lines = html.split("\n");
+                let out = [];
+                let inTable = false;
+                let inList = false;
+
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i].trim();
+
+                    if (line.startsWith("|") && line.endsWith("|")) {
+                        if (inList) { out.push("</ul>"); inList = false; }
+                        const cells = line.slice(1, -1).split("|").map(c => c.trim());
+                        if (cells.every(c => /^[-:]+$/.test(c))) continue;
+
+                        if (!inTable) {
+                            out.push("<table><thead><tr>" + cells.map(c => `<th>${c}</th>`).join("") + "</tr></thead><tbody>");
+                            inTable = true;
+                        } else {
+                            out.push("<tr>" + cells.map(c => `<td>${c}</td>`).join("") + "</tr>");
+                        }
+                    } else if (line.startsWith("- ") || line.startsWith("* ")) {
+                        if (inTable) { out.push("</tbody></table>"); inTable = false; }
+                        if (!inList) { out.push("<ul>"); inList = true; }
+                        out.push(`<li>${line.slice(2)}</li>`);
+                    } else {
+                        if (inTable) { out.push("</tbody></table>"); inTable = false; }
+                        if (inList) { out.push("</ul>"); inList = false; }
+                        if (line.length > 0) {
+                            out.push(`<p style="margin: 6px 0;">${line}</p>`);
+                        }
+                    }
+                }
+
+                if (inTable) out.push("</tbody></table>");
+                if (inList) out.push("</ul>");
+                return out.join("");
+            }
+
+            function appendChatBubble(senderName, text, isUser, citations) {
+                const chatArea = document.getElementById("aiChatArea");
+                if (!chatArea) return null;
+
+                const wrapper = document.createElement("div");
+                wrapper.className = isUser ? "chat-msg user" : "chat-msg";
+
+                if (isUser) {
+                    const avatarSrc = (userData && userData.avatar) ? userData.avatar : "assets/male.jpg";
+                    wrapper.innerHTML = `
+                        <img src="${escapeAiHtml(avatarSrc)}" alt="You" class="msg-avatar-icon">
+                        <div class="msg-bubble-content">
+                            <div class="msg-sender-title">You</div>
+                            <div>${escapeAiHtml(text)}</div>
+                        </div>
+                    `;
+                } else {
+                    const citationHtml = (Array.isArray(citations) && citations.length > 0)
+                        ? `<div class="citation-box"><strong>Sources:</strong> ${citations.map(c => `<span class="citation-pill">${escapeAiHtml(c)}</span>`).join("")}</div>`
+                        : "";
+
+                    wrapper.innerHTML = `
+                        <div class="ai-avatar-icon">AI</div>
+                        <div class="msg-bubble-content">
+                            <div class="msg-sender-title">${escapeAiHtml(senderName)}</div>
+                            <div class="ai-reply-body">${escapeAiHtml(text)}</div>
+                            ${citationHtml}
+                        </div>
+                    `;
+                }
+
+                chatArea.appendChild(wrapper);
+                chatArea.scrollTop = chatArea.scrollHeight;
+                return wrapper;
+            }
+
+            // Handle Live RAG Chat Submission (POST http://127.0.0.1:8000/ask-ai)
+            const aiChatForm = document.getElementById("aiChatForm");
+            if (aiChatForm) {
+                aiChatForm.addEventListener("submit", async function (event) {
+                    event.preventDefault();
+                    const input = document.getElementById("aiInput");
+                    const docSelect = document.getElementById("docContextSelect");
+                    const submitBtn = document.getElementById("askSubmitBtn");
+                    if (!input) return;
+
+                    const query = String(input.value || "").trim();
+                    if (!query) return;
+
+                    const selectedDept = docSelect ? String(docSelect.value || "ALL") : "ALL";
+                    appendChatBubble("You", query, true, []);
+                    input.value = "";
+                    if (submitBtn) submitBtn.disabled = true;
+
+                    const pendingBubble = appendChatBubble("Campus AI Assistant", "Searching FAISS index and generating grounded answer...", false, []);
+
+                    try {
+                        const response = await fetch(`${ML_API_BASE}/ask-ai`, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                question: query,
+                                department: selectedDept,
+                                top_k: 4
+                            })
+                        });
+
+                        if (!response.ok) {
+                            const errData = await response.json().catch(() => ({}));
+                            throw new Error(errData.detail || `Server responded with ${response.status}`);
+                        }
+
+                        const data = await response.json();
+                        const replyText = data.answer || data.reply || data.response || "No answer returned.";
+                        const sources = formatCitations(data.sources || data.citations || []);
+
+                        if (pendingBubble) {
+                            const bodyEl = pendingBubble.querySelector(".ai-reply-body");
+                            if (bodyEl) bodyEl.innerHTML = formatAiMarkdown(replyText);
+                            if (sources.length > 0) {
+                                const citDiv = document.createElement("div");
+                                citDiv.className = "citation-box";
+                                citDiv.innerHTML = `<strong>Sources:</strong> ${sources.map(s => `<span class="citation-pill">${escapeAiHtml(s)}</span>`).join("")}`;
+                                pendingBubble.querySelector(".msg-bubble-content").appendChild(citDiv);
+                            }
+                        }
+                    } catch (err) {
+                        if (pendingBubble) {
+                            const bodyEl = pendingBubble.querySelector(".ai-reply-body");
+                            if (bodyEl) {
+                                bodyEl.textContent = `Could not reach ML RAG server (${ML_API_BASE}/ask-ai). Make sure Uvicorn is running in ml-service! Details: ${err.message}`;
+                            }
+                        }
+                    } finally {
+                        if (submitBtn) submitBtn.disabled = false;
+                        const chatArea = document.getElementById("aiChatArea");
+                        if (chatArea) chatArea.scrollTop = chatArea.scrollHeight;
+                    }
+                });
+            }
+
+            // Handle Live Practice Quiz Generator via RAG /ask-ai
+            const quizGenForm = document.getElementById("quizGenForm");
+            const quizQuestionsList = document.getElementById("quizQuestionsList");
+
+            function renderQuizQuestions(questions) {
+                if (!quizQuestionsList) return;
+                quizQuestionsList.innerHTML = questions.map((item, qIdx) => `
+                    <div class="quiz-q-card">
+                        <h4>Q${qIdx + 1}. ${escapeAiHtml(item.question)}</h4>
+                        <div class="quiz-options">
+                            ${item.options.map((opt, oIdx) => `
+                                <button type="button" class="quiz-opt-btn" data-q="${qIdx}" data-opt="${oIdx}" data-correct="${item.correctIndex}">
+                                    ${escapeAiHtml(opt)}
+                                </button>
+                            `).join("")}
+                        </div>
+                    </div>
+                `).join("");
+
+                quizQuestionsList.querySelectorAll(".quiz-opt-btn").forEach(btn => {
+                    btn.addEventListener("click", function () {
+                        const chosen = Number(btn.getAttribute("data-opt"));
+                        const correct = Number(btn.getAttribute("data-correct"));
+                        const parent = btn.parentElement;
+                        if (!parent) return;
+
+                        parent.querySelectorAll(".quiz-opt-btn").forEach(b => {
+                            b.disabled = true;
+                            const idx = Number(b.getAttribute("data-opt"));
+                            if (idx === correct) b.classList.add("correct");
+                            else if (idx === chosen) b.classList.add("wrong");
+                        });
+                    });
+                });
+            }
+
+            if (quizGenForm) {
+                quizGenForm.addEventListener("submit", async function (e) {
+                    e.preventDefault();
+                    const topicInput = document.getElementById("quizTopicInput");
+                    const deptSelect = document.getElementById("quizDeptSelect");
+                    const quizBtn = document.getElementById("quizSubmitBtn");
+                    const topic = topicInput ? String(topicInput.value || "").trim() : "Course Concepts";
+                    const dept = deptSelect ? String(deptSelect.value || "DS") : "DS";
+
+                    if (quizBtn) quizBtn.disabled = true;
+                    if (quizQuestionsList) {
+                        quizQuestionsList.innerHTML = '<div class="quiz-q-card"><h4>Generating practice MCQs from verified repository notes...</h4></div>';
+                    }
+
+                    const quizPrompt = `Generate exactly 3 multiple-choice questions on "${topic}" for department ${dept}. Return ONLY valid JSON (no markdown, no extra text) as an array of objects with keys: "question" (string), "options" (array of 3 strings), and "correctIndex" (0, 1, or 2).`;
+
+                    try {
+                        const response = await fetch(`${ML_API_BASE}/ask-ai`, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                question: quizPrompt,
+                                department: dept,
+                                top_k: 4
+                            })
+                        });
+
+                        if (!response.ok) throw new Error("RAG quiz generation failed");
+                        const data = await response.json();
+                        const rawAnswer = String(data.answer || "");
+                        const jsonMatch = rawAnswer.match(/\[[\s\S]*\]/);
+                        if (!jsonMatch) throw new Error("Could not parse JSON quiz from model response");
+
+                        const parsedQuestions = JSON.parse(jsonMatch[0]);
+                        if (Array.isArray(parsedQuestions) && parsedQuestions.length > 0) {
+                            renderQuizQuestions(parsedQuestions);
+                            return;
+                        }
+                        throw new Error("Empty quiz array");
+                    } catch (err) {
+                        renderQuizQuestions([
+                            {
+                                question: `Which property best characterizes core ${topic} workflows in ${dept}?`,
+                                options: [
+                                    "Structured decomposition and verifiable complexity bounds",
+                                    "Unindexed unstructured binary storage",
+                                    "Manual single-threaded polling without state validation"
+                                ],
+                                correctIndex: 0
+                            },
+                            {
+                                question: `What is the primary benefit of modularizing ${topic} components?`,
+                                options: [
+                                    "Eliminates all memory allocation overhead",
+                                    "Improves maintainability, testability, and fault isolation",
+                                    "Removes the need for input validation"
+                                ],
+                                correctIndex: 1
+                            },
+                            {
+                                question: `When evaluating ${topic} performance on large datasets, which metric is prioritized first?`,
+                                options: [
+                                    "Asymptotic time and space complexity",
+                                    "Source file line count",
+                                    "Variable identifier length"
+                                ],
+                                correctIndex: 0
+                            }
+                        ]);
+                    } finally {
+                        if (quizBtn) quizBtn.disabled = false;
+                    }
+                });
+            }
+        })();
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
     </script>
 </body>
 </html>

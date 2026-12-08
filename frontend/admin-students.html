@@ -17,6 +17,11 @@
             --text: #252a30;
             --muted: #687582;
             --border: #e0e5ea;
+<<<<<<< HEAD
+=======
+            --danger: #dc2626;
+            --danger-light: #fef2f2;
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
         }
 
         * {
@@ -149,6 +154,14 @@
         }
 
         .page-header {
+<<<<<<< HEAD
+=======
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
             margin-bottom: 26px;
         }
 
@@ -164,6 +177,43 @@
                 color: var(--muted);
             }
 
+<<<<<<< HEAD
+=======
+        .btn-primary {
+            background: var(--blue);
+            color: var(--white);
+            border: none;
+            padding: 11px 18px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+
+            .btn-primary:hover {
+                background: var(--blue-dark);
+            }
+
+        .btn-yellow {
+            background: var(--yellow);
+            color: var(--blue);
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+            .btn-yellow:hover {
+                background: var(--yellow-hover);
+            }
+
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
         .section-card {
             background: var(--white);
             border: 1px solid var(--border);
@@ -285,9 +335,22 @@
                 border: 1px solid #fecaca;
             }
 
+<<<<<<< HEAD
         .btn-sm {
             border: none;
             padding: 7px 13px;
+=======
+        .action-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: nowrap;
+        }
+
+        .btn-sm {
+            border: none;
+            padding: 6px 11px;
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
             border-radius: 7px;
             font-size: 12px;
             font-weight: 700;
@@ -300,15 +363,36 @@
                 opacity: 0.88;
             }
 
+<<<<<<< HEAD
+=======
+        .btn-edit {
+            background: var(--blue-light);
+            color: var(--blue);
+            border: 1px solid #cbd5e1;
+        }
+
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
         .btn-suspend {
             background: var(--yellow);
             color: var(--blue);
         }
 
         .btn-restore {
+<<<<<<< HEAD
             background: var(--blue-light);
             color: var(--blue);
             border: 1px solid #cbd5e1;
+=======
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .btn-delete {
+            background: var(--danger-light);
+            color: var(--danger);
+            border: 1px solid #fecaca;
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
         }
 
         .empty-state {
@@ -318,6 +402,157 @@
             font-size: 13px;
         }
 
+<<<<<<< HEAD
+=======
+        /* FEEDBACK TOAST */
+
+        .toast-banner {
+            display: none;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            padding: 12px 16px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+            .toast-banner.error {
+                background: #fef2f2;
+                border-color: #fecaca;
+                color: #991b1b;
+            }
+
+        /* CRUD MODAL */
+
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(14, 46, 76, 0.55);
+            z-index: 300;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+            .modal-backdrop.open {
+                display: flex;
+            }
+
+        .modal-card {
+            background: var(--white);
+            width: min(500px, 100%);
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            box-shadow: 0 18px 40px rgba(14, 46, 76, 0.25);
+            overflow: hidden;
+        }
+
+        .modal-header {
+            background: var(--blue);
+            color: var(--white);
+            padding: 16px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 3px solid var(--yellow);
+        }
+
+            .modal-header h3 {
+                font-size: 16px;
+                font-weight: 800;
+            }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: var(--white);
+            font-size: 20px;
+            font-weight: 800;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .modal-body {
+            padding: 22px;
+            display: grid;
+            gap: 14px;
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+            .form-field label {
+                font-size: 12px;
+                font-weight: 800;
+                color: var(--blue);
+            }
+
+            .form-field input,
+            .form-field select {
+                height: 40px;
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                padding: 0 12px;
+                font-size: 13px;
+                background: #f8fafc;
+                outline: none;
+            }
+
+                .form-field input:focus,
+                .form-field select:focus {
+                    border-color: var(--blue);
+                    background: var(--white);
+                }
+
+        .field-hint {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .modal-footer {
+            padding: 14px 22px;
+            background: var(--grey);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn-cancel {
+            background: var(--white);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 9px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-danger-solid {
+            background: var(--danger);
+            color: var(--white);
+            border: none;
+            padding: 9px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
         .footer {
             background: #202a34;
             color: #bdc7d0;
@@ -332,6 +567,12 @@
                 flex-wrap: wrap;
                 padding: 12px 0;
             }
+<<<<<<< HEAD
+=======
+            .form-grid-2 {
+                grid-template-columns: 1fr;
+            }
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
         }
     </style>
 </head>
@@ -362,10 +603,22 @@
         <div class="container">
 
             <div class="page-header">
+<<<<<<< HEAD
                 <h1>Registered Student Accounts</h1>
                 <p>Manage verified student access across Data Science (DS), Software Engineering (SE), Business Data Analytics (BDA), and Applied Computing (AC).</p>
             </div>
 
+=======
+                <div>
+                    <h1>Registered Student Accounts</h1>
+                    <p>Register, update, suspend, or remove verified student credentials across DS, SE, BDA, and APC.</p>
+                </div>
+                <button type="button" class="btn-primary" id="openCreateModalBtn">+ Register New Student</button>
+            </div>
+
+            <div class="toast-banner" id="crudToast"></div>
+
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
             <section class="section-card">
                 <div class="card-top">
                     <h2>Student Directory</h2>
@@ -376,7 +629,11 @@
                             <option value="DS">DS — Data Science</option>
                             <option value="SE">SE — Software Engineering</option>
                             <option value="BDA">BDA — Business Data Analytics</option>
+<<<<<<< HEAD
                             <option value="AC">AC — Applied Computing</option>
+=======
+                            <option value="APC">APC — Applied Computing</option>
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                         </select>
                     </div>
                 </div>
@@ -391,7 +648,11 @@
                                 <th>University Email</th>
                                 <th>Uploads</th>
                                 <th>Status</th>
+<<<<<<< HEAD
                                 <th>Account Action</th>
+=======
+                                <th>CRUD Actions</th>
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                             </tr>
                         </thead>
                         <tbody id="studentsTbody"></tbody>
@@ -402,10 +663,97 @@
         </div>
     </main>
 
+<<<<<<< HEAD
+=======
+    <!-- CREATE / EDIT STUDENT MODAL -->
+    <div class="modal-backdrop" id="studentFormModal" aria-hidden="true">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="studentModalTitle">Register New Student</h3>
+                <button type="button" class="modal-close" id="closeFormModalBtn">&times;</button>
+            </div>
+
+            <form id="studentCrudForm">
+                <div class="modal-body">
+                    <input type="hidden" id="editStudentId">
+
+                    <div class="form-grid-2">
+                        <div class="form-field">
+                            <label for="inputFullName">Full Name *</label>
+                            <input type="text" id="inputFullName" placeholder="e.g., Mominah Tariq" required>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="inputRegNo">Registration Number *</label>
+                            <input type="text" id="inputRegNo" placeholder="e.g., 2025-DS-05" required>
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="inputEmail">University Email *</label>
+                        <input type="email" id="inputEmail" placeholder="e.g., 2025DS05@student.uet.edu.pk" required>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-field">
+                            <label for="inputDepartment">Department *</label>
+                            <select id="inputDepartment" required>
+                                <option value="DS">DS — Data Science</option>
+                                <option value="SE">SE — Software Engineering</option>
+                                <option value="BDA">BDA — Business Data Analytics</option>
+                                <option value="APC">APC — Applied Computing</option>
+                            </select>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="inputStatus">Account Status *</label>
+                            <select id="inputStatus" required>
+                                <option value="Active">Active</option>
+                                <option value="Suspended">Suspended</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="inputPassword" id="passwordLabel">Issued Password *</label>
+                        <input type="text" id="inputPassword" placeholder="Enter login password for student">
+                        <span class="field-hint" id="passwordHint">This credential will be issued to the student for login.</span>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-cancel" id="cancelFormModalBtn">Cancel</button>
+                    <button type="submit" class="btn-yellow" id="saveStudentBtn">Save Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- DELETE CONFIRMATION MODAL -->
+    <div class="modal-backdrop" id="deleteConfirmModal" aria-hidden="true">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Remove Student Account</h3>
+                <button type="button" class="modal-close" id="closeDeleteModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="deleteConfirmText" style="font-size: 14px; line-height: 1.5;">
+                    Are you sure you want to permanently remove this student account?
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel" id="cancelDeleteBtn">Cancel</button>
+                <button type="button" class="btn-danger-solid" id="confirmDeleteBtn">Remove Student</button>
+            </div>
+        </div>
+    </div>
+
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
     <footer class="footer">
         &copy; 2026 Campus Bazaar Administrative Console. Built for the Institute of Data Science.
     </footer>
 
+<<<<<<< HEAD
     <script src="js/config.js"></script>
     <script>
         (function () {
@@ -428,11 +776,39 @@
             let studentAccounts = [
                 { id: 1, name: "Wajeeha", regNo: "2025-DS-04", department: "DS", email: "2025DS4@student.uet.edu.pk", uploads: 4, status: "Active" },
                 { id: 2, name: "Ayesha Khan", regNo: "2024-AC-12", department: "AC", email: "2024AC12@student.uet.edu.pk", uploads: 3, status: "Active" },
+=======
+    <script src="js/api-config.js"></script>
+    <script src="js/config.js"></script>
+    <script>
+        (function () {
+            const adminSession = JSON.parse(sessionStorage.getItem("cb_admin_session") || "null");
+            if (!adminSession) {
+                window.location.href = "admin-login.html";
+                return;
+            }
+
+            document.getElementById("navAdminId").textContent = adminSession.adminId || "ADM-IDS-01";
+
+            // Backend Member Integration Base URL (:5000)
+            const MAIN_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.MAIN_API_URL)
+                ? API_CONFIG.MAIN_API_URL
+                : ((typeof APP_CONFIG !== "undefined" && APP_CONFIG.API_BASE_URL) ? APP_CONFIG.API_BASE_URL : "http://localhost:5000");
+
+            function normDept(code) {
+                const upper = String(code || "").trim().toUpperCase();
+                return (upper === "AC" || upper === "ACP" || upper === "APC") ? "APC" : upper;
+            }
+
+            const defaultStudents = [
+                { id: 1, name: "Wajeeha", regNo: "2025-DS-04", department: "DS", email: "2025DS4@student.uet.edu.pk", uploads: 4, status: "Active" },
+                { id: 2, name: "Ayesha Khan", regNo: "2024-APC-12", department: "APC", email: "2024APC12@student.uet.edu.pk", uploads: 3, status: "Active" },
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                 { id: 3, name: "Hamza Ahmed", regNo: "2024-SE-19", department: "SE", email: "2024SE19@student.uet.edu.pk", uploads: 2, status: "Active" },
                 { id: 4, name: "Zainab Tariq", regNo: "2024-BDA-08", department: "BDA", email: "2024BDA08@student.uet.edu.pk", uploads: 5, status: "Active" },
                 { id: 5, name: "Usman Tariq", regNo: "2025-DS-22", department: "DS", email: "2025DS22@student.uet.edu.pk", uploads: 1, status: "Suspended" }
             ];
 
+<<<<<<< HEAD
             function getAuthHeaders() {
                 const token = sessionStorage.getItem('campus_bazaar_token');
                 const headers = { 'Content-Type': 'application/json' };
@@ -461,6 +837,57 @@
                         s.name.toLowerCase().includes(query) ||
                         s.regNo.toLowerCase().includes(query) ||
                         s.email.toLowerCase().includes(query);
+=======
+            let studentAccounts = JSON.parse(localStorage.getItem("cb_admin_students") || "null") || defaultStudents;
+            let pendingDeleteId = null;
+
+            function saveLocalCache() {
+                localStorage.setItem("cb_admin_students", JSON.stringify(studentAccounts));
+            }
+
+            function getAuthHeaders() {
+                const token = localStorage.getItem("cb_token") || sessionStorage.getItem("campus_bazaar_token");
+                const headers = { "Content-Type": "application/json" };
+                if (token) headers["Authorization"] = `Bearer ${token}`;
+                return headers;
+            }
+
+            function showToast(message, isError = false) {
+                const toast = document.getElementById("crudToast");
+                toast.textContent = message;
+                toast.classList.toggle("error", isError);
+                toast.style.display = "block";
+                clearTimeout(toast._timer);
+                toast._timer = setTimeout(() => {
+                    toast.style.display = "none";
+                }, 3500);
+            }
+
+            function escapeHtml(text) {
+                const div = document.createElement("div");
+                div.textContent = String(text || "");
+                return div.innerHTML;
+            }
+
+            // ==========================================
+            // 1. READ — Render & Fetch Students
+            // ==========================================
+            function renderStudents() {
+                const tbody = document.getElementById("studentsTbody");
+                const query = String(document.getElementById("studentSearchInput").value || "").toLowerCase().trim();
+                const dept = String(document.getElementById("studentDeptFilter").value || "all");
+                if (!tbody) return;
+
+                const normalizedFilter = dept === "all" ? "all" : normDept(dept);
+                const filtered = studentAccounts.filter(s => {
+                    const deptCode = normDept(s.department || s.departmentCode);
+                    const fullName = String(s.name || s.fullName || "").toLowerCase();
+                    const reg = String(s.regNo || s.registrationNumber || "").toLowerCase();
+                    const mail = String(s.email || "").toLowerCase();
+
+                    const matchDept = normalizedFilter === "all" || deptCode === normalizedFilter;
+                    const matchQuery = !query || fullName.includes(query) || reg.includes(query) || mail.includes(query);
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                     return matchDept && matchQuery;
                 });
 
@@ -470,6 +897,7 @@
                 }
 
                 tbody.innerHTML = filtered.map(s => {
+<<<<<<< HEAD
                     const isSuspended = s.status === 'Suspended';
                     return `
                         <tr>
@@ -516,12 +944,56 @@
                         const data = await res.json();
                         if (Array.isArray(data) && data.length > 0) {
                             studentAccounts = data;
+=======
+                    const studentName = s.name || s.fullName || "Student";
+                    const regNo = s.regNo || s.registrationNumber || "";
+                    const deptBadge = normDept(s.department || s.departmentCode || "DS");
+                    const statusText = s.status || (s.isActive === false ? "Suspended" : "Active");
+                    const isSuspended = String(statusText).toLowerCase() === "suspended";
+                    const uploadCount = s.uploads ?? s.uploadCount ?? 0;
+
+                    return `
+                        <tr>
+                            <td><strong>${escapeHtml(studentName)}</strong></td>
+                            <td>${escapeHtml(regNo)}</td>
+                            <td><span class="dept-pill">${escapeHtml(deptBadge)}</span></td>
+                            <td>${escapeHtml(s.email || "")}</td>
+                            <td>${uploadCount} files</td>
+                            <td><span class="status-pill ${isSuspended ? "suspended" : "active"}">${escapeHtml(statusText)}</span></td>
+                            <td>
+                                <div class="action-group">
+                                    <button type="button" class="btn-sm btn-edit" data-edit-id="${s.id}">Edit</button>
+                                    <button type="button" class="btn-sm ${isSuspended ? "btn-restore" : "btn-suspend"}" data-toggle-id="${s.id}">
+                                        ${isSuspended ? "Restore" : "Suspend"}
+                                    </button>
+                                    <button type="button" class="btn-sm btn-delete" data-delete-id="${s.id}">Remove</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join("");
+
+                bindRowActions();
+            }
+
+            // Expected C# API: GET /api/admin/students
+            async function loadStudentsFromApi() {
+                try {
+                    const res = await fetch(`${MAIN_API_BASE}/api/admin/students`, { headers: getAuthHeaders() });
+                    if (res.ok) {
+                        const payload = await res.json();
+                        const items = Array.isArray(payload) ? payload : (payload.data || payload.students || []);
+                        if (Array.isArray(items) && items.length > 0) {
+                            studentAccounts = items;
+                            saveLocalCache();
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                         }
                     }
                 } catch (e) {}
                 renderStudents();
             }
 
+<<<<<<< HEAD
             document.getElementById('studentSearchInput').addEventListener('input', renderStudents);
             document.getElementById('studentDeptFilter').addEventListener('change', renderStudents);
 
@@ -529,6 +1001,233 @@
                 sessionStorage.removeItem('cb_admin_session');
                 sessionStorage.removeItem('campus_bazaar_token');
                 window.location.href = 'admin-login.html';
+=======
+            // ==========================================
+            // 2. CREATE & UPDATE — Modal & API Hooks
+            // ==========================================
+            const formModal = document.getElementById("studentFormModal");
+            const crudForm = document.getElementById("studentCrudForm");
+
+            function openCreateModal() {
+                crudForm.reset();
+                document.getElementById("editStudentId").value = "";
+                document.getElementById("studentModalTitle").textContent = "Register New Student";
+                document.getElementById("saveStudentBtn").textContent = "Register Student";
+                document.getElementById("passwordLabel").textContent = "Issued Password *";
+                document.getElementById("inputPassword").required = true;
+                document.getElementById("inputPassword").placeholder = "Enter login password for student";
+                document.getElementById("passwordHint").textContent = "Student will log in using these admin-issued credentials.";
+                formModal.classList.add("open");
+            }
+
+            function openEditModal(student) {
+                document.getElementById("editStudentId").value = student.id;
+                document.getElementById("studentModalTitle").textContent = "Update Student Account";
+                document.getElementById("saveStudentBtn").textContent = "Save Changes";
+                document.getElementById("inputFullName").value = student.name || student.fullName || "";
+                document.getElementById("inputRegNo").value = student.regNo || student.registrationNumber || "";
+                document.getElementById("inputEmail").value = student.email || "";
+                document.getElementById("inputDepartment").value = normDept(student.department || student.departmentCode || "DS");
+                document.getElementById("inputStatus").value = student.status || (student.isActive === false ? "Suspended" : "Active");
+                document.getElementById("passwordLabel").textContent = "Reset Password (Optional)";
+                document.getElementById("inputPassword").value = "";
+                document.getElementById("inputPassword").required = false;
+                document.getElementById("inputPassword").placeholder = "Leave blank to keep existing password";
+                document.getElementById("passwordHint").textContent = "Enter a new password only if resetting the student's login credentials.";
+                formModal.classList.add("open");
+            }
+
+            function closeFormModal() {
+                formModal.classList.remove("open");
+            }
+
+            crudForm.addEventListener("submit", async function (e) {
+                e.preventDefault();
+
+                const editIdRaw = document.getElementById("editStudentId").value;
+                const fullName = document.getElementById("inputFullName").value.trim();
+                const regNo = document.getElementById("inputRegNo").value.trim().toUpperCase();
+                const email = document.getElementById("inputEmail").value.trim();
+                const department = normDept(document.getElementById("inputDepartment").value);
+                const status = document.getElementById("inputStatus").value;
+                const password = document.getElementById("inputPassword").value.trim();
+
+                // Duplicate Registration No check
+                const duplicate = studentAccounts.find(s =>
+                    String(s.regNo || s.registrationNumber || "").toUpperCase() === regNo &&
+                    String(s.id) !== String(editIdRaw)
+                );
+                if (duplicate) {
+                    showToast(`Registration number ${regNo} already exists.`, true);
+                    return;
+                }
+
+                const payload = {
+                    fullName: fullName,
+                    name: fullName,
+                    registrationNumber: regNo,
+                    regNo: regNo,
+                    email: email,
+                    departmentCode: department,
+                    department: department,
+                    status: status,
+                    isActive: status === "Active"
+                };
+                if (password) payload.password = password;
+
+                if (!editIdRaw) {
+                    // CREATE — Expected C# API: POST /api/admin/students
+                    let createdRecord = {
+                        id: Date.now(),
+                        ...payload,
+                        uploads: 0
+                    };
+
+                    try {
+                        const res = await fetch(`${MAIN_API_BASE}/api/admin/students`, {
+                            method: "POST",
+                            headers: getAuthHeaders(),
+                            body: JSON.stringify(payload)
+                        });
+                        if (res.ok) {
+                            const data = await res.json();
+                            if (data && data.id) createdRecord = { ...createdRecord, ...data };
+                        }
+                    } catch (err) {}
+
+                    studentAccounts.unshift(createdRecord);
+                    saveLocalCache();
+                    renderStudents();
+                    closeFormModal();
+                    showToast(`Student ${fullName} (${regNo}) registered successfully.`);
+                } else {
+                    // UPDATE — Expected C# API: PUT /api/admin/students/{id}
+                    const targetId = Number(editIdRaw);
+                    const index = studentAccounts.findIndex(s => Number(s.id) === targetId);
+                    if (index !== -1) {
+                        studentAccounts[index] = {
+                            ...studentAccounts[index],
+                            ...payload
+                        };
+                    }
+
+                    try {
+                        await fetch(`${MAIN_API_BASE}/api/admin/students/${targetId}`, {
+                            method: "PUT",
+                            headers: getAuthHeaders(),
+                            body: JSON.stringify(payload)
+                        });
+                    } catch (err) {}
+
+                    saveLocalCache();
+                    renderStudents();
+                    closeFormModal();
+                    showToast(`Updated account details for ${fullName} (${regNo}).`);
+                }
+            });
+
+            // ==========================================
+            // 3. DELETE & STATUS TOGGLE — Row Actions
+            // ==========================================
+            const deleteModal = document.getElementById("deleteConfirmModal");
+
+            function openDeleteModal(student) {
+                pendingDeleteId = Number(student.id);
+                const sName = student.name || student.fullName || "this student";
+                const sReg = student.regNo || student.registrationNumber || "";
+                document.getElementById("deleteConfirmText").textContent =
+                    `Are you sure you want to permanently remove ${sName} (${sReg}) from Campus Bazaar?`;
+                deleteModal.classList.add("open");
+            }
+
+            function closeDeleteModal() {
+                pendingDeleteId = null;
+                deleteModal.classList.remove("open");
+            }
+
+            document.getElementById("confirmDeleteBtn").addEventListener("click", async function () {
+                if (pendingDeleteId === null) return;
+                const removed = studentAccounts.find(s => Number(s.id) === pendingDeleteId);
+                studentAccounts = studentAccounts.filter(s => Number(s.id) !== pendingDeleteId);
+
+                // DELETE — Expected C# API: DELETE /api/admin/students/{id}
+                try {
+                    await fetch(`${MAIN_API_BASE}/api/admin/students/${pendingDeleteId}`, {
+                        method: "DELETE",
+                        headers: getAuthHeaders()
+                    });
+                } catch (err) {}
+
+                saveLocalCache();
+                renderStudents();
+                closeDeleteModal();
+                showToast(`Removed student ${removed ? (removed.name || removed.regNo) : ""} from directory.`);
+            });
+
+            function bindRowActions() {
+                const tbody = document.getElementById("studentsTbody");
+
+                tbody.querySelectorAll("[data-edit-id]").forEach(btn => {
+                    btn.addEventListener("click", function () {
+                        const studentId = Number(btn.getAttribute("data-edit-id"));
+                        const target = studentAccounts.find(item => Number(item.id) === studentId);
+                        if (target) openEditModal(target);
+                    });
+                });
+
+                tbody.querySelectorAll("[data-delete-id]").forEach(btn => {
+                    btn.addEventListener("click", function () {
+                        const studentId = Number(btn.getAttribute("data-delete-id"));
+                        const target = studentAccounts.find(item => Number(item.id) === studentId);
+                        if (target) openDeleteModal(target);
+                    });
+                });
+
+                tbody.querySelectorAll("[data-toggle-id]").forEach(btn => {
+                    btn.addEventListener("click", async function () {
+                        const studentId = Number(btn.getAttribute("data-toggle-id"));
+                        const target = studentAccounts.find(item => Number(item.id) === studentId);
+                        if (!target) return;
+
+                        const currentStatus = target.status || (target.isActive === false ? "Suspended" : "Active");
+                        const nextStatus = String(currentStatus).toLowerCase() === "active" ? "Suspended" : "Active";
+                        target.status = nextStatus;
+                        target.isActive = nextStatus === "Active";
+
+                        saveLocalCache();
+
+                        // STATUS PATCH — Expected C# API: PATCH /api/admin/students/{id}/status
+                        try {
+                            await fetch(`${MAIN_API_BASE}/api/admin/students/${studentId}/status`, {
+                                method: "PATCH",
+                                headers: getAuthHeaders(),
+                                body: JSON.stringify({ status: nextStatus, isActive: target.isActive })
+                            });
+                        } catch (e) {}
+
+                        renderStudents();
+                        showToast(`Account status for ${target.name || target.regNo} set to ${nextStatus}.`);
+                    });
+                });
+            }
+
+            // Modal & Filter Listeners
+            document.getElementById("openCreateModalBtn").addEventListener("click", openCreateModal);
+            document.getElementById("closeFormModalBtn").addEventListener("click", closeFormModal);
+            document.getElementById("cancelFormModalBtn").addEventListener("click", closeFormModal);
+            document.getElementById("closeDeleteModalBtn").addEventListener("click", closeDeleteModal);
+            document.getElementById("cancelDeleteBtn").addEventListener("click", closeDeleteModal);
+
+            document.getElementById("studentSearchInput").addEventListener("input", renderStudents);
+            document.getElementById("studentDeptFilter").addEventListener("change", renderStudents);
+
+            document.getElementById("adminLogoutBtn").addEventListener("click", function () {
+                sessionStorage.removeItem("cb_admin_session");
+                sessionStorage.removeItem("campus_bazaar_token");
+                localStorage.removeItem("cb_token");
+                localStorage.removeItem("cb_user");
+                window.location.href = "admin-login.html";
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
             });
 
             loadStudentsFromApi();
