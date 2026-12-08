@@ -17,22 +17,23 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 
 // Register Application Services
 builder.Services.AddSingleton<JwtTokenService>();
-var pythonBaseUrl = builder.Configuration["PythonAnalytics:BaseUrl"] ?? "http://localhost:8000";
 
-builder.Services.AddHttpClient<Campus_Bazaar_v1.Services.PythonAnalyticsService>(client =>
-{
-    client.BaseAddress = new Uri(pythonBaseUrl);
-    client.Timeout = TimeSpan.FromSeconds(5);
-});
+// Register Controllers & MVC Views
+builder.Services.AddControllersWithViews();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 
-// Register Controllers
-builder.Services.AddControllers();
-
-// Configure CORS for Frontend (http://localhost:5500)
+// Configure CORS for Student Portal (5500) and Admin Portal (5501)
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>();
 if (allowedOrigins == null || allowedOrigins.Length == 0)
 {
-    allowedOrigins = new[] { "http://localhost:5500" };
+    allowedOrigins = new[]
+    {
+        "http://localhost:5500",
+        "http://127.0.0.1:5500",
+        "http://localhost:5501",
+        "http://127.0.0.1:5501"
+    };
 }
 
 builder.Services.AddCors(options =>
@@ -112,5 +113,8 @@ app.Use(async (context, next) =>
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();
