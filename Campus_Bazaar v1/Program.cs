@@ -21,9 +21,8 @@ builder.Services.AddSingleton<JwtTokenService>();
 // Register Controllers & MVC Views
 builder.Services.AddControllersWithViews();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
 
-// Configure CORS for Student Portal (5500) and Admin Portal (5501)
+// Configure CORS for Separate Student (5500) and Admin (5501) Portals
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>();
 if (allowedOrigins == null || allowedOrigins.Length == 0)
 {
