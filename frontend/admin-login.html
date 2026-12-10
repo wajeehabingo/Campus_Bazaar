@@ -144,28 +144,28 @@
             margin-bottom: 18px;
         }
 
-            .form-field label {
-                display: block;
-                font-size: 13px;
-                font-weight: 700;
-                color: var(--blue);
-                margin-bottom: 7px;
-            }
+        .form-field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--blue);
+            margin-bottom: 7px;
+        }
 
-            .form-field input {
-                width: 100%;
-                height: 46px;
-                padding: 0 14px;
-                border: 1px solid var(--border);
-                border-radius: 9px;
-                font-size: 14px;
-                outline: none;
-                transition: border-color 0.2s;
-            }
+        .form-field input {
+            width: 100%;
+            height: 46px;
+            padding: 0 14px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
 
-                .form-field input:focus {
-                    border-color: var(--blue);
-                }
+        .form-field input:focus {
+            border-color: var(--blue);
+        }
 
         .error-banner {
             display: none;
@@ -194,10 +194,10 @@
             transition: background 0.2s, transform 0.15s;
         }
 
-            .btn-admin-login:hover {
-                background: var(--yellow-hover);
-                transform: translateY(-1px);
-            }
+        .btn-admin-login:hover {
+            background: var(--yellow-hover);
+            transform: translateY(-1px);
+        }
 
         .footer {
             background: #202a34;
@@ -212,7 +212,7 @@
 
     <header class="navbar">
         <div class="nav-content">
-            <a href="home page.html" class="logo">
+            <a href="admin-login.html" class="logo">
                 <span class="logo-mark">CB</span>
                 <span>Campus Bazaar</span>
             </a>
@@ -250,17 +250,20 @@
     </footer>
 
     <script src="js/api-config.js"></script>
-    <script src="js/config.js"></script>
     <script>
         (function () {
-            if (sessionStorage.getItem("cb_admin_session")) {
+            if (typeof enforcePortalPort === "function") {
+                enforcePortalPort("admin");
+            }
+
+            if (sessionStorage.getItem("cb_admin_session") && getAuthToken()) {
                 window.location.href = "admin-dashboard.html";
                 return;
             }
 
             const MAIN_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.MAIN_API_URL)
                 ? API_CONFIG.MAIN_API_URL
-                : ((typeof APP_CONFIG !== "undefined" && APP_CONFIG.API_BASE_URL) ? APP_CONFIG.API_BASE_URL : "http://localhost:5000");
+                : "http://localhost:5195";
 
             const form = document.getElementById("adminLoginForm");
             const errorBox = document.getElementById("adminErrorBox");
@@ -299,16 +302,19 @@
                     if (response.ok) {
                         const payload = await response.json();
                         const data = payload.data || payload;
-
-                        if (data.token) {
-                            localStorage.setItem("cb_token", data.token);
-                            sessionStorage.setItem("campus_bazaar_token", data.token);
-                        }
-                        sessionStorage.setItem("cb_admin_session", JSON.stringify({
+                        const adminProfile = {
                             adminId: data.adminId || adminId,
                             name: data.name || data.fullName || "Department Administrator",
                             role: "Admin"
-                        }));
+                        };
+
+                        if (typeof saveAuthSession === "function") {
+                            saveAuthSession(data.token || "", adminProfile);
+                        } else if (data.token) {
+                            localStorage.setItem("cb_admin_token", data.token);
+                        }
+
+                        sessionStorage.setItem("cb_admin_session", JSON.stringify(adminProfile));
                         window.location.href = "admin-dashboard.html";
                         return;
                     } else if (response.status === 401 || response.status === 403) {
@@ -327,11 +333,15 @@
                 };
 
                 if (validOfflineAdmins[adminId] && validOfflineAdmins[adminId].pass === password) {
-                    sessionStorage.setItem("cb_admin_session", JSON.stringify({
+                    const offlineProfile = {
                         adminId: adminId,
                         name: validOfflineAdmins[adminId].name,
                         role: "Admin"
-                    }));
+                    };
+                    if (typeof saveAuthSession === "function") {
+                        saveAuthSession("", offlineProfile);
+                    }
+                    sessionStorage.setItem("cb_admin_session", JSON.stringify(offlineProfile));
                     window.location.href = "admin-dashboard.html";
                 } else {
                     showError("Unrecognized Admin ID or incorrect password.");

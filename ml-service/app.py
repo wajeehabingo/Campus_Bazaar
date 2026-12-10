@@ -4,6 +4,7 @@ import sys
 from typing import Optional
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from groq import Groq
 from pydantic import BaseModel
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -21,24 +22,69 @@ from vector_store import add_document_chunks, load_or_create_index, search_simil
 
 app = FastAPI(
     title="Campus Bazaar AI & ML Microservice",
-    description="Auto-tagging and RAG Academic Assistant for UET Institute of Data Science",
-    version="1.0.0",
+    description="Auto-tagging and Hybrid RAG + LLM Academic Assistant for UET Institute of Data Science",
+    version="1.1.0",
 )
+
+ALLOWED_ORIGINS = [
+    "http://localhost:5500",
+    "http://127.0.0.1:5500",
+    "http://localhost:5501",
+    "http://127.0.0.1:5501",
+    "http://localhost:5195",
+    "https://localhost:7195",
+]
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 ALLOWED_EXTENSIONS = {".pdf", ".docx", ".pptx", ".txt"}
+HYBRID_SIMILARITY_THRESHOLD = 0.42
+LLM_MODEL = "openai/gpt-oss-120b"
 
 
 def normalize_dept_code(code: str) -> str:
     clean = code.strip().upper()
     return "APC" if clean == "APC" else clean
+
+
+def generate_general_llm_answer(user_question: str, dept_filter: Optional[str]) -> dict:
+    api_key = os.getenv("GROQ_API_KEY", "").strip()
+    if not api_key:
+        return {
+            "answer": "GROQ_API_KEY is not configured on the ML service. Please set it in your environment to enable general LLM answers.",
+            "sources": [],
+            "mode": "General LLM (Missing Key)",
+        }
+
+    dept_context = f" Focus especially on the {dept_filter} discipline where relevant." if dept_filter else ""
+    system_prompt = (
+        "You are Campus Bazaar's academic study assistant for university students at UET's Institute of Data Science "
+        "(covering Data Science, Software Engineering, Business Data Analytics, and Applied Computing)."
+        f"{dept_context} Provide clear, accurate, well-structured explanations, code examples, or practice MCQs."
+    )
+
+    client = Groq(api_key=api_key)
+    completion = client.chat.completions.create(
+        model=LLM_MODEL,
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_question},
+        ],
+        temperature=0.4,
+    )
+
+    answer_text = completion.choices[0].message.content or "No response generated."
+    return {
+        "answer": answer_text,
+        "sources": [],
+        "mode": "General LLM",
+    }
 
 
 class AskRequest(BaseModel):
@@ -63,7 +109,7 @@ def health_check():
     index, metadata = load_or_create_index()
     return {
         "status": "online",
-        "service": "Campus Bazaar ML & RAG API",
+        "service": "Campus Bazaar Hybrid ML & RAG API",
         "indexed_chunks": index.ntotal,
         "indexed_records": len(metadata),
     }
@@ -169,8 +215,10 @@ async def analyze_and_index_upload(
 
 
 @app.post("/ask-ai")
+@app.post("/ask")
 def ask_ai_assistant(payload: AskRequest):
-    if not payload.question.strip():
+    question = payload.question.strip()
+    if not question:
         raise HTTPException(status_code=400, detail="Question cannot be empty.")
 
     dept_filter = (
@@ -178,9 +226,18 @@ def ask_ai_assistant(payload: AskRequest):
         if not payload.department or payload.department.upper() == "ALL"
         else normalize_dept_code(payload.department)
     )
-    result = generate_rag_answer(
-        user_question=payload.question,
-        department_filter=dept_filter,
-        top_k=payload.top_k or 4,
-    )
-    return result
+
+    matches = search_similar_chunks(query=question, top_k=payload.top_k or 4)
+    has_strong_doc_match = len(matches) > 0 and matches[0].get("score", 0.0) >= HYBRID_SIMILARITY_THRESHOLD
+
+    if has_strong_doc_match:
+        result = generate_rag_answer(
+            user_question=question,
+            department_filter=dept_filter,
+            top_k=payload.top_k or 4,
+        )
+        if isinstance(result, dict):
+            result["mode"] = "Document RAG"
+        return result
+
+    return generate_general_llm_answer(user_question=question, dept_filter=dept_filter)

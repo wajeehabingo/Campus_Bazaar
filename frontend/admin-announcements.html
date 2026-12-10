@@ -96,20 +96,20 @@
             gap: 24px;
         }
 
-            .nav-links a {
-                font-size: 14px;
-                font-weight: 700;
-                color: #d6e0e9;
-                padding: 6px 0;
-                border-bottom: 2px solid transparent;
-                transition: color 0.2s, border-color 0.2s;
-            }
+        .nav-links a {
+            font-size: 14px;
+            font-weight: 700;
+            color: #d6e0e9;
+            padding: 6px 0;
+            border-bottom: 2px solid transparent;
+            transition: color 0.2s, border-color 0.2s;
+        }
 
-                .nav-links a:hover,
-                .nav-links a.active-link {
-                    color: var(--yellow);
-                    border-bottom-color: var(--yellow);
-                }
+        .nav-links a:hover,
+        .nav-links a.active-link {
+            color: var(--yellow);
+            border-bottom-color: var(--yellow);
+        }
 
         .admin-profile-pill {
             display: flex;
@@ -137,9 +137,9 @@
             cursor: pointer;
         }
 
-            .btn-logout:hover {
-                background: var(--yellow-hover);
-            }
+        .btn-logout:hover {
+            background: var(--yellow-hover);
+        }
 
         /* MAIN CONTENT */
 
@@ -152,17 +152,17 @@
             margin-bottom: 26px;
         }
 
-            .page-header h1 {
-                font-size: 25px;
-                font-weight: 800;
-                color: var(--blue);
-                margin-bottom: 6px;
-            }
+        .page-header h1 {
+            font-size: 25px;
+            font-weight: 800;
+            color: var(--blue);
+            margin-bottom: 6px;
+        }
 
-            .page-header p {
-                font-size: 14px;
-                color: var(--muted);
-            }
+        .page-header p {
+            font-size: 14px;
+            color: var(--muted);
+        }
 
         .announce-grid {
             display: grid;
@@ -190,54 +190,54 @@
             border-bottom: 1px solid var(--border);
         }
 
-            .card-top h2 {
-                font-size: 18px;
-                font-weight: 800;
-                color: var(--blue);
-                display: flex;
-                align-items: center;
-                gap: 10px;
-            }
+        .card-top h2 {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--blue);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
 
-                .card-top h2::before {
-                    content: "";
-                    display: inline-block;
-                    width: 4px;
-                    height: 18px;
-                    background: var(--yellow);
-                    border-radius: 2px;
-                }
+        .card-top h2::before {
+            content: "";
+            display: inline-block;
+            width: 4px;
+            height: 18px;
+            background: var(--yellow);
+            border-radius: 2px;
+        }
 
         .form-group {
             margin-bottom: 16px;
         }
 
-            .form-group label {
-                display: block;
-                font-size: 13px;
-                font-weight: 700;
-                color: var(--blue);
-                margin-bottom: 7px;
-            }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--blue);
+            margin-bottom: 7px;
+        }
 
-            .form-group input,
-            .form-group select,
-            .form-group textarea {
-                width: 100%;
-                border: 1px solid var(--border);
-                border-radius: 9px;
-                padding: 11px 13px;
-                font-size: 13px;
-                outline: none;
-                background: var(--white);
-                transition: border-color 0.2s;
-            }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 11px 13px;
+            font-size: 13px;
+            outline: none;
+            background: var(--white);
+            transition: border-color 0.2s;
+        }
 
-                .form-group input:focus,
-                .form-group select:focus,
-                .form-group textarea:focus {
-                    border-color: var(--blue);
-                }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--blue);
+        }
 
         .btn-publish {
             width: 100%;
@@ -252,9 +252,9 @@
             transition: background 0.2s;
         }
 
-            .btn-publish:hover {
-                background: var(--yellow-hover);
-            }
+        .btn-publish:hover {
+            background: var(--yellow-hover);
+        }
 
         .filter-select {
             height: 36px;
@@ -290,11 +290,11 @@
             margin-bottom: 8px;
         }
 
-            .announce-item-top h3 {
-                font-size: 15px;
-                font-weight: 800;
-                color: var(--blue);
-            }
+        .announce-item-top h3 {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--blue);
+        }
 
         .dept-pill {
             display: inline-block;
@@ -331,9 +331,9 @@
             cursor: pointer;
         }
 
-            .btn-delete-notice:hover {
-                text-decoration: underline;
-            }
+        .btn-delete-notice:hover {
+            text-decoration: underline;
+        }
 
         .empty-state {
             text-align: center;
@@ -459,9 +459,12 @@
     </footer>
 
     <script src="js/api-config.js"></script>
-    <script src="js/config.js"></script>
     <script>
         (function () {
+            if (typeof enforcePortalPort === "function") {
+                enforcePortalPort("admin");
+            }
+
             const adminSession = JSON.parse(sessionStorage.getItem("cb_admin_session") || "null");
             if (!adminSession) {
                 window.location.href = "admin-login.html";
@@ -472,7 +475,7 @@
 
             const MAIN_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.MAIN_API_URL)
                 ? API_CONFIG.MAIN_API_URL
-                : ((typeof APP_CONFIG !== "undefined" && APP_CONFIG.API_BASE_URL) ? APP_CONFIG.API_BASE_URL : "http://localhost:5000");
+                : "http://localhost:5195";
 
             function normDept(code) {
                 const upper = String(code || "").trim().toUpperCase();
@@ -505,11 +508,15 @@
 
             let announcements = JSON.parse(localStorage.getItem("cb_admin_announcements") || "null") || defaultAnnouncements;
 
-            function getAuthHeaders() {
-                const token = localStorage.getItem("cb_token") || sessionStorage.getItem("campus_bazaar_token");
-                const headers = { "Content-Type": "application/json" };
-                if (token) headers["Authorization"] = `Bearer ${token}`;
-                return headers;
+            function buildHeaders() {
+                if (typeof getAuthHeaders === "function") {
+                    return getAuthHeaders({ "Content-Type": "application/json" });
+                }
+                const token = localStorage.getItem("cb_admin_token") || localStorage.getItem("cb_token");
+                return {
+                    "Content-Type": "application/json",
+                    ...(token ? { Authorization: `Bearer ${token}` } : {})
+                };
             }
 
             function escapeHtml(text) {
@@ -559,7 +566,7 @@
                         try {
                             await fetch(`${MAIN_API_BASE}/api/admin/announcements/${noticeId}`, {
                                 method: "DELETE",
-                                headers: getAuthHeaders()
+                                headers: buildHeaders()
                             });
                         } catch (e) {}
 
@@ -573,7 +580,7 @@
             async function loadAnnouncements() {
                 try {
                     const res = await fetch(`${MAIN_API_BASE}/api/admin/announcements`, {
-                        headers: getAuthHeaders()
+                        headers: buildHeaders()
                     });
                     if (res.ok) {
                         const payload = await res.json();
@@ -616,7 +623,7 @@
                     try {
                         const res = await fetch(`${MAIN_API_BASE}/api/admin/announcements`, {
                             method: "POST",
-                            headers: getAuthHeaders(),
+                            headers: buildHeaders(),
                             body: JSON.stringify({
                                 title: title,
                                 department: department,
@@ -648,9 +655,12 @@
 
             document.getElementById("adminLogoutBtn").addEventListener("click", function () {
                 sessionStorage.removeItem("cb_admin_session");
-                sessionStorage.removeItem("campus_bazaar_token");
-                localStorage.removeItem("cb_token");
-                localStorage.removeItem("cb_user");
+                if (typeof clearAuthSession === "function") {
+                    clearAuthSession();
+                } else {
+                    localStorage.removeItem("cb_admin_token");
+                    localStorage.removeItem("cb_admin_user");
+                }
                 window.location.href = "admin-login.html";
             });
 

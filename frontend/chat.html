@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Study Messages | Campus Bazaar</title>
+    <title>Campus Community Chat | Campus Bazaar</title>
 
     <style>
         :root {
@@ -162,7 +162,7 @@
             cursor: pointer;
         }
 
-        /* MAIN CHAT LAYOUT */
+        /* UNIFIED SINGLE CHAT LAYOUT */
 
         .chat-container {
             flex: 1;
@@ -176,94 +176,11 @@
             background: var(--white);
             border: 1px solid var(--border);
             border-radius: 16px;
-            display: grid;
-            grid-template-columns: 310px 1fr;
+            display: flex;
+            flex-direction: column;
             overflow: hidden;
             box-shadow: 0 10px 30px rgba(21, 62, 99, 0.06);
         }
-
-        /* SIDEBAR / CHANNELS LIST */
-
-        .chat-sidebar {
-            background: var(--grey);
-            border-right: 1px solid var(--border);
-            display: flex;
-            flex-direction: column;
-        }
-
-        .sidebar-header {
-            padding: 18px 20px;
-            border-bottom: 1px solid var(--border);
-            background: var(--white);
-        }
-
-            .sidebar-header h2 {
-                font-size: 17px;
-                color: var(--blue);
-                font-weight: 800;
-            }
-
-            .sidebar-header span {
-                font-size: 11px;
-                color: var(--muted);
-                font-weight: 600;
-            }
-
-        .chat-list {
-            flex: 1;
-            overflow-y: auto;
-            list-style: none;
-        }
-
-        .chat-item {
-            padding: 15px 18px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            cursor: pointer;
-            border-bottom: 1px solid var(--border);
-            transition: background 0.2s;
-        }
-
-            .chat-item:hover,
-            .chat-item.active {
-                background: var(--blue-light);
-            }
-
-            .chat-item.active {
-                border-left: 4px solid var(--blue);
-            }
-
-        .group-tag-icon {
-            width: 42px;
-            height: 42px;
-            background: var(--yellow);
-            color: var(--blue);
-            font-weight: 900;
-            font-size: 12px;
-            border-radius: 10px;
-            display: grid;
-            place-items: center;
-            flex-shrink: 0;
-        }
-
-        .chat-item-text h4 {
-            font-size: 14px;
-            color: var(--blue);
-            font-weight: 700;
-            margin-bottom: 2px;
-        }
-
-        .chat-item-text p {
-            font-size: 12px;
-            color: var(--muted);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 195px;
-        }
-
-        /* MAIN CHAT WINDOW */
 
         .chat-main {
             display: flex;
@@ -294,16 +211,13 @@
             color: var(--muted);
         }
 
-        .mobile-channel-select {
-            display: none;
-            height: 36px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 0 10px;
-            font-size: 12px;
+        .connection-badge {
+            font-size: 11px;
             font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 20px;
+            background: var(--blue-light);
             color: var(--blue);
-            background: var(--grey);
         }
 
         /* MESSAGES AREA */
@@ -445,20 +359,6 @@
 
         /* RESPONSIVE DESIGN */
 
-        @media (max-width: 820px) {
-            .chat-card {
-                grid-template-columns: 1fr;
-            }
-
-            .chat-sidebar {
-                display: none;
-            }
-
-            .mobile-channel-select {
-                display: block;
-            }
-        }
-
         @media (max-width: 760px) {
             .nav-content {
                 min-height: 70px;
@@ -533,65 +433,14 @@
 
             <div class="chat-card">
 
-                <!-- LEFT SIDEBAR: STUDENT STUDY GROUPS -->
-
-                <aside class="chat-sidebar">
-                    <div class="sidebar-header">
-                        <h2>Student Study Groups</h2>
-                        <span>Peer-to-peer department rooms</span>
-                    </div>
-
-                    <ul class="chat-list" id="channelList">
-                        <li class="chat-item active" data-channel="ds-sem3">
-                            <div class="group-tag-icon">DS</div>
-                            <div class="chat-item-text">
-                                <h4>Data Science Sem 3</h4>
-                                <p>Normalization &amp; SQL lab notes shared</p>
-                            </div>
-                        </li>
-
-                        <li class="chat-item" data-channel="se-team">
-                            <div class="group-tag-icon">SE</div>
-                            <div class="chat-item-text">
-                                <h4>SE Project Squad</h4>
-                                <p>SRS &amp; UML diagrams uploaded to repo</p>
-                            </div>
-                        </li>
-
-                        <li class="chat-item" data-channel="bda-group">
-                            <div class="group-tag-icon">BDA</div>
-                            <div class="chat-item-text">
-                                <h4>BDA Analytics Cohort</h4>
-                                <p>Time-series forecasting past paper</p>
-                            </div>
-                        </li>
-
-                        <li class="chat-item" data-channel="acp-dsa">
-                            <div class="group-tag-icon">APC</div>
-                            <div class="chat-item-text">
-                                <h4>APC — CS-201 DSA Room</h4>
-                                <p>Linked list &amp; tree traversal dry runs</p>
-                            </div>
-                        </li>
-                    </ul>
-                </aside>
-
-                <!-- RIGHT MAIN CHAT AREA -->
-
                 <section class="chat-main">
 
                     <div class="chat-main-header">
                         <div class="header-title-area">
-                            <h3 id="channelTitle">Data Science Sem 3</h3>
-                            <p id="channelSubtitle">DS Department &bull; 18 Students Online</p>
+                            <h3>Campus Community Study Chat</h3>
+                            <p>Unified peer-to-peer chat across DS, SE, BDA, and APC &bull; 24-hour message history</p>
                         </div>
-
-                        <select id="mobileChannelSelect" class="mobile-channel-select" aria-label="Select study group">
-                            <option value="ds-sem3">DS — Data Science Sem 3</option>
-                            <option value="se-team">SE — SE Project Squad</option>
-                            <option value="bda-group">BDA — Analytics Cohort</option>
-                            <option value="acp-dsa">APC — CS-201 DSA Room</option>
-                        </select>
+                        <span id="socketStatus" class="connection-badge">Connecting...</span>
                     </div>
 
                     <!-- MESSAGES CONTAINER -->
@@ -602,7 +451,7 @@
 
                     <div class="chat-input-area">
                         <form class="chat-input-form" id="chatInputForm">
-                            <input type="text" id="chatInput" class="chat-input-field" placeholder="Message your classmates..." required autocomplete="off">
+                            <input type="text" id="chatInput" class="chat-input-field" placeholder="Message your classmates across all departments..." required autocomplete="off">
                             <button type="submit" class="btn-send">Send</button>
                         </form>
                     </div>
@@ -622,6 +471,7 @@
         </div>
     </footer>
 
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
     <script src="js/api-config.js"></script>
     <script src="js/config.js"></script>
     <script src="js/main.js"></script>
@@ -630,64 +480,42 @@
         (function () {
             const MAIN_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.MAIN_API_URL)
                 ? API_CONFIG.MAIN_API_URL
-                : ((typeof APP_CONFIG !== "undefined" && APP_CONFIG.API_BASE_URL) ? APP_CONFIG.API_BASE_URL : "http://localhost:5000");
+                : "http://localhost:5195";
+            const SOCKET_SERVER_URL = "http://localhost:3001";
 
             const userData = JSON.parse(localStorage.getItem("cb_user") || "null") ||
                              JSON.parse(localStorage.getItem("registeredStudent") || "null") ||
                              JSON.parse(localStorage.getItem("currentUser") || "null");
 
-            const myName = (userData && (userData.fullName || userData.name || userData.registrationNumber || userData.regNo))
-                ? (userData.fullName || userData.name || userData.registrationNumber || userData.regNo)
-                : "You";
+            const myRegNo = (userData && (userData.registrationNumber || userData.regNo))
+                ? (userData.registrationNumber || userData.regNo)
+                : "2025-DS-04";
+            const myName = (userData && (userData.fullName || userData.name))
+                ? (userData.fullName || userData.name)
+                : myRegNo;
+            const myDept = (userData && userData.department) ? userData.department : "DS";
             const myAvatar = (userData && userData.avatar) ? userData.avatar : "assets/male.jpg";
 
-            const defaultChannels = {
-                "ds-sem3": {
-                    title: "Data Science Sem 3",
-                    subtitle: "DS Department • 18 Students Online",
-                    messages: [
-                        { sender: "Ayesha Khan (2025-DS-11)", avatar: "assets/female.jpg", text: "Has anyone solved Question 4 in the DS-302 SQL normalization lab?", time: "2:14 PM", outbound: false },
-                        { sender: "Bilal Raza (2025-DS-19)", avatar: "assets/male.jpg", text: "Yes! Split the composite key first for 2NF, then remove transitive dependencies for 3NF.", time: "2:18 PM", outbound: false },
-                        { sender: "You", avatar: myAvatar, text: "I just uploaded the verified SQL Joins & Normalization Manual (<1MB) in the Resources tab!", time: "2:20 PM", outbound: true }
-                    ]
+            const defaultMessages = [
+                {
+                    senderRegNo: "2025-DS-11",
+                    senderName: "Ayesha Khan",
+                    department: "DS",
+                    avatar: "assets/female.jpg",
+                    messageText: "Has anyone solved Question 4 in the DS-302 SQL normalization lab?",
+                    sentAt: "2:14 PM"
                 },
-                "se-team": {
-                    title: "SE Project Squad",
-                    subtitle: "SE Department • 9 Students Online",
-                    messages: [
-                        { sender: "Hamza Ahmed (2024-SE-19)", avatar: "assets/male.jpg", text: "Updated the SRS functional requirements and UML use-case diagram for Sprint 2.", time: "11:05 AM", outbound: false },
-                        { sender: "You", avatar: myAvatar, text: "Awesome, reviewing the class diagram now before our standup.", time: "11:12 AM", outbound: true }
-                    ]
-                },
-                "bda-group": {
-                    title: "BDA Analytics Cohort",
-                    subtitle: "BDA Department • 14 Students Online",
-                    messages: [
-                        { sender: "Zainab Tariq (2024-BDA-08)", avatar: "assets/female.jpg", text: "Uploaded the solved BDA-210 Predictive Analytics past paper PDF for everyone revising tonight.", time: "4:40 PM", outbound: false }
-                    ]
-                },
-                "acp-dsa": {
-                    title: "APC — CS-201 DSA Room",
-                    subtitle: "APC Department • 24 Students Online",
-                    messages: [
-                        { sender: "Ayesha Khan (2024-APC-12)", avatar: "assets/female.jpg", text: "Check the CS-201 Midterm Notes in Resources—it has full pointer traces for doubly linked lists.", time: "6:15 PM", outbound: false }
-                    ]
+                {
+                    senderRegNo: "2024-SE-19",
+                    senderName: "Hamza Ahmed",
+                    department: "SE",
+                    avatar: "assets/male.jpg",
+                    messageText: "Yes! Split the composite key first for 2NF, then remove transitive dependencies for 3NF.",
+                    sentAt: "2:18 PM"
                 }
-            };
+            ];
 
-            let activeChannelKey = "ds-sem3";
-            const savedThreads = JSON.parse(localStorage.getItem("cb_chat_threads") || "null") || defaultChannels;
-
-            // Migrate legacy 'ac-dsa' local cache key to 'acp-dsa' if present
-            if (savedThreads["ac-dsa"] && !savedThreads["acp-dsa"]) {
-                savedThreads["acp-dsa"] = {
-                    title: "APC — CS-201 DSA Room",
-                    subtitle: "APC Department • 24 Students Online",
-                    messages: savedThreads["ac-dsa"].messages || defaultChannels["acp-dsa"].messages
-                };
-                delete savedThreads["ac-dsa"];
-                localStorage.setItem("cb_chat_threads", JSON.stringify(savedThreads));
-            }
+            let chatMessages = JSON.parse(localStorage.getItem("cb_unified_chat") || "null") || defaultMessages;
 
             // Mobile navigation toggle
             const menuToggle = document.getElementById("menuToggle");
@@ -723,87 +551,122 @@
                 if (navAvatar && userData.avatar) navAvatar.setAttribute("src", userData.avatar);
             }
 
-            function escapeChatHtml(text) {
-                const div = document.createElement("div");
-                div.textContent = String(text || "");
-                return div.innerHTML;
-            }
-
-            function renderChannelMessages(channelKey) {
-                const thread = savedThreads[channelKey] || defaultChannels["ds-sem3"];
-                const channelTitle = document.getElementById("channelTitle");
-                const channelSubtitle = document.getElementById("channelSubtitle");
+            function appendMessageToDom(msg) {
                 const messagesArea = document.getElementById("messagesArea");
-
-                if (channelTitle) channelTitle.textContent = thread.title;
-                if (channelSubtitle) channelSubtitle.textContent = thread.subtitle;
                 if (!messagesArea) return;
 
-                messagesArea.innerHTML = thread.messages.map(m => `
-                    <div class="msg-row ${m.outbound ? "outbound" : ""}">
-                        <img src="${escapeChatHtml(m.outbound ? myAvatar : (m.avatar || "assets/female.jpg"))}" alt="${escapeChatHtml(m.sender)}" class="msg-avatar">
-                        <div class="msg-bubble">
-                            <div class="msg-sender">${escapeChatHtml(m.outbound ? "You" : m.sender)}</div>
-                            <div class="msg-text">${escapeChatHtml(m.text)}</div>
-                            <span class="msg-time">${escapeChatHtml(m.time)}</span>
-                        </div>
-                    </div>
-                `).join("");
+                const isOutbound = msg.senderRegNo === myRegNo;
 
+                const row = document.createElement("div");
+                row.className = isOutbound ? "msg-row outbound" : "msg-row";
+
+                const avatarImg = document.createElement("img");
+                avatarImg.className = "msg-avatar";
+                avatarImg.src = isOutbound ? myAvatar : (msg.avatar || "assets/female.jpg");
+                avatarImg.alt = msg.senderName || "Student";
+
+                const bubble = document.createElement("div");
+                bubble.className = "msg-bubble";
+
+                const senderDiv = document.createElement("div");
+                senderDiv.className = "msg-sender";
+                if (isOutbound) {
+                    senderDiv.textContent = "You";
+                } else {
+                    senderDiv.textContent = (msg.senderName || "Student") + " (" + (msg.senderRegNo || "") + " • " + (msg.department || "IDS") + ")";
+                }
+
+                const textDiv = document.createElement("div");
+                textDiv.className = "msg-text";
+                textDiv.textContent = msg.messageText || msg.text || "";
+
+                const timeSpan = document.createElement("span");
+                timeSpan.className = "msg-time";
+                timeSpan.textContent = msg.sentAt || msg.time || "";
+
+                bubble.appendChild(senderDiv);
+                bubble.appendChild(textDiv);
+                bubble.appendChild(timeSpan);
+
+                row.appendChild(avatarImg);
+                row.appendChild(bubble);
+
+                messagesArea.appendChild(row);
                 messagesArea.scrollTop = messagesArea.scrollHeight;
             }
 
-            async function selectChannel(channelKey) {
-                activeChannelKey = channelKey;
+            function renderAllMessages() {
+                const messagesArea = document.getElementById("messagesArea");
+                if (!messagesArea) return;
+                messagesArea.innerHTML = "";
 
-                document.querySelectorAll(".chat-item").forEach(item => {
-                    if (item.getAttribute("data-channel") === channelKey) {
-                        item.classList.add("active");
-                    } else {
-                        item.classList.remove("active");
+                for (let i = 0; i < chatMessages.length; i++) {
+                    appendMessageToDom(chatMessages[i]);
+                }
+            }
+
+            // Initialize Socket.IO client
+            const socketStatus = document.getElementById("socketStatus");
+            let socket = null;
+
+            if (typeof io !== "undefined") {
+                socket = io(SOCKET_SERVER_URL);
+
+                socket.on("connect", function () {
+                    if (socketStatus) {
+                        socketStatus.textContent = "Live Socket Connected";
+                        socketStatus.style.background = "#dcfce7";
+                        socketStatus.style.color = "#166534";
                     }
                 });
 
-                const mobileSelect = document.getElementById("mobileChannelSelect");
-                if (mobileSelect) mobileSelect.value = channelKey;
+                socket.on("disconnect", function () {
+                    if (socketStatus) {
+                        socketStatus.textContent = "Local Fallback Mode";
+                        socketStatus.style.background = "#fef3c7";
+                        socketStatus.style.color = "#92400e";
+                    }
+                });
 
+                socket.on("connect_error", function () {
+                    if (socketStatus) {
+                        socketStatus.textContent = "Local Fallback Mode";
+                        socketStatus.style.background = "#fef3c7";
+                        socketStatus.style.color = "#92400e";
+                    }
+                });
+
+                socket.on("receive_message", function (incomingMsg) {
+                    if (incomingMsg.senderSocketId && incomingMsg.senderSocketId === socket.id) {
+                        return;
+                    }
+                    chatMessages.push(incomingMsg);
+                    localStorage.setItem("cb_unified_chat", JSON.stringify(chatMessages));
+                    appendMessageToDom(incomingMsg);
+                });
+            }
+
+            // Load 24-hour message history from backend/database
+            async function loadChatHistory() {
                 try {
                     const token = localStorage.getItem("cb_token") || sessionStorage.getItem("campus_bazaar_token");
-                    const headers = token ? { Authorization: `Bearer ${token}` } : {};
-                    const res = await fetch(`${MAIN_API_BASE}/api/chat/messages?channel=${encodeURIComponent(channelKey)}`, { headers });
+                    const headers = token ? { Authorization: "Bearer " + token } : {};
+                    const res = await fetch(MAIN_API_BASE + "/api/chat", { headers: headers });
                     if (res.ok) {
                         const payload = await res.json();
-                        const msgs = Array.isArray(payload)
-                            ? payload
-                            : (payload.data || payload.messages || []);
-                        if (Array.isArray(msgs) && msgs.length > 0 && savedThreads[channelKey]) {
-                            savedThreads[channelKey].messages = msgs;
+                        const msgs = Array.isArray(payload) ? payload : (payload.data || payload.messages || []);
+                        if (Array.isArray(msgs) && msgs.length > 0) {
+                            chatMessages = msgs;
+                            localStorage.setItem("cb_unified_chat", JSON.stringify(chatMessages));
                         }
                     }
                 } catch (e) {
-                    // Use local thread cache when backend is offline
+                    // Use local cache when API is offline
                 }
-
-                renderChannelMessages(channelKey);
+                renderAllMessages();
             }
 
-            // Sidebar channel clicks
-            document.querySelectorAll(".chat-item").forEach(item => {
-                item.addEventListener("click", function () {
-                    const key = item.getAttribute("data-channel");
-                    if (key) selectChannel(key);
-                });
-            });
-
-            // Mobile dropdown channel switch
-            const mobileChannelSelect = document.getElementById("mobileChannelSelect");
-            if (mobileChannelSelect) {
-                mobileChannelSelect.addEventListener("change", function () {
-                    selectChannel(String(mobileChannelSelect.value || "ds-sem3"));
-                });
-            }
-
-            // Send Message Logic (POST /api/chat/messages)
+            // Send Message Handler
             const chatInputForm = document.getElementById("chatInputForm");
             if (chatInputForm) {
                 chatInputForm.addEventListener("submit", async function (event) {
@@ -818,39 +681,43 @@
                     const timeString = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
                     const newMsg = {
-                        sender: myName,
+                        senderSocketId: socket ? socket.id : null,
+                        senderRegNo: myRegNo,
+                        senderName: myName,
+                        department: myDept,
                         avatar: myAvatar,
-                        text: messageText,
-                        time: timeString,
-                        outbound: true
+                        messageText: messageText,
+                        sentAt: timeString
                     };
 
-                    if (!savedThreads[activeChannelKey]) {
-                        savedThreads[activeChannelKey] = defaultChannels[activeChannelKey];
-                    }
-                    savedThreads[activeChannelKey].messages.push(newMsg);
-                    localStorage.setItem("cb_chat_threads", JSON.stringify(savedThreads));
-
+                    chatMessages.push(newMsg);
+                    localStorage.setItem("cb_unified_chat", JSON.stringify(chatMessages));
+                    appendMessageToDom(newMsg);
                     input.value = "";
-                    renderChannelMessages(activeChannelKey);
 
+                    // 1. Broadcast live via Socket.IO
+                    if (socket && socket.connected) {
+                        socket.emit("send_message", newMsg);
+                    }
+
+                    // 2. Persist in Member 3's Database via API
                     try {
                         const token = localStorage.getItem("cb_token") || sessionStorage.getItem("campus_bazaar_token");
                         const headers = { "Content-Type": "application/json" };
-                        if (token) headers["Authorization"] = `Bearer ${token}`;
+                        if (token) headers["Authorization"] = "Bearer " + token;
 
-                        await fetch(`${MAIN_API_BASE}/api/chat/messages`, {
+                        await fetch(MAIN_API_BASE + "/api/chat", {
                             method: "POST",
                             headers: headers,
-                            body: JSON.stringify({ channel: activeChannelKey, text: messageText })
+                            body: JSON.stringify(newMsg)
                         });
                     } catch (err) {
-                        // Message already persisted locally
+                        // Already saved locally
                     }
                 });
             }
 
-            selectChannel("ds-sem3");
+            loadChatHistory();
         })();
     </script>
 </body>

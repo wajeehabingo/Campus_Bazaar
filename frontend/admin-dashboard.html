@@ -96,20 +96,20 @@
             gap: 24px;
         }
 
-            .nav-links a {
-                font-size: 14px;
-                font-weight: 700;
-                color: #d6e0e9;
-                padding: 6px 0;
-                border-bottom: 2px solid transparent;
-                transition: color 0.2s, border-color 0.2s;
-            }
+        .nav-links a {
+            font-size: 14px;
+            font-weight: 700;
+            color: #d6e0e9;
+            padding: 6px 0;
+            border-bottom: 2px solid transparent;
+            transition: color 0.2s, border-color 0.2s;
+        }
 
-                .nav-links a:hover,
-                .nav-links a.active-link {
-                    color: var(--yellow);
-                    border-bottom-color: var(--yellow);
-                }
+        .nav-links a:hover,
+        .nav-links a.active-link {
+            color: var(--yellow);
+            border-bottom-color: var(--yellow);
+        }
 
         .admin-profile-pill {
             display: flex;
@@ -137,9 +137,9 @@
             cursor: pointer;
         }
 
-            .btn-logout:hover {
-                background: var(--yellow-hover);
-            }
+        .btn-logout:hover {
+            background: var(--yellow-hover);
+        }
 
         /* MAIN CONTENT */
 
@@ -162,17 +162,17 @@
             gap: 16px;
         }
 
-            .welcome-banner h1 {
-                font-size: 24px;
-                font-weight: 800;
-                color: var(--blue);
-                margin-bottom: 6px;
-            }
+        .welcome-banner h1 {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--blue);
+            margin-bottom: 6px;
+        }
 
-            .welcome-banner p {
-                font-size: 14px;
-                color: var(--muted);
-            }
+        .welcome-banner p {
+            font-size: 14px;
+            color: var(--muted);
+        }
 
         .status-chip {
             display: inline-flex;
@@ -194,9 +194,9 @@
             background: #f59e0b;
         }
 
-            .dot.online {
-                background: #22c55e;
-            }
+        .dot.online {
+            background: #22c55e;
+        }
 
         /* KPI CARDS */
 
@@ -215,31 +215,31 @@
             padding: 24px;
         }
 
-            .kpi-card.warn {
-                border-top-color: var(--yellow);
-            }
+        .kpi-card.warn {
+            border-top-color: var(--yellow);
+        }
 
-            .kpi-card span {
-                display: block;
-                font-size: 12px;
-                font-weight: 700;
-                color: var(--muted);
-                text-transform: uppercase;
-                margin-bottom: 10px;
-            }
+        .kpi-card span {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
 
-            .kpi-card strong {
-                display: block;
-                font-size: 32px;
-                font-weight: 800;
-                color: var(--blue);
-                margin-bottom: 6px;
-            }
+        .kpi-card strong {
+            display: block;
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--blue);
+            margin-bottom: 6px;
+        }
 
-            .kpi-card small {
-                font-size: 12px;
-                color: var(--muted);
-            }
+        .kpi-card small {
+            font-size: 12px;
+            color: var(--muted);
+        }
 
         /* MODULE NAVIGATION CARDS */
 
@@ -267,10 +267,10 @@
             transition: transform 0.2s, box-shadow 0.2s;
         }
 
-            .module-card:hover {
-                transform: translateY(-3px);
-                box-shadow: 0 12px 26px rgba(21, 62, 99, 0.08);
-            }
+        .module-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 26px rgba(21, 62, 99, 0.08);
+        }
 
         .module-tag {
             display: inline-block;
@@ -310,9 +310,9 @@
             transition: background 0.2s;
         }
 
-            .btn-open-module:hover {
-                background: var(--yellow-hover);
-            }
+        .btn-open-module:hover {
+            background: var(--yellow-hover);
+        }
 
         .footer {
             background: #202a34;
@@ -378,7 +378,7 @@
                 </div>
                 <div class="status-chip">
                     <span class="dot" id="backendDot"></span>
-                    <span id="backendStatusLabel">API: http://localhost:5000</span>
+                    <span id="backendStatusLabel">API: http://localhost:5195</span>
                 </div>
             </div>
 
@@ -447,9 +447,12 @@
     </footer>
 
     <script src="js/api-config.js"></script>
-    <script src="js/config.js"></script>
     <script>
         (function () {
+            if (typeof enforcePortalPort === "function") {
+                enforcePortalPort("admin");
+            }
+
             const adminSession = JSON.parse(sessionStorage.getItem("cb_admin_session") || "null");
             if (!adminSession) {
                 window.location.href = "admin-login.html";
@@ -461,14 +464,17 @@
 
             const MAIN_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.MAIN_API_URL)
                 ? API_CONFIG.MAIN_API_URL
-                : ((typeof APP_CONFIG !== "undefined" && APP_CONFIG.API_BASE_URL) ? APP_CONFIG.API_BASE_URL : "http://localhost:5000");
+                : "http://localhost:5195";
 
             const statusLabel = document.getElementById("backendStatusLabel");
             const dot = document.getElementById("backendDot");
             statusLabel.textContent = `API: ${MAIN_API_BASE}`;
 
-            function getAuthHeaders() {
-                const token = localStorage.getItem("cb_token") || sessionStorage.getItem("campus_bazaar_token");
+            function buildHeaders() {
+                if (typeof getAuthHeaders === "function") {
+                    return getAuthHeaders();
+                }
+                const token = localStorage.getItem("cb_admin_token") || localStorage.getItem("cb_token");
                 return token ? { Authorization: `Bearer ${token}` } : {};
             }
 
@@ -498,7 +504,7 @@
 
             // Check live C# backend connection & sync KPI counters
             async function syncDashboardStats() {
-                const headers = getAuthHeaders();
+                const headers = buildHeaders();
 
                 try {
                     const res = await fetch(`${MAIN_API_BASE}/api/resources`, { headers });
@@ -552,9 +558,12 @@
 
             document.getElementById("adminLogoutBtn").addEventListener("click", function () {
                 sessionStorage.removeItem("cb_admin_session");
-                sessionStorage.removeItem("campus_bazaar_token");
-                localStorage.removeItem("cb_token");
-                localStorage.removeItem("cb_user");
+                if (typeof clearAuthSession === "function") {
+                    clearAuthSession();
+                } else {
+                    localStorage.removeItem("cb_admin_token");
+                    localStorage.removeItem("cb_admin_user");
+                }
                 window.location.href = "admin-login.html";
             });
         })();
