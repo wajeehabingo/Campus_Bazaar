@@ -420,10 +420,7 @@
             <!-- GUEST ACTIONS -->
             <div class="nav-actions" id="guestNavActions">
                 <a href="login.html" class="login-link">Log in</a>
-<<<<<<< HEAD
                 <a href="register.html" class="btn-nav-cta">Join Campus Bazaar</a>
-=======
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
             </div>
 
             <!-- LOGGED-IN USER PROFILE -->
@@ -450,11 +447,7 @@
                 <button type="button" class="dept-tab" data-dept="DS">DS</button>
                 <button type="button" class="dept-tab" data-dept="SE">SE</button>
                 <button type="button" class="dept-tab" data-dept="BDA">BDA</button>
-<<<<<<< HEAD
                 <button type="button" class="dept-tab" data-dept="AC">AC</button>
-=======
-                <button type="button" class="dept-tab" data-dept="APC">APC</button>
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
             </div>
         </div>
     </section>
@@ -475,34 +468,11 @@
         </div>
     </footer>
 
-<<<<<<< HEAD
-=======
-    <script src="js/api-config.js"></script>
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
     <script src="js/config.js"></script>
     <script src="js/main.js"></script>
 
     <script>
         (function () {
-<<<<<<< HEAD
-=======
-            const MAIN_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.MAIN_API_URL)
-                ? API_CONFIG.MAIN_API_URL
-                : ((typeof APP_CONFIG !== "undefined" && APP_CONFIG.API_BASE_URL) ? APP_CONFIG.API_BASE_URL : "http://localhost:5000");
-
-            function normDept(code) {
-                const upper = String(code || "").trim().toUpperCase();
-                return upper === "APC" ? "APC" : upper;
-            }
-
-            const deptNames = {
-                DS: "Data Science",
-                SE: "Software Engineering",
-                BDA: "Business Data Analytics",
-                APC: "Applied Computing"
-            };
-
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
             const fallbackMentors = [
                 {
                     name: "Dr. Tariq Mahmood",
@@ -534,11 +504,7 @@
                 {
                     name: "Prof. Sara Qureshi",
                     designation: "Assistant Professor",
-<<<<<<< HEAD
                     department: "AC",
-=======
-                    department: "APC",
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                     deptFull: "Applied Computing",
                     avatar: "assets/female m.jpg",
                     bio: "Teaches core data structures, algorithm complexity analysis, and object-oriented software implementation in C# and Python.",
@@ -556,11 +522,7 @@
                 {
                     name: "Prof. Hina Farooq",
                     designation: "Lecturer",
-<<<<<<< HEAD
                     department: "AC",
-=======
-                    department: "APC",
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                     deptFull: "Applied Computing",
                     avatar: "assets/female m.jpg",
                     bio: "Supervises applied computing labs covering computer networking protocols, web engineering, and clean system design.",
@@ -569,11 +531,7 @@
             ];
 
             let mentorsList = [...fallbackMentors];
-<<<<<<< HEAD
             let activeDept = 'all';
-=======
-            let activeDept = "all";
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
 
             // Mobile menu toggle
             const menuToggle = document.getElementById("menuToggle");
@@ -589,18 +547,12 @@
             }
 
             function escapeMentorHtml(text) {
-<<<<<<< HEAD
                 const div = document.createElement('div');
                 div.textContent = String(text || '');
-=======
-                const div = document.createElement("div");
-                div.textContent = String(text || "");
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                 return div.innerHTML;
             }
 
             function renderMentors() {
-<<<<<<< HEAD
                 const grid = document.getElementById('mentorsGrid');
                 if (!grid) return;
 
@@ -615,7 +567,7 @@
                             <div class="mentor-identity">
                                 <h3>${escapeMentorHtml(m.name)}</h3>
                                 <div class="mentor-role">${escapeMentorHtml(m.designation)}</div>
-                                <span class="mentor-dept-badge">${escapeMentorHtml(m.department)} — ${escapeMentorHtml(m.deptFull || m.department)}</span>
+                                <span class="mentor-dept-badge">${escapeMentorHtml(m.department)} â€” ${escapeMentorHtml(m.deptFull || m.department)}</span>
                             </div>
                         </div>
                         <p class="mentor-bio">${escapeMentorHtml(m.bio)}</p>
@@ -632,9 +584,6 @@
                     ? APP_CONFIG.API_BASE_URL
 <<<<<<< HEAD
                     : 'https://localhost:7195';
-=======
-                    : 'http://localhost:5195';
->>>>>>> 71a9da39de06481d26c30edff9c87f5cf4183284
 
                 try {
                     const res = await fetch(`${baseUrl}/api/faculty`);
@@ -660,7 +609,7 @@
                                 <div class="mentor-identity">
                                     <h3>${escapeMentorHtml(m.name)}</h3>
                                     <div class="mentor-role">${escapeMentorHtml(m.designation || "Faculty Mentor")}</div>
-                                    <span class="mentor-dept-badge">${escapeMentorHtml(deptCode)} — ${escapeMentorHtml(deptFull)}</span>
+                                    <span class="mentor-dept-badge">${escapeMentorHtml(deptCode)} â€” ${escapeMentorHtml(deptFull)}</span>
                                 </div>
                             </div>
                             <p class="mentor-bio">${escapeMentorHtml(m.bio || "")}</p>
@@ -692,27 +641,17 @@
             }
 
             // Department filter tabs
-<<<<<<< HEAD
             const deptTabs = document.querySelectorAll('.dept-tab');
             deptTabs.forEach(tab => {
                 tab.addEventListener('click', function () {
                     deptTabs.forEach(t => t.classList.remove('active'));
                     tab.classList.add('active');
                     activeDept = tab.getAttribute('data-dept') || 'all';
-=======
-            const deptTabs = document.querySelectorAll(".dept-tab");
-            deptTabs.forEach(tab => {
-                tab.addEventListener("click", function () {
-                    deptTabs.forEach(t => t.classList.remove("active"));
-                    tab.classList.add("active");
-                    activeDept = tab.getAttribute("data-dept") || "all";
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                     renderMentors();
                 });
             });
 
             // Adapt navbar for logged-in student vs guest visitor
-<<<<<<< HEAD
             const userData = JSON.parse(localStorage.getItem('registeredStudent') || 'null') ||
                              JSON.parse(localStorage.getItem('currentUser') || 'null');
 
@@ -743,41 +682,6 @@
                     sessionStorage.removeItem('campus_bazaar_token');
                     alert('You have logged out.');
                     window.location.href = 'login.html';
-=======
-            const userData = JSON.parse(localStorage.getItem("cb_user") || "null") ||
-                             JSON.parse(localStorage.getItem("registeredStudent") || "null") ||
-                             JSON.parse(localStorage.getItem("currentUser") || "null");
-
-            const guestNavActions = document.getElementById("guestNavActions");
-            const loggedInNavProfile = document.getElementById("loggedInNavProfile");
-            const navHomeOrDash = document.getElementById("navHomeOrDash");
-            const brandHomeLink = document.getElementById("brandHomeLink");
-
-            if (userData) {
-                if (guestNavActions) guestNavActions.style.display = "none";
-                if (loggedInNavProfile) loggedInNavProfile.style.display = "flex";
-                if (navHomeOrDash) {
-                    navHomeOrDash.textContent = "Dashboard";
-                    navHomeOrDash.setAttribute("href", "dashboard.html");
-                }
-                if (brandHomeLink) brandHomeLink.setAttribute("href", "dashboard.html");
-
-                const navName = document.getElementById("navName");
-                const navAvatar = document.getElementById("navAvatar");
-                if (navName) navName.textContent = userData.fullName || userData.name || userData.registrationNumber || userData.regNo || "Student";
-                if (navAvatar && userData.avatar) navAvatar.setAttribute("src", userData.avatar);
-            }
-
-            const logoutBtn = document.getElementById("logoutBtn");
-            if (logoutBtn) {
-                logoutBtn.addEventListener("click", function () {
-                    localStorage.removeItem("cb_token");
-                    localStorage.removeItem("cb_user");
-                    localStorage.removeItem("currentUser");
-                    sessionStorage.removeItem("campus_bazaar_token");
-                    alert("You have logged out.");
-                    window.location.href = "login.html";
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                 });
             }
 

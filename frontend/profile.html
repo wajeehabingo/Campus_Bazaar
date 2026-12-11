@@ -635,7 +635,7 @@
                             <span id="profileEmail">Email: student@university.edu</span>
                         </div>
                         <div class="profile-badges">
-                            <span class="pill-yellow" id="profileDeptBadge">DS — Data Science</span>
+                            <span class="pill-yellow" id="profileDeptBadge">DS â€” Data Science</span>
                             <span class="pill-blue">Verified Student Account</span>
                         </div>
                     </div>
@@ -732,15 +732,10 @@
         </div>
     </footer>
 
-<<<<<<< HEAD
-=======
-    <script src="js/api-config.js"></script>
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
     <script src="js/config.js"></script>
     <script src="js/main.js"></script>
 
     <script>
-<<<<<<< HEAD
                 (function () {
                     const deptNames = {
                         DS: 'Data Science',
@@ -807,7 +802,7 @@
                         if (profileFullName) profileFullName.textContent = name;
                         if (profileRegNo) profileRegNo.textContent = `Reg No: ${userData.regNo || '2023-BS-DS-01'}`;
                         if (profileEmail) profileEmail.textContent = `Email: ${userData.email || 'student@university.edu'}`;
-                        if (profileDeptBadge) profileDeptBadge.textContent = `${dept} — ${deptFull}`;
+                        if (profileDeptBadge) profileDeptBadge.textContent = `${dept} â€” ${deptFull}`;
 
                         if (userData.avatar) {
                             if (navAvatar) navAvatar.setAttribute('src', userData.avatar);
@@ -942,9 +937,6 @@
                             ? APP_CONFIG.API_BASE_URL
 <<<<<<< HEAD
                             : 'https://localhost:7195';
-=======
-                            : 'http://localhost:5195';
->>>>>>> 71a9da39de06481d26c30edff9c87f5cf4183284
 
                         try {
                             const token = sessionStorage.getItem('campus_bazaar_token');
@@ -1046,7 +1038,7 @@
                 if (profileFullName) profileFullName.textContent = name;
                 if (profileRegNo) profileRegNo.textContent = `Reg No: ${userData.registrationNumber || userData.regNo || "2023-BS-DS-01"}`;
                 if (profileEmail) profileEmail.textContent = `Email: ${userData.email || "student@university.edu"}`;
-                if (profileDeptBadge) profileDeptBadge.textContent = `${dept} — ${deptFull}`;
+                if (profileDeptBadge) profileDeptBadge.textContent = `${dept} â€” ${deptFull}`;
 
                 if (userData.avatar) {
                     if (navAvatar) navAvatar.setAttribute("src", userData.avatar);

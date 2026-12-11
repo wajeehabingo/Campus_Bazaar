@@ -618,10 +618,6 @@
                 <a href="resources.html" class="active-link">Resources</a>
                 <a href="upload.html">Upload</a>
                 <a href="mentorship.html">Mentorship</a>
-<<<<<<< HEAD
-=======
-                <a href="profile.html">My Profile</a>
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                 <a href="chat.html">Messages</a>
                 <a href="ai-assistant.html">AI Assistant</a>
             </nav>
@@ -654,14 +650,10 @@
 
                 <select id="deptFilter" class="filter-select" aria-label="Filter by Department">
                     <option value="all">All Departments</option>
-                    <option value="DS">DS — Data Science</option>
-                    <option value="SE">SE — Software Engineering</option>
-                    <option value="BDA">BDA — Business Data Analytics</option>
-<<<<<<< HEAD
-                    <option value="AC">AC — Applied Computing</option>
-=======
-                    <option value="APC">APC — Applied Computing</option>
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
+                    <option value="DS">DS â€” Data Science</option>
+                    <option value="SE">SE â€” Software Engineering</option>
+                    <option value="BDA">BDA â€” Business Data Analytics</option>
+                    <option value="AC">AC â€” Applied Computing</option>
                 </select>
 
                 <select id="typeFilter" class="filter-select" aria-label="Filter by File Type">
@@ -674,7 +666,7 @@
                 <select id="sortFilter" class="filter-select" aria-label="Sort Resources">
                     <option value="newest">Sort: Newest First</option>
                     <option value="oldest">Sort: Oldest First</option>
-                    <option value="title">Sort: Title (A–Z)</option>
+                    <option value="title">Sort: Title (Aâ€“Z)</option>
                 </select>
 
                 <button class="btn-search" id="searchBtn" type="button">Search</button>
@@ -722,108 +714,13 @@
         </div>
     </footer>
 
-<<<<<<< HEAD
-=======
-    <script src="js/api-config.js"></script>
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
     <script src="js/config.js"></script>
     <script src="js/main.js"></script>
 
     <script>
-<<<<<<< HEAD
                 (function () {
 <<<<<<< HEAD
         let allResources = [];
-=======
-                    const fallbackResources = [
-                        {
-                            id: 1,
-                            title: "Data Structures & Algorithms Midterm Notes",
-                            courseCode: "CS-201",
-                            department: "AC",
-                            category: "PDFs",
-                            fileType: "pdf",
-                            sizeKb: 420,
-                            keywords: "linked lists, stacks, queues, binary search trees",
-                            description: "Transcribed mid-term preparation notes covering Linked Lists, Stacks, Queues, and Binary Search Trees.",
-                            uploadedAt: "2026-11-16T10:00:00Z",
-                            uploadedLabel: "2d ago",
-                            avatar: "assets/male.jpg"
-                        },
-                        {
-                            id: 2,
-                            title: "Database Systems SQL Lab Manual",
-                            courseCode: "DS-302",
-                            department: "DS",
-                            category: "Manuals",
-                            fileType: "docx",
-                            sizeKb: 315,
-                            keywords: "sql, relational joins, normalization, queries",
-                            description: "Hands-on SQL query manual featuring relational joins, aggregate functions, and 3NF normalization exercises.",
-                            uploadedAt: "2026-11-14T14:00:00Z",
-                            uploadedLabel: "4d ago",
-                            avatar: "assets/female.jpg"
-                        },
-                        {
-                            id: 3,
-                            title: "Software Process Models & Agile Slides",
-                            courseCode: "SE-104",
-                            department: "SE",
-                            category: "Books",
-                            fileType: "pptx",
-                            sizeKb: 780,
-                            keywords: "waterfall, scrum, agile, sdlc",
-                            description: "Lecture slide deck explaining Waterfall, V-Model, Spiral, Scrum, and Agile software development life cycles.",
-                            uploadedAt: "2026-11-11T09:30:00Z",
-                            uploadedLabel: "1w ago",
-                            avatar: "assets/male m.jpg"
-                        },
-                        {
-                            id: 4,
-                            title: "Business Predictive Analytics Past Paper 2025",
-                            courseCode: "BDA-210",
-                            department: "BDA",
-                            category: "Past Papers",
-                            fileType: "pdf",
-                            sizeKb: 260,
-                            keywords: "regression, forecasting, past paper, kpi",
-                            description: "Solved past paper covering time-series forecasting, regression diagnostics, and business KPI modeling.",
-                            uploadedAt: "2026-11-09T12:00:00Z",
-                            uploadedLabel: "9d ago",
-                            avatar: "assets/female m.jpg"
-                        },
-                        {
-                            id: 5,
-                            title: "Capstone SRS & UML Architecture Project",
-                            courseCode: "SE-305",
-                            department: "SE",
-                            category: "Projects",
-                            fileType: "docx",
-                            sizeKb: 540,
-                            keywords: "srs, uml, class diagram, sequence diagram",
-                            description: "Complete Software Requirements Specification template with functional specs and UML system workflows.",
-                            uploadedAt: "2026-11-05T16:20:00Z",
-                            uploadedLabel: "2w ago",
-                            avatar: "assets/male.jpg"
-                        },
-                        {
-                            id: 6,
-                            title: "Inferential Statistics & Probability Quiz Bank",
-                            courseCode: "DS-208",
-                            department: "DS",
-                            category: "Quizzes",
-                            fileType: "pdf",
-                            sizeKb: 195,
-                            keywords: "hypothesis testing, variance, probability, quiz",
-                            description: "Solved MCQ and calculation practice quiz bank on confidence intervals, variance, and hypothesis testing.",
-                            uploadedAt: "2026-11-02T08:15:00Z",
-                            uploadedLabel: "2w ago",
-                            avatar: "assets/female.jpg"
-                        }
-                    ];
-
-                    let allResources = [...fallbackResources];
->>>>>>> 71a9da39de06481d26c30edff9c87f5cf4183284
                     let selectedCategory = 'all';
                     let debounceTimer = null;
 
@@ -941,11 +838,7 @@
 
                         const baseUrl = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.API_BASE_URL)
                             ? APP_CONFIG.API_BASE_URL
-<<<<<<< HEAD
                             : 'https://localhost:7195';
-=======
-                            : 'http://localhost:5195';
->>>>>>> 71a9da39de06481d26c30edff9c87f5cf4183284
 
                         const params = new URLSearchParams();
                         if (query) params.set('keyword', query);
@@ -963,7 +856,6 @@
                             if (!response.ok) throw new Error(`Server returned ${response.status}`);
 
                             const data = await response.json();
-<<<<<<< HEAD
                             const rawItems = Array.isArray(data) ? data : (data.data || data.resources || data.items || []);
         const items = rawItems.map(r => ({
           ...r,
@@ -975,9 +867,6 @@
           uploadedAt: r.uploadedAt ?? r.uploadDate ?? null,
           uploadedLabel: r.uploadedLabel ?? (r.uploadDate ? new Date(r.uploadDate).toLocaleDateString() : 'Recently')
         }));
-=======
-                            const items = Array.isArray(data) ? data : (data.resources || data.items || data.data || []);
->>>>>>> 71a9da39de06481d26c30edff9c87f5cf4183284
                             allResources = items;
                             applyLocalFilterAndSort(allResources);
                         } catch (err) {

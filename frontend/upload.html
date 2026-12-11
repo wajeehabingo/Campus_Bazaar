@@ -206,11 +206,8 @@
 
         /* STRICT POLICY & TRANSCRIPTION NOTICE */
 
-<<<<<<< HEAD
         /* STRICT POLICY & TRANSCRIPTION NOTICE */
 
-=======
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
         .policy-box {
             background: #fff9db;
             border: 1px solid var(--yellow);
@@ -271,17 +268,6 @@
                 border-left: 5px solid #d97706;
             }
 
-<<<<<<< HEAD
-=======
-            .alert-banner.success {
-                display: block;
-                background: #ecfdf5;
-                color: #065f46;
-                border: 1px solid #a7f3d0;
-                border-left: 5px solid #10b981;
-            }
-
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
         /* DRAG & DROP FILE ZONE */
 
         .drop-zone {
@@ -524,10 +510,7 @@
                 </div>
 
                 <!-- STRICT UPLOAD POLICY REMINDER -->
-<<<<<<< HEAD
                 <!-- STRICT UPLOAD POLICY REMINDER -->
-=======
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                 <div class="policy-box">
                     <span class="policy-box-title">Strict Upload Guidelines (Text-Based Documents Only)</span>
                     <ul class="policy-list">
@@ -537,11 +520,7 @@
                     </ul>
                 </div>
 
-<<<<<<< HEAD
                 <!-- VALIDATION / MODERATION ALERT -->
-=======
-                <!-- VALIDATION / MODERATION / ML STATUS ALERT -->
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                 <div id="uploadAlert" class="alert-banner" role="alert"></div>
 
                 <form id="uploadForm">
@@ -549,7 +528,7 @@
                     <!-- FILE DROP ZONE -->
 
                     <div class="drop-zone" id="dropZone">
-                        <div class="drop-zone-icon">↑</div>
+                        <div class="drop-zone-icon">â†‘</div>
                         <div class="drop-zone-text">
                             <h3>Click or Drag &amp; Drop Text-Based Document Here</h3>
                             <p>Allowed: .pdf (text-based), .docx, .pptx &bull; Maximum size: Strictly &lt; 1 MB</p>
@@ -559,7 +538,7 @@
 
                     <div class="file-selected-info" id="fileSelectedInfo">
                         <span id="fileNameDisplay">Selected: notes.pdf</span>
-                        <span id="removeFileBtn" style="cursor: pointer;">✕ Remove</span>
+                        <span id="removeFileBtn" style="cursor: pointer;">âœ• Remove</span>
                     </div>
 
                     <!-- METADATA FORM FIELDS -->
@@ -575,10 +554,6 @@
                             <label for="categorySelect">Resource Category *</label>
                             <select id="categorySelect" class="form-control" required>
                                 <option value="">Select Category</option>
-<<<<<<< HEAD
-=======
-                                <option value="Notes">Notes</option>
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                                 <option value="Past Papers">Past Papers</option>
                                 <option value="Books">Books</option>
                                 <option value="PDFs">PDFs</option>
@@ -598,14 +573,10 @@
                         <div class="form-group">
                             <label for="deptSelect">Target Department *</label>
                             <select id="deptSelect" class="form-control" required>
-                                <option value="DS">DS — Data Science</option>
-                                <option value="SE">SE — Software Engineering</option>
-                                <option value="BDA">BDA — Business Data Analytics</option>
-<<<<<<< HEAD
-                                <option value="AC">AC — Applied Computing</option>
-=======
-                                <option value="APC">APC — Applied Computing</option>
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
+                                <option value="DS">DS â€” Data Science</option>
+                                <option value="SE">SE â€” Software Engineering</option>
+                                <option value="BDA">BDA â€” Business Data Analytics</option>
+                                <option value="AC">AC â€” Applied Computing</option>
                             </select>
                         </div>
                     </div>
@@ -638,15 +609,10 @@
         </div>
     </footer>
 
-<<<<<<< HEAD
-=======
-    <script src="js/api-config.js"></script>
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
     <script src="js/config.js"></script>
     <script src="js/main.js"></script>
 
     <script>
-<<<<<<< HEAD
                 (function () {
                     const MAX_FILE_BYTES = 1024 * 1024; // Strictly below 1 MB (1,048,576 bytes)
                     const ALLOWED_EXTENSIONS = ['.pdf', '.docx', '.pptx'];
@@ -726,7 +692,7 @@
                         validatedFile = file;
                         const sizeKb = (file.size / 1024).toFixed(1);
                         if (fileNameDisplay) {
-                            fileNameDisplay.textContent = `Selected: ${file.name} (${sizeKb} KB — Validated)`;
+                            fileNameDisplay.textContent = `Selected: ${file.name} (${sizeKb} KB â€” Validated)`;
                         }
                         if (fileSelectedInfo) {
                             fileSelectedInfo.style.display = 'flex';
@@ -811,9 +777,6 @@
                                     ? APP_CONFIG.API_BASE_URL
 <<<<<<< HEAD
                                     : 'https://localhost:7195';
-=======
-                                    : 'http://localhost:5195';
->>>>>>> 71a9da39de06481d26c30edff9c87f5cf4183284
 
                                 const token = sessionStorage.getItem('campus_bazaar_token') || sessionStorage.getItem('learnhub_token');
                                 const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
@@ -843,7 +806,7 @@
                             } catch (err) {
                                 // Offline UI fallback when backend isn't running locally yet
                                 console.warn('Backend upload endpoint unreachable, recording locally for UI test:', err.message);
-                                alert(`Validated locally! "${title}" (${courseCode} • ${(validatedFile.size / 1024).toFixed(1)} KB) passed all client rules.`);
+                                alert(`Validated locally! "${title}" (${courseCode} â€¢ ${(validatedFile.size / 1024).toFixed(1)} KB) passed all client rules.`);
                                 window.location.href = 'resources.html';
                             } finally {
                                 if (submitBtn) {
@@ -997,7 +960,7 @@
                 validatedFile = file;
                 const sizeKb = (file.size / 1024).toFixed(1);
                 if (fileNameDisplay) {
-                    fileNameDisplay.textContent = `Selected: ${file.name} (${sizeKb} KB — Validated)`;
+                    fileNameDisplay.textContent = `Selected: ${file.name} (${sizeKb} KB â€” Validated)`;
                 }
                 if (fileSelectedInfo) {
                     fileSelectedInfo.style.display = "flex";
@@ -1164,7 +1127,7 @@
 
                         if (!response.ok) {
                             const apiErrors = Array.isArray(result.errors) && result.errors.length > 0
-                                ? `<br>• ${result.errors.join("<br>• ")}`
+                                ? `<br>â€¢ ${result.errors.join("<br>â€¢ ")}`
                                 : "";
                             showAlert(`<strong>Upload Rejected (${response.status}):</strong> ${result.message || "Validation failed."}${apiErrors}`, "error");
                             return;
@@ -1177,7 +1140,7 @@
                             ? mlAnalysis.predicted_departments.join(", ")
                             : department;
 
-                        alert(`Success! "${title}" (${courseCode}) is published and indexed (${chunksCount} AI chunks • Tags: ${predictedTags}).`);
+                        alert(`Success! "${title}" (${courseCode}) is published and indexed (${chunksCount} AI chunks â€¢ Tags: ${predictedTags}).`);
                         window.location.href = "resources.html";
                     } catch (err) {
                         // C# server offline yet: ML & FAISS indexing already succeeded live!

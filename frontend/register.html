@@ -549,10 +549,10 @@
                         <label for="departmentSelect">Department *</label>
                         <select id="departmentSelect" class="form-control" required>
                             <option value="">Select Department</option>
-                            <option value="DS">DS — Data Science</option>
-                            <option value="SE">SE — Software Engineering</option>
-                            <option value="BDA">BDA — Business Data Analytics</option>
-                            <option value="AC">AC — Applied Computing </option>
+                            <option value="DS">DS â€” Data Science</option>
+                            <option value="SE">SE â€” Software Engineering</option>
+                            <option value="BDA">BDA â€” Business Data Analytics</option>
+                            <option value="AC">AC â€” Applied Computing </option>
                         </select>
                     </div>
                 </div>
@@ -575,12 +575,12 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label for="passwordInput">Password (min 8 chars) *</label>
-                        <input type="password" id="passwordInput" class="form-control" placeholder="••••••••" minlength="8" required>
+                        <input type="password" id="passwordInput" class="form-control" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" minlength="8" required>
                     </div>
 
                     <div class="form-group">
                         <label for="confirmPasswordInput">Confirm Password *</label>
-                        <input type="password" id="confirmPasswordInput" class="form-control" placeholder="••••••••" minlength="8" required>
+                        <input type="password" id="confirmPasswordInput" class="form-control" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" minlength="8" required>
                     </div>
                 </div>
 
@@ -700,11 +700,7 @@
                     try {
                         const baseUrl = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.API_BASE_URL)
                             ? APP_CONFIG.API_BASE_URL
-<<<<<<< HEAD
                             : 'https://localhost:7195';
-=======
-                            : 'http://localhost:5195';
->>>>>>> 71a9da39de06481d26c30edff9c87f5cf4183284
 
                         const response = await fetch(`${baseUrl}/api/auth/register`, {
                             method: 'POST',
