@@ -567,7 +567,7 @@
                             <div class="mentor-identity">
                                 <h3>${escapeMentorHtml(m.name)}</h3>
                                 <div class="mentor-role">${escapeMentorHtml(m.designation)}</div>
-                                <span class="mentor-dept-badge">${escapeMentorHtml(m.department)} â€” ${escapeMentorHtml(m.deptFull || m.department)}</span>
+                                <span class="mentor-dept-badge">${escapeMentorHtml(m.department)} Ã¢â‚¬â€ ${escapeMentorHtml(m.deptFull || m.department)}</span>
                             </div>
                         </div>
                         <p class="mentor-bio">${escapeMentorHtml(m.bio)}</p>
@@ -582,7 +582,6 @@
             async function loadMentors() {
                 const baseUrl = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.API_BASE_URL)
                     ? APP_CONFIG.API_BASE_URL
-<<<<<<< HEAD
                     : 'https://localhost:7195';
 
                 try {
@@ -590,7 +589,6 @@
                     if (!res.ok) throw new Error('Faculty endpoint offline');
                     const data = await res.json();
                     const items = Array.isArray(data) ? data : (data.faculty || data.mentors || []);
-=======
                 const grid = document.getElementById("mentorsGrid");
                 if (!grid) return;
 
@@ -609,7 +607,7 @@
                                 <div class="mentor-identity">
                                     <h3>${escapeMentorHtml(m.name)}</h3>
                                     <div class="mentor-role">${escapeMentorHtml(m.designation || "Faculty Mentor")}</div>
-                                    <span class="mentor-dept-badge">${escapeMentorHtml(deptCode)} â€” ${escapeMentorHtml(deptFull)}</span>
+                                    <span class="mentor-dept-badge">${escapeMentorHtml(deptCode)} Ã¢â‚¬â€ ${escapeMentorHtml(deptFull)}</span>
                                 </div>
                             </div>
                             <p class="mentor-bio">${escapeMentorHtml(m.bio || "")}</p>
@@ -630,7 +628,6 @@
                     const items = Array.isArray(payload)
                         ? payload
                         : (payload.data || payload.faculty || payload.mentors || []);
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                     if (items.length > 0) {
                         mentorsList = items;
                     }

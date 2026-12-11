@@ -528,7 +528,7 @@
                     <!-- FILE DROP ZONE -->
 
                     <div class="drop-zone" id="dropZone">
-                        <div class="drop-zone-icon">â†‘</div>
+                        <div class="drop-zone-icon">Ã¢â€ â€˜</div>
                         <div class="drop-zone-text">
                             <h3>Click or Drag &amp; Drop Text-Based Document Here</h3>
                             <p>Allowed: .pdf (text-based), .docx, .pptx &bull; Maximum size: Strictly &lt; 1 MB</p>
@@ -538,7 +538,7 @@
 
                     <div class="file-selected-info" id="fileSelectedInfo">
                         <span id="fileNameDisplay">Selected: notes.pdf</span>
-                        <span id="removeFileBtn" style="cursor: pointer;">âœ• Remove</span>
+                        <span id="removeFileBtn" style="cursor: pointer;">Ã¢Å“â€¢ Remove</span>
                     </div>
 
                     <!-- METADATA FORM FIELDS -->
@@ -573,10 +573,10 @@
                         <div class="form-group">
                             <label for="deptSelect">Target Department *</label>
                             <select id="deptSelect" class="form-control" required>
-                                <option value="DS">DS â€” Data Science</option>
-                                <option value="SE">SE â€” Software Engineering</option>
-                                <option value="BDA">BDA â€” Business Data Analytics</option>
-                                <option value="AC">AC â€” Applied Computing</option>
+                                <option value="DS">DS Ã¢â‚¬â€ Data Science</option>
+                                <option value="SE">SE Ã¢â‚¬â€ Software Engineering</option>
+                                <option value="BDA">BDA Ã¢â‚¬â€ Business Data Analytics</option>
+                                <option value="AC">AC Ã¢â‚¬â€ Applied Computing</option>
                             </select>
                         </div>
                     </div>
@@ -692,7 +692,7 @@
                         validatedFile = file;
                         const sizeKb = (file.size / 1024).toFixed(1);
                         if (fileNameDisplay) {
-                            fileNameDisplay.textContent = `Selected: ${file.name} (${sizeKb} KB â€” Validated)`;
+                            fileNameDisplay.textContent = `Selected: ${file.name} (${sizeKb} KB Ã¢â‚¬â€ Validated)`;
                         }
                         if (fileSelectedInfo) {
                             fileSelectedInfo.style.display = 'flex';
@@ -775,7 +775,6 @@
                             try {
                                 const baseUrl = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.API_BASE_URL)
                                     ? APP_CONFIG.API_BASE_URL
-<<<<<<< HEAD
                                     : 'https://localhost:7195';
 
                                 const token = sessionStorage.getItem('campus_bazaar_token') || sessionStorage.getItem('learnhub_token');
@@ -806,7 +805,7 @@
                             } catch (err) {
                                 // Offline UI fallback when backend isn't running locally yet
                                 console.warn('Backend upload endpoint unreachable, recording locally for UI test:', err.message);
-                                alert(`Validated locally! "${title}" (${courseCode} â€¢ ${(validatedFile.size / 1024).toFixed(1)} KB) passed all client rules.`);
+                                alert(`Validated locally! "${title}" (${courseCode} Ã¢â‚¬Â¢ ${(validatedFile.size / 1024).toFixed(1)} KB) passed all client rules.`);
                                 window.location.href = 'resources.html';
                             } finally {
                                 if (submitBtn) {
@@ -848,7 +847,6 @@
                         });
                     }
                 })();
-=======
         (function () {
             const MAX_FILE_BYTES = 1024 * 1024; // Strictly below 1 MB (1,048,576 bytes)
             const ALLOWED_EXTENSIONS = [".pdf", ".docx", ".pptx"];
@@ -960,7 +958,7 @@
                 validatedFile = file;
                 const sizeKb = (file.size / 1024).toFixed(1);
                 if (fileNameDisplay) {
-                    fileNameDisplay.textContent = `Selected: ${file.name} (${sizeKb} KB â€” Validated)`;
+                    fileNameDisplay.textContent = `Selected: ${file.name} (${sizeKb} KB Ã¢â‚¬â€ Validated)`;
                 }
                 if (fileSelectedInfo) {
                     fileSelectedInfo.style.display = "flex";
@@ -1127,7 +1125,7 @@
 
                         if (!response.ok) {
                             const apiErrors = Array.isArray(result.errors) && result.errors.length > 0
-                                ? `<br>â€¢ ${result.errors.join("<br>â€¢ ")}`
+                                ? `<br>Ã¢â‚¬Â¢ ${result.errors.join("<br>Ã¢â‚¬Â¢ ")}`
                                 : "";
                             showAlert(`<strong>Upload Rejected (${response.status}):</strong> ${result.message || "Validation failed."}${apiErrors}`, "error");
                             return;
@@ -1140,7 +1138,7 @@
                             ? mlAnalysis.predicted_departments.join(", ")
                             : department;
 
-                        alert(`Success! "${title}" (${courseCode}) is published and indexed (${chunksCount} AI chunks â€¢ Tags: ${predictedTags}).`);
+                        alert(`Success! "${title}" (${courseCode}) is published and indexed (${chunksCount} AI chunks Ã¢â‚¬Â¢ Tags: ${predictedTags}).`);
                         window.location.href = "resources.html";
                     } catch (err) {
                         // C# server offline yet: ML & FAISS indexing already succeeded live!
@@ -1194,7 +1192,6 @@
                 });
             }
         })();
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
     </script>
 </body>
 </html>

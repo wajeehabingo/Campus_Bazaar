@@ -635,7 +635,7 @@
                             <span id="profileEmail">Email: student@university.edu</span>
                         </div>
                         <div class="profile-badges">
-                            <span class="pill-yellow" id="profileDeptBadge">DS â€” Data Science</span>
+                            <span class="pill-yellow" id="profileDeptBadge">DS Ã¢â‚¬â€ Data Science</span>
                             <span class="pill-blue">Verified Student Account</span>
                         </div>
                     </div>
@@ -802,7 +802,7 @@
                         if (profileFullName) profileFullName.textContent = name;
                         if (profileRegNo) profileRegNo.textContent = `Reg No: ${userData.regNo || '2023-BS-DS-01'}`;
                         if (profileEmail) profileEmail.textContent = `Email: ${userData.email || 'student@university.edu'}`;
-                        if (profileDeptBadge) profileDeptBadge.textContent = `${dept} â€” ${deptFull}`;
+                        if (profileDeptBadge) profileDeptBadge.textContent = `${dept} Ã¢â‚¬â€ ${deptFull}`;
 
                         if (userData.avatar) {
                             if (navAvatar) navAvatar.setAttribute('src', userData.avatar);
@@ -935,7 +935,6 @@
 
                         const baseUrl = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.API_BASE_URL)
                             ? APP_CONFIG.API_BASE_URL
-<<<<<<< HEAD
                             : 'https://localhost:7195';
 
                         try {
@@ -959,7 +958,6 @@
 
                     loadProfileAnalytics();
                 })();
-=======
         (function () {
             const MAIN_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.MAIN_API_URL)
                 ? API_CONFIG.MAIN_API_URL
@@ -1038,7 +1036,7 @@
                 if (profileFullName) profileFullName.textContent = name;
                 if (profileRegNo) profileRegNo.textContent = `Reg No: ${userData.registrationNumber || userData.regNo || "2023-BS-DS-01"}`;
                 if (profileEmail) profileEmail.textContent = `Email: ${userData.email || "student@university.edu"}`;
-                if (profileDeptBadge) profileDeptBadge.textContent = `${dept} â€” ${deptFull}`;
+                if (profileDeptBadge) profileDeptBadge.textContent = `${dept} Ã¢â‚¬â€ ${deptFull}`;
 
                 if (userData.avatar) {
                     if (navAvatar) navAvatar.setAttribute("src", userData.avatar);
@@ -1191,7 +1189,6 @@
 
             loadProfileAnalytics();
         })();
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
     </script>
 </body>
 </html>
