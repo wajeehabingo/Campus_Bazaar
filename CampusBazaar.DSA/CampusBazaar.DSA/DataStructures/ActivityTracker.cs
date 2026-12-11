@@ -20,12 +20,35 @@ namespace CampusBazaar.DSA.DataStructures
             _maxRecentViews = maxRecentViews;
         }
 
+<<<<<<< HEAD
+        // FIFO queue with deduplication by Id: re-viewed item moves to newest position
+=======
         // FIFO queue: oldest view is dequeued if capacity is exceeded
+>>>>>>> e32507a1925bc978590078e707f300e0af8b8793
         public void RecordView(ResourceItem item)
         {
             ArgumentNullException.ThrowIfNull(item);
 
+<<<<<<< HEAD
+            var remaining = new List<ResourceItem>(_recentViews.Count);
+            foreach (var existing in _recentViews)
+            {
+                if (existing.Id != item.Id)
+                {
+                    remaining.Add(existing);
+                }
+            }
+
+            _recentViews.Clear();
+            foreach (var existing in remaining)
+            {
+                _recentViews.Enqueue(existing);
+            }
+
+            while (_recentViews.Count >= _maxRecentViews)
+=======
             if (_recentViews.Count >= _maxRecentViews)
+>>>>>>> e32507a1925bc978590078e707f300e0af8b8793
             {
                 _recentViews.Dequeue();
             }

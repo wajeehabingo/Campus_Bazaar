@@ -1,30 +1,18 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace CampusBazaar.DSA.DataStructures
 {
     public class TrieNode
     {
-        // Maps each character to its next TrieNode
-        public Dictionary<char, TrieNode> Children { get; set; }
-
-        // True if a complete word/token ends at this node
+        public Dictionary<char, TrieNode> Children { get; set; } = new();
+        public List<int> ResourceIds { get; set; } = new();
         public bool IsEndOfWord { get; set; }
-
-        // Stores IDs of ResourceItem objects that match this word/prefix
-        public HashSet<int> ResourceIds { get; set; }
-
-        public TrieNode()
-        {
-            Children = new Dictionary<char, TrieNode>();
-            IsEndOfWord = false;
-            ResourceIds = new HashSet<int>();
-        }
     }
 
     public class Trie
     {
-        private readonly TrieNode _root;
+        private TrieNode _root;
 
         public Trie()
         {
@@ -37,32 +25,41 @@ namespace CampusBazaar.DSA.DataStructures
             if (string.IsNullOrWhiteSpace(word))
                 return;
 
+            _root ??= new TrieNode();
             string normalized = word.ToLowerInvariant().Trim();
             TrieNode current = _root;
 
             foreach (char ch in normalized)
             {
+                current.Children ??= new Dictionary<char, TrieNode>();
+                current.ResourceIds ??= new List<int>();
+
                 if (!current.Children.ContainsKey(ch))
                 {
                     current.Children[ch] = new TrieNode();
                 }
 
                 current = current.Children[ch];
-                // Storing resourceId along the path also helps collect matching IDs later
-                current.ResourceIds.Add(resourceId);
+                current.ResourceIds ??= new List<int>();
+
+                if (!current.ResourceIds.Contains(resourceId))
+                {
+                    current.ResourceIds.Add(resourceId);
+                }
             }
 
             current.IsEndOfWord = true;
         }
 
         // Splits a title/phrase into searchable words and inserts each one
-        public void IndexTitle(string title, int resourceId)
+        public void InsertPhrase(string phrase, int resourceId)
         {
-            if (string.IsNullOrWhiteSpace(title))
+            if (string.IsNullOrWhiteSpace(phrase))
                 return;
 
-            char[] delimiters = { ' ', '-', '_', '/', '\\', ',', '.', ':', ';', '(', ')', '[', ']' };
-            string[] tokens = title.Split(delimiters, StringSplitOptions.RemoveEmptyEntries);
+            string[] tokens = phrase.Split(
+                new[] { ' ', '-', '_', '/', '\\', '.', ',', ':', ';', '(', ')', '[', ']' },
+                StringSplitOptions.RemoveEmptyEntries);
 
             foreach (string token in tokens)
             {
@@ -70,9 +67,10 @@ namespace CampusBazaar.DSA.DataStructures
             }
         }
 
-        // Helper check to verify if a full word was inserted
-        public bool ContainsWord(string word)
+        // Indexes a full resource title into the Trie
+        public void IndexTitle(string title, int resourceId)
         {
+            InsertPhrase(title, resourceId);
             if (string.IsNullOrWhiteSpace(word))
                 return false;
 
@@ -91,19 +89,21 @@ namespace CampusBazaar.DSA.DataStructures
             return current.IsEndOfWord;
         }
 
-        // Returns all ResourceItem IDs whose indexed words start with the given prefix
+        // Returns matching resource IDs for a given prefix
         public List<int> SearchPrefix(string prefix)
         {
-            List<int> results = new List<int>();
-
-            if (string.IsNullOrWhiteSpace(prefix))
-                return results;
+            if (string.IsNullOrWhiteSpace(prefix) || _root == null)
+                return new List<int>();
 
             string normalized = prefix.ToLowerInvariant().Trim();
             TrieNode current = _root;
 
             foreach (char ch in normalized)
             {
+                if (current.Children == null || !current.Children.ContainsKey(ch))
+                    return new List<int>();
+
+                current = current.Children[ch];
                 if (!current.Children.TryGetValue(ch, out TrieNode? nextNode))
                 {
                     return results;
@@ -111,8 +111,9 @@ namespace CampusBazaar.DSA.DataStructures
                 current = nextNode;
             }
 
-            results.AddRange(current.ResourceIds);
-            return results;
+            return current.ResourceIds != null
+                ? new List<int>(current.ResourceIds)
+                : new List<int>();
         }
     }
 }
