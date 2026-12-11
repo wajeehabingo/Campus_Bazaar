@@ -851,7 +851,7 @@
                     <img id="mainAvatar" src="assets/male.jpg" alt="Assigned Avatar" class="main-avatar">
                     <div class="welcome-text">
                         <h1>Welcome back, <span id="displayName">Student</span>!</h1>
-                        <p id="displayDetail">Department: DS Ã¢â‚¬â€ Data Science</p>
+                        <p id="displayDetail">Department: DS ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Data Science</p>
                         <div class="badge-row">
                             <span id="displayRole" class="badge-role">STUDENT</span>
                             <span id="displayDeptBadge" class="badge-dept">Dept: DS</span>
@@ -877,8 +877,8 @@
                     </span>
                     <span id="dbHealthPill" class="health-pill">
                         <span class="health-dot"></span>
-                        <span id="dbHealthText">Database: Checking...</span>
-            <!-- DIAGNOSTIC HEALTH CHECK BAR -->
+                                            </span>
+
 
             <div class="health-bar">
                 <span class="health-label">System Connectivity:</span>
@@ -1264,8 +1264,8 @@
                         if (displayDeptBadge) displayDeptBadge.textContent = `Dept: ${deptCode}`;
                         if (displayDetail) {
                             displayDetail.textContent = userData.regNo
-                                ? `Reg No: ${userData.regNo} Ã¢â‚¬Â¢ ${deptCode} (${deptFull})`
-                                : `Department: ${deptCode} Ã¢â‚¬â€ ${deptFull}`;
+                                ? `Reg No: ${userData.regNo} ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ ${deptCode} (${deptFull})`
+                                : `Department: ${deptCode} ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${deptFull}`;
                         }
 
                         if (userData.department) {
@@ -1285,7 +1285,6 @@
                     checkSystemHealth();
                     loadAnnouncements(activeDept);
                     loadDashboardSummary();
-                })();
     <script src="js/api-config.js"></script>
     <script src="js/config.js"></script>
     <script src="js/main.js"></script>
@@ -1516,8 +1515,8 @@
                 const regNo = userData.registrationNumber || userData.regNo;
                 if (displayDetail) {
                     displayDetail.textContent = regNo
-                        ? `Reg No: ${regNo} Ã¢â‚¬Â¢ ${deptCode} (${deptFull})`
-                        : `Department: ${deptCode} Ã¢â‚¬â€ ${deptFull}`;
+                        ? `Reg No: ${regNo} ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ ${deptCode} (${deptFull})`
+                        : `Department: ${deptCode} ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${deptFull}`;
                 }
 
                 if (userData.departmentCode || userData.department) {
