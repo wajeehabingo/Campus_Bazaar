@@ -9,11 +9,6 @@ const API_CONFIG = {
   ADMIN_USER_KEY: "cb_admin_user",
 };
 
-const APP_CONFIG = {
-  API_BASE_URL: API_CONFIG.MAIN_API_URL,
-  ML_API_URL: API_CONFIG.ML_API_URL,
-};
-
 const DEPARTMENTS = [
   { code: "DS", name: "Data Science" },
   { code: "SE", name: "Software Engineering" },

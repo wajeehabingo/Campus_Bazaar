@@ -96,20 +96,20 @@
             gap: 24px;
         }
 
-            .nav-links a {
-                font-size: 14px;
-                font-weight: 700;
-                color: #d6e0e9;
-                padding: 6px 0;
-                border-bottom: 2px solid transparent;
-                transition: color 0.2s, border-color 0.2s;
-            }
+        .nav-links a {
+            font-size: 14px;
+            font-weight: 700;
+            color: #d6e0e9;
+            padding: 6px 0;
+            border-bottom: 2px solid transparent;
+            transition: color 0.2s, border-color 0.2s;
+        }
 
-                .nav-links a:hover,
-                .nav-links a.active-link {
-                    color: var(--yellow);
-                    border-bottom-color: var(--yellow);
-                }
+        .nav-links a:hover,
+        .nav-links a.active-link {
+            color: var(--yellow);
+            border-bottom-color: var(--yellow);
+        }
 
         .admin-profile-pill {
             display: flex;
@@ -137,9 +137,9 @@
             cursor: pointer;
         }
 
-            .btn-logout:hover {
-                background: var(--yellow-hover);
-            }
+        .btn-logout:hover {
+            background: var(--yellow-hover);
+        }
 
         /* MAIN CONTENT */
 
@@ -152,17 +152,17 @@
             margin-bottom: 26px;
         }
 
-            .page-header h1 {
-                font-size: 25px;
-                font-weight: 800;
-                color: var(--blue);
-                margin-bottom: 6px;
-            }
+        .page-header h1 {
+            font-size: 25px;
+            font-weight: 800;
+            color: var(--blue);
+            margin-bottom: 6px;
+        }
 
-            .page-header p {
-                font-size: 14px;
-                color: var(--muted);
-            }
+        .page-header p {
+            font-size: 14px;
+            color: var(--muted);
+        }
 
         .section-card {
             background: var(--white);
@@ -184,23 +184,23 @@
             border-bottom: 1px solid var(--border);
         }
 
-            .card-top h2 {
-                font-size: 18px;
-                font-weight: 800;
-                color: var(--blue);
-                display: flex;
-                align-items: center;
-                gap: 10px;
-            }
+        .card-top h2 {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--blue);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
 
-                .card-top h2::before {
-                    content: "";
-                    display: inline-block;
-                    width: 4px;
-                    height: 18px;
-                    background: var(--yellow);
-                    border-radius: 2px;
-                }
+        .card-top h2::before {
+            content: "";
+            display: inline-block;
+            width: 4px;
+            height: 18px;
+            background: var(--yellow);
+            border-radius: 2px;
+        }
 
         .filters-row {
             display: flex;
@@ -208,21 +208,21 @@
             flex-wrap: wrap;
         }
 
-            .filters-row input,
-            .filters-row select {
-                height: 38px;
-                border: 1px solid var(--border);
-                border-radius: 8px;
-                padding: 0 12px;
-                font-size: 13px;
-                background: var(--white);
-                outline: none;
-            }
+        .filters-row input,
+        .filters-row select {
+            height: 38px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0 12px;
+            font-size: 13px;
+            background: var(--white);
+            outline: none;
+        }
 
-                .filters-row input:focus,
-                .filters-row select:focus {
-                    border-color: var(--blue);
-                }
+        .filters-row input:focus,
+        .filters-row select:focus {
+            border-color: var(--blue);
+        }
 
         .table-wrap {
             overflow-x: auto;
@@ -234,25 +234,25 @@
             font-size: 13px;
         }
 
-            .data-table th {
-                text-align: left;
-                padding: 13px 14px;
-                background: var(--grey);
-                color: var(--blue);
-                font-weight: 800;
-                border-bottom: 2px solid var(--border);
-                white-space: nowrap;
-            }
+        .data-table th {
+            text-align: left;
+            padding: 13px 14px;
+            background: var(--grey);
+            color: var(--blue);
+            font-weight: 800;
+            border-bottom: 2px solid var(--border);
+            white-space: nowrap;
+        }
 
-            .data-table td {
-                padding: 14px;
-                border-bottom: 1px solid var(--border);
-                vertical-align: middle;
-            }
+        .data-table td {
+            padding: 14px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
 
-            .data-table tr:last-child td {
-                border-bottom: none;
-            }
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
 
         .dept-pill {
             display: inline-block;
@@ -305,9 +305,9 @@
             transition: opacity 0.2s;
         }
 
-            .btn-sm:hover {
-                opacity: 0.88;
-            }
+        .btn-sm:hover {
+            opacity: 0.88;
+        }
 
         .btn-dismiss {
             background: var(--blue-light);
@@ -669,9 +669,12 @@
                 })();
 =======
     <script src="js/api-config.js"></script>
-    <script src="js/config.js"></script>
     <script>
         (function () {
+            if (typeof enforcePortalPort === "function") {
+                enforcePortalPort("admin");
+            }
+
             const adminSession = JSON.parse(sessionStorage.getItem("cb_admin_session") || "null");
             if (!adminSession) {
                 window.location.href = "admin-login.html";
@@ -682,7 +685,7 @@
 
             const MAIN_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.MAIN_API_URL)
                 ? API_CONFIG.MAIN_API_URL
-                : ((typeof APP_CONFIG !== "undefined" && APP_CONFIG.API_BASE_URL) ? APP_CONFIG.API_BASE_URL : "http://localhost:5000");
+                : "http://localhost:5195";
 
             function normDept(code) {
                 const upper = String(code || "").trim().toUpperCase();
@@ -737,11 +740,15 @@
                 { id: 6, title: "Inferential Statistics & Probability Quiz Bank", courseCode: "DS-208", department: "DS", fileType: "pdf", sizeKb: 195, uploader: "Wajeeha (2025-DS-04)" }
             ];
 
-            function getAuthHeaders() {
-                const token = localStorage.getItem("cb_token") || sessionStorage.getItem("campus_bazaar_token");
-                const headers = { "Content-Type": "application/json" };
-                if (token) headers["Authorization"] = `Bearer ${token}`;
-                return headers;
+            function buildHeaders() {
+                if (typeof getAuthHeaders === "function") {
+                    return getAuthHeaders({ "Content-Type": "application/json" });
+                }
+                const token = localStorage.getItem("cb_admin_token") || localStorage.getItem("cb_token");
+                return {
+                    "Content-Type": "application/json",
+                    ...(token ? { Authorization: `Bearer ${token}` } : {})
+                };
             }
 
             function escapeHtml(text) {
@@ -796,7 +803,7 @@
                         try {
                             await fetch(`${MAIN_API_BASE}/api/admin/reports/${repId}/dismiss`, {
                                 method: "POST",
-                                headers: getAuthHeaders()
+                                headers: buildHeaders()
                             });
                         } catch (e) {}
                         flaggedReports = flaggedReports.filter(item => (item.reportId || item.id) !== repId);
@@ -812,7 +819,7 @@
                         try {
                             await fetch(`${MAIN_API_BASE}/api/admin/resources/${resId}`, {
                                 method: "DELETE",
-                                headers: getAuthHeaders()
+                                headers: buildHeaders()
                             });
                         } catch (e) {}
                         flaggedReports = flaggedReports.filter(item => (item.reportId || item.id) !== repId);
@@ -870,7 +877,7 @@
                         try {
                             await fetch(`${MAIN_API_BASE}/api/admin/resources/${fileId}`, {
                                 method: "DELETE",
-                                headers: getAuthHeaders()
+                                headers: buildHeaders()
                             });
                         } catch (e) {}
                         verifiedFiles = verifiedFiles.filter(item => item.id !== fileId);
@@ -880,7 +887,7 @@
             }
 
             async function loadModerationData() {
-                const headers = getAuthHeaders();
+                const headers = buildHeaders();
 
                 try {
                     const res = await fetch(`${MAIN_API_BASE}/api/admin/reports`, { headers });
@@ -919,9 +926,12 @@
 
             document.getElementById("adminLogoutBtn").addEventListener("click", function () {
                 sessionStorage.removeItem("cb_admin_session");
-                sessionStorage.removeItem("campus_bazaar_token");
-                localStorage.removeItem("cb_token");
-                localStorage.removeItem("cb_user");
+                if (typeof clearAuthSession === "function") {
+                    clearAuthSession();
+                } else {
+                    localStorage.removeItem("cb_admin_token");
+                    localStorage.removeItem("cb_admin_user");
+                }
                 window.location.href = "admin-login.html";
             });
 

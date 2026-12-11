@@ -96,20 +96,20 @@
             gap: 24px;
         }
 
-            .nav-links a {
-                font-size: 14px;
-                font-weight: 700;
-                color: #d6e0e9;
-                padding: 6px 0;
-                border-bottom: 2px solid transparent;
-                transition: color 0.2s, border-color 0.2s;
-            }
+        .nav-links a {
+            font-size: 14px;
+            font-weight: 700;
+            color: #d6e0e9;
+            padding: 6px 0;
+            border-bottom: 2px solid transparent;
+            transition: color 0.2s, border-color 0.2s;
+        }
 
-                .nav-links a:hover,
-                .nav-links a.active-link {
-                    color: var(--yellow);
-                    border-bottom-color: var(--yellow);
-                }
+        .nav-links a:hover,
+        .nav-links a.active-link {
+            color: var(--yellow);
+            border-bottom-color: var(--yellow);
+        }
 
         .admin-profile-pill {
             display: flex;
@@ -137,9 +137,9 @@
             cursor: pointer;
         }
 
-            .btn-logout:hover {
-                background: var(--yellow-hover);
-            }
+        .btn-logout:hover {
+            background: var(--yellow-hover);
+        }
 
         /* MAIN CONTENT */
 
@@ -152,17 +152,17 @@
             margin-bottom: 26px;
         }
 
-            .page-header h1 {
-                font-size: 25px;
-                font-weight: 800;
-                color: var(--blue);
-                margin-bottom: 6px;
-            }
+        .page-header h1 {
+            font-size: 25px;
+            font-weight: 800;
+            color: var(--blue);
+            margin-bottom: 6px;
+        }
 
-            .page-header p {
-                font-size: 14px;
-                color: var(--muted);
-            }
+        .page-header p {
+            font-size: 14px;
+            color: var(--muted);
+        }
 
         .announce-grid {
             display: grid;
@@ -190,54 +190,54 @@
             border-bottom: 1px solid var(--border);
         }
 
-            .card-top h2 {
-                font-size: 18px;
-                font-weight: 800;
-                color: var(--blue);
-                display: flex;
-                align-items: center;
-                gap: 10px;
-            }
+        .card-top h2 {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--blue);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
 
-                .card-top h2::before {
-                    content: "";
-                    display: inline-block;
-                    width: 4px;
-                    height: 18px;
-                    background: var(--yellow);
-                    border-radius: 2px;
-                }
+        .card-top h2::before {
+            content: "";
+            display: inline-block;
+            width: 4px;
+            height: 18px;
+            background: var(--yellow);
+            border-radius: 2px;
+        }
 
         .form-group {
             margin-bottom: 16px;
         }
 
-            .form-group label {
-                display: block;
-                font-size: 13px;
-                font-weight: 700;
-                color: var(--blue);
-                margin-bottom: 7px;
-            }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--blue);
+            margin-bottom: 7px;
+        }
 
-            .form-group input,
-            .form-group select,
-            .form-group textarea {
-                width: 100%;
-                border: 1px solid var(--border);
-                border-radius: 9px;
-                padding: 11px 13px;
-                font-size: 13px;
-                outline: none;
-                background: var(--white);
-                transition: border-color 0.2s;
-            }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 11px 13px;
+            font-size: 13px;
+            outline: none;
+            background: var(--white);
+            transition: border-color 0.2s;
+        }
 
-                .form-group input:focus,
-                .form-group select:focus,
-                .form-group textarea:focus {
-                    border-color: var(--blue);
-                }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--blue);
+        }
 
         .btn-publish {
             width: 100%;
@@ -252,9 +252,9 @@
             transition: background 0.2s;
         }
 
-            .btn-publish:hover {
-                background: var(--yellow-hover);
-            }
+        .btn-publish:hover {
+            background: var(--yellow-hover);
+        }
 
         .filter-select {
             height: 36px;
@@ -290,11 +290,11 @@
             margin-bottom: 8px;
         }
 
-            .announce-item-top h3 {
-                font-size: 15px;
-                font-weight: 800;
-                color: var(--blue);
-            }
+        .announce-item-top h3 {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--blue);
+        }
 
         .dept-pill {
             display: inline-block;
@@ -331,9 +331,9 @@
             cursor: pointer;
         }
 
-            .btn-delete-notice:hover {
-                text-decoration: underline;
-            }
+        .btn-delete-notice:hover {
+            text-decoration: underline;
+        }
 
         .empty-state {
             text-align: center;
@@ -393,11 +393,7 @@
 
             <div class="page-header">
                 <h1>Department Announcements</h1>
-<<<<<<< HEAD
-                <p>Publish official academic notices, midterm repository updates, and policy reminders across DS, SE, BDA, and AC.</p>
-=======
                 <p>Publish official academic notices, midterm repository updates, and policy reminders across DS, SE, BDA, and APC.</p>
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
             </div>
 
             <div class="announce-grid">
@@ -418,19 +414,11 @@
                         <div class="form-group">
                             <label for="announceDept">Target Department</label>
                             <select id="announceDept">
-<<<<<<< HEAD
-                                <option value="ALL">All Departments (DS, SE, BDA, AC)</option>
-                                <option value="DS">DS — Data Science</option>
-                                <option value="SE">SE — Software Engineering</option>
-                                <option value="BDA">BDA — Business Data Analytics</option>
-                                <option value="AC">AC — Applied Computing</option>
-=======
                                 <option value="ALL">All Departments (DS, SE, BDA, APC)</option>
                                 <option value="DS">DS — Data Science</option>
                                 <option value="SE">SE — Software Engineering</option>
                                 <option value="BDA">BDA — Business Data Analytics</option>
                                 <option value="APC">APC — Applied Computing</option>
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                             </select>
                         </div>
 
@@ -454,11 +442,7 @@
                             <option value="DS">DS</option>
                             <option value="SE">SE</option>
                             <option value="BDA">BDA</option>
-<<<<<<< HEAD
-                            <option value="AC">AC</option>
-=======
                             <option value="APC">APC</option>
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                         </select>
                     </div>
 
@@ -474,30 +458,13 @@
         &copy; 2026 Campus Bazaar Administrative Console. Built for the Institute of Data Science.
     </footer>
 
-<<<<<<< HEAD
-    <script src="js/config.js"></script>
+    <script src="js/api-config.js"></script>
     <script>
         (function () {
-            const adminSession = JSON.parse(sessionStorage.getItem('cb_admin_session') || 'null');
-            if (!adminSession) {
-                window.location.href = 'admin-login.html';
-                return;
+            if (typeof enforcePortalPort === "function") {
+                enforcePortalPort("admin");
             }
 
-            document.getElementById('navAdminId').textContent = adminSession.adminId;
-
-            const baseUrl = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.API_BASE_URL)
-                ? APP_CONFIG.API_BASE_URL
-<<<<<<< HEAD
-                : 'https://localhost:7195';
-=======
-                : 'http://localhost:5195';
->>>>>>> 71a9da39de06481d26c30edff9c87f5cf4183284
-=======
-    <script src="js/api-config.js"></script>
-    <script src="js/config.js"></script>
-    <script>
-        (function () {
             const adminSession = JSON.parse(sessionStorage.getItem("cb_admin_session") || "null");
             if (!adminSession) {
                 window.location.href = "admin-login.html";
@@ -508,13 +475,12 @@
 
             const MAIN_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.MAIN_API_URL)
                 ? API_CONFIG.MAIN_API_URL
-                : ((typeof APP_CONFIG !== "undefined" && APP_CONFIG.API_BASE_URL) ? APP_CONFIG.API_BASE_URL : "http://localhost:5000");
+                : "http://localhost:5195";
 
             function normDept(code) {
                 const upper = String(code || "").trim().toUpperCase();
                 return upper === "APC" ? "APC" : upper;
             }
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
 
             const defaultAnnouncements = [
                 {
@@ -540,46 +506,26 @@
                 }
             ];
 
-<<<<<<< HEAD
-            let announcements = JSON.parse(localStorage.getItem('cb_admin_announcements') || 'null') || defaultAnnouncements;
-
-            function getAuthHeaders() {
-                const token = sessionStorage.getItem('campus_bazaar_token');
-                const headers = { 'Content-Type': 'application/json' };
-                if (token) headers['Authorization'] = `Bearer ${token}`;
-=======
             let announcements = JSON.parse(localStorage.getItem("cb_admin_announcements") || "null") || defaultAnnouncements;
 
-            function getAuthHeaders() {
-                const token = localStorage.getItem("cb_token") || sessionStorage.getItem("campus_bazaar_token");
-                const headers = { "Content-Type": "application/json" };
-                if (token) headers["Authorization"] = `Bearer ${token}`;
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
-                return headers;
+            function buildHeaders() {
+                if (typeof getAuthHeaders === "function") {
+                    return getAuthHeaders({ "Content-Type": "application/json" });
+                }
+                const token = localStorage.getItem("cb_admin_token") || localStorage.getItem("cb_token");
+                return {
+                    "Content-Type": "application/json",
+                    ...(token ? { Authorization: `Bearer ${token}` } : {})
+                };
             }
 
             function escapeHtml(text) {
-<<<<<<< HEAD
-                const div = document.createElement('div');
-                div.textContent = String(text || '');
-=======
                 const div = document.createElement("div");
                 div.textContent = String(text || "");
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                 return div.innerHTML;
             }
 
             function renderAnnouncements() {
-<<<<<<< HEAD
-                const list = document.getElementById('announcementsList');
-                const filterEl = document.getElementById('noticeDeptFilter');
-                const dept = filterEl ? String(filterEl["value"] || 'all') : 'all';
-                if (!list) return;
-
-                const filtered = dept === 'all'
-                    ? announcements
-                    : announcements.filter(a => a.department === dept);
-=======
                 const list = document.getElementById("announcementsList");
                 const filterEl = document.getElementById("noticeDeptFilter");
                 const dept = filterEl ? String(filterEl.value || "all") : "all";
@@ -589,35 +535,12 @@
                 const filtered = normalizedFilter === "all"
                     ? announcements
                     : announcements.filter(a => normDept(a.department || a.targetDepartment) === normalizedFilter);
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
 
                 if (filtered.length === 0) {
                     list.innerHTML = `<div class="empty-state">No announcements found for this filter.</div>`;
                     return;
                 }
 
-<<<<<<< HEAD
-                list.innerHTML = filtered.map(a => `
-                    <div class="announce-item">
-                        <div class="announce-item-top">
-                            <h3>${escapeHtml(a.title)}</h3>
-                            <span class="dept-pill">${escapeHtml(a.department)}</span>
-                        </div>
-                        <p>${escapeHtml(a.body)}</p>
-                        <div class="announce-item-footer">
-                            <span>Published on ${escapeHtml(a.date)}</span>
-                            <button type="button" class="btn-delete-notice" data-del-notice="${a.id}">Delete Notice</button>
-                        </div>
-                    </div>
-                `).join('');
-
-                list.querySelectorAll('[data-del-notice]').forEach(btn => {
-                    btn.addEventListener('click', async function () {
-                        const noticeId = Number(btn.getAttribute('data-del-notice'));
-                        try {
-                            await fetch(`${baseUrl}/api/admin/announcements/${noticeId}`, {
-                                method: 'DELETE',
-=======
                 list.innerHTML = filtered.map(a => {
                     const deptBadge = normDept(a.department || a.targetDepartment || "ALL");
                     const content = a.body || a.message || "";
@@ -643,42 +566,21 @@
                         try {
                             await fetch(`${MAIN_API_BASE}/api/admin/announcements/${noticeId}`, {
                                 method: "DELETE",
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
-                                headers: getAuthHeaders()
+                                headers: buildHeaders()
                             });
                         } catch (e) {}
 
                         announcements = announcements.filter(item => item.id !== noticeId);
-<<<<<<< HEAD
-                        localStorage.setItem('cb_admin_announcements', JSON.stringify(announcements));
-=======
                         localStorage.setItem("cb_admin_announcements", JSON.stringify(announcements));
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                         renderAnnouncements();
                     });
                 });
             }
 
-<<<<<<< HEAD
-            const announceForm = document.getElementById('announceForm');
-            if (announceForm) {
-                announceForm.addEventListener('submit', async function (e) {
-                    e.preventDefault();
-                    const titleEl = document.getElementById('announceTitle');
-                    const deptEl = document.getElementById('announceDept');
-                    const bodyEl = document.getElementById('announceBody');
-
-                    const title = String((titleEl && titleEl["value"]) || '').trim();
-                    const department = deptEl ? String(deptEl["value"] || 'ALL') : 'ALL';
-                    const body = String((bodyEl && bodyEl["value"]) || '').trim();
-                    if (!title || !body) return;
-
-                    const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-=======
             async function loadAnnouncements() {
                 try {
                     const res = await fetch(`${MAIN_API_BASE}/api/admin/announcements`, {
-                        headers: getAuthHeaders()
+                        headers: buildHeaders()
                     });
                     if (res.ok) {
                         const payload = await res.json();
@@ -710,7 +612,6 @@
                     if (!title || !body) return;
 
                     const today = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                     const newNotice = {
                         id: Date.now(),
                         title: title,
@@ -720,37 +621,9 @@
                     };
 
                     try {
-<<<<<<< HEAD
-                        await fetch(`${baseUrl}/api/admin/announcements`, {
-                            method: 'POST',
-                            headers: getAuthHeaders(),
-                            body: JSON.stringify(newNotice)
-                        });
-                    } catch (err) {}
-
-                    announcements.unshift(newNotice);
-                    localStorage.setItem('cb_admin_announcements', JSON.stringify(announcements));
-
-                    if (titleEl) titleEl["value"] = '';
-                    if (bodyEl) bodyEl["value"] = '';
-                    renderAnnouncements();
-                    alert('Announcement published successfully.');
-                });
-            }
-
-            document.getElementById('noticeDeptFilter').addEventListener('change', renderAnnouncements);
-
-            document.getElementById('adminLogoutBtn').addEventListener('click', function () {
-                sessionStorage.removeItem('cb_admin_session');
-                sessionStorage.removeItem('campus_bazaar_token');
-                window.location.href = 'admin-login.html';
-            });
-
-            renderAnnouncements();
-=======
                         const res = await fetch(`${MAIN_API_BASE}/api/admin/announcements`, {
                             method: "POST",
-                            headers: getAuthHeaders(),
+                            headers: buildHeaders(),
                             body: JSON.stringify({
                                 title: title,
                                 department: department,
@@ -782,14 +655,16 @@
 
             document.getElementById("adminLogoutBtn").addEventListener("click", function () {
                 sessionStorage.removeItem("cb_admin_session");
-                sessionStorage.removeItem("campus_bazaar_token");
-                localStorage.removeItem("cb_token");
-                localStorage.removeItem("cb_user");
+                if (typeof clearAuthSession === "function") {
+                    clearAuthSession();
+                } else {
+                    localStorage.removeItem("cb_admin_token");
+                    localStorage.removeItem("cb_admin_user");
+                }
                 window.location.href = "admin-login.html";
             });
 
             loadAnnouncements();
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
         })();
     </script>
 </body>
