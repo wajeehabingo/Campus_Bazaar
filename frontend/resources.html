@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -596,6 +596,9 @@
             }
         }
     </style>
+<style id="cb-hide-ds-core-badges">
+  .resource-card .card-badges { display: none !important; }
+</style>
 </head>
 <body>
 
@@ -794,7 +797,7 @@
                                             <img src="${escapeResHtml(avatarSrc)}" alt="Uploader" class="uploader-avatar">
                                             <span>Uploaded ${escapeResHtml(dateLabel)}</span>
                                         </div>
-                                        <a href="resource-details.html?id=${encodeURIComponent(item.id)}" class="btn-download">View Resource</a>
+                                        <a href="resource-details.html?id=${encodeURIComponent((item.id ?? item.Id ?? item.resourceId ?? item.ResourceId ?? ""))}" class="btn-download">View Resource</a>
                                     </div>
                                 </article>
                             `;
@@ -1119,7 +1122,7 @@
                                     <img src="${escapeResHtml(avatarSrc)}" alt="Uploader" class="uploader-avatar">
                                     <span>Uploaded ${escapeResHtml(dateLabel)}</span>
                                 </div>
-                                <a href="resource-details.html?id=${encodeURIComponent(item.id)}" class="btn-download">View Resource</a>
+                                <a href="resource-details.html?id=${encodeURIComponent((item.id ?? item.Id ?? item.resourceId ?? item.ResourceId ?? ""))}" class="btn-download">View Resource</a>
                             </div>
                         </article>
                     `;
@@ -1127,39 +1130,77 @@
             }
 
             function applyLocalFilterAndSort(sourceList) {
-                const query = searchInput ? String(searchInput.value || "").trim().toLowerCase() : "";
-                const dept = deptFilter ? String(deptFilter.value || "all") : "all";
-                const type = typeFilter ? String(typeFilter.value || "all").toLowerCase() : "all";
-                const sortBy = sortFilter ? String(sortFilter.value || "newest") : "newest";
+            const query = searchInput ? String(searchInput.value || "").trim().toLowerCase() : "";
+            const dept = deptFilter ? String(deptFilter.value || "all").trim() : "all";
+            const type = typeFilter ? String(typeFilter.value || "all").trim().toLowerCase() : "all";
+            const sortBy = sortFilter ? String(sortFilter.value || "newest").trim().toLowerCase() : "newest";
 
-                const normalizedDept = dept === "all" ? "all" : normDept(dept);
+            const normalizedDept = dept.toLowerCase() === "all" ? "all" : normDept(dept);
+            const terms = query ? query.split(/\s+/).filter(Boolean) : [];
 
-                const filtered = sourceList.filter(item => {
-                    const haystack = `${item.title} ${item.courseCode} ${item.keywords || ""} ${item.description}`.toLowerCase();
-                    const itemDept = normDept(item.department || item.departmentCode);
-                    const itemType = String(item.fileType || item.fileFormat || "").toLowerCase();
+            const deptAliases = {
+                DS: ["ds", "data science", "datascience"],
+                SE: ["se", "software engineering", "software eng"],
+                BDA: ["bda", "business data analytics", "data analytics", "analytics"],
+                AC: ["ac", "applied computing", "computing"]
+            };
 
-                    const matchesQuery = !query || haystack.includes(query);
-                    const matchesDept = normalizedDept === "all" || itemDept === normalizedDept;
-                    const matchesType = type === "all" || itemType === type;
-                    const matchesCategory = selectedCategory === "all" || String(item.category).toLowerCase() === selectedCategory.toLowerCase();
+            const list = Array.isArray(sourceList) ? sourceList : [];
 
-                    return matchesQuery && matchesDept && matchesType && matchesCategory;
-                });
+            const filtered = list.filter(item => {
+                const rawDeptVal = String(item.department ?? item.Department ?? item.departmentCode ?? item.dept ?? "").trim();
+                const courseVal = String(item.courseCode ?? item.CourseCode ?? item.course ?? item.courseName ?? "").trim();
+                const titleVal = String(item.title ?? item.Title ?? "").trim();
+                const descVal = String(item.description ?? item.Description ?? "").trim();
+                const kwVal = String(item.keywords ?? item.Keywords ?? "").trim();
+                const catVal = String(item.category ?? item.Category ?? "").trim();
 
-                filtered.sort((a, b) => {
-                    if (sortBy === "title") {
-                        return String(a.title).localeCompare(String(b.title));
-                    }
-                    const timeA = new Date(a.uploadedAt || a.createdAt || 0).getTime();
-                    const timeB = new Date(b.uploadedAt || b.createdAt || 0).getTime();
-                    return sortBy === "oldest" ? timeA - timeB : timeB - timeA;
-                });
+                const haystack = `${titleVal} ${courseVal} ${rawDeptVal} ${catVal} ${kwVal} ${descVal}`.toLowerCase();
+                const matchesQuery = terms.length === 0 || terms.every(t => haystack.includes(t));
 
-                renderResourceCards(filtered);
-            }
+                let matchesDept = true;
+                if (normalizedDept !== "all") {
+                    const itemDeptNorm = normDept(rawDeptVal);
+                    const upperKey = String(normalizedDept).toUpperCase();
+                    const aliases = deptAliases[upperKey] || [String(normalizedDept).toLowerCase()];
 
-            async function executeSearch() {
+                    const matchesAliasText = aliases.some(alias => {
+                        const esc = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                        const rx = new RegExp(`(^|[^a-z0-9])${esc}([^a-z0-9]|$)`, "i");
+                        return rx.test(rawDeptVal) || rx.test(courseVal) || rx.test(titleVal) || rx.test(haystack);
+                    });
+
+                    // Match normalized department, alias tokens in metadata/text, or include items with uncategorized/empty department if title/course matches
+                    matchesDept = (itemDeptNorm && itemDeptNorm === normalizedDept) || matchesAliasText;
+                }
+
+                const itemType = String(item.fileType ?? item.FileType ?? item.fileFormat ?? "").toLowerCase().replace(/^\./, "");
+                const matchesType = type === "all" || itemType === type;
+
+                const selCat = String(typeof selectedCategory !== "undefined" ? selectedCategory : "all").toLowerCase();
+                const singularCat = selCat.replace(/s$/i, "");
+                const matchesCategory = selCat === "all"
+                    || catVal.toLowerCase() === selCat
+                    || (singularCat && catVal.toLowerCase().includes(singularCat))
+                    || (selCat === "pdfs" && itemType === "pdf")
+                    || (selCat === "manuals" && haystack.includes("manual"));
+
+                return matchesQuery && matchesDept && matchesType && matchesCategory;
+            });
+
+            filtered.sort((a, b) => {
+                if (sortBy === "title") {
+                    return String(a.title ?? a.Title ?? "").localeCompare(String(b.title ?? b.Title ?? ""));
+                }
+                const timeA = new Date(a.uploadedAt ?? a.UploadedAt ?? a.createdAt ?? 0).getTime();
+                const timeB = new Date(b.uploadedAt ?? b.UploadedAt ?? b.createdAt ?? 0).getTime();
+                return sortBy === "oldest" ? timeA - timeB : timeB - timeA;
+            });
+
+            renderResourceCards(filtered);
+        }
+
+        async function executeSearch() {
                 const query = searchInput ? String(searchInput.value || "").trim() : "";
                 const dept = deptFilter ? String(deptFilter.value || "all") : "all";
                 const type = typeFilter ? String(typeFilter.value || "all") : "all";
@@ -1267,5 +1308,536 @@
             executeSearch();
         })();
     </script>
+
+<script id="cb-fix-resource-details-links">
+(function () {
+    function resolveResourceId(item) {
+        if (!item || typeof item !== 'object') return '';
+        const val = item.id ?? item.Id ?? item.resourceId ?? item.ResourceId ?? '';
+        return val === undefined || val === null ? '' : String(val).trim();
+    }
+
+    document.addEventListener('click', (ev) => {
+        const anchor = ev.target && ev.target.closest ? ev.target.closest('a[href*="resource-details.html"]') : null;
+        if (!anchor) return;
+
+        try {
+            const url = new URL(anchor.href, window.location.href);
+            const currentId = (url.searchParams.get('id') || '').trim();
+            const card = anchor.closest('.resource-card, article, .card');
+            const cardTitle = (card?.querySelector('h3, h2, .card-title')?.textContent || '').trim();
+
+            if (cardTitle) {
+                try {
+                    sessionStorage.setItem('cb_selected_resource_title', cardTitle);
+                } catch (_) {}
+            }
+
+            if (!currentId || currentId === 'undefined' || currentId === 'null') {
+                const pool = Array.isArray(window.allResources) ? window.allResources : [];
+                const match = pool.find(r => {
+                    const t = String(r?.title ?? r?.Title ?? '').trim().toLowerCase();
+                    return cardTitle && t === cardTitle.toLowerCase();
+                });
+                const resolved = resolveResourceId(match);
+                if (resolved) {
+                    url.searchParams.set('id', resolved);
+                    anchor.href = url.toString();
+                } else if (cardTitle) {
+                    url.searchParams.set('id', encodeURIComponent(cardTitle));
+                    anchor.href = url.toString();
+                }
+            }
+        } catch (_) {}
+    }, true);
+})();
+</script>
+
+
+
+
+
+<script id="cb-clean-sync">
+(function () {
+    const RECENT_QUEUE_KEY = "cb_recent_views_queue_v1";
+    const RECENT_UNDONE_KEY = "cb_recent_undone_v1";
+    const RECENT_EMPTIED_KEY = "cb_recent_emptied_by_undo_v1";
+    const DOWNLOAD_COUNTS_KEY = "cb_download_counts_v1";
+
+    function readJson(key, fallback) {
+        try {
+            const val = localStorage.getItem(key);
+            return val ? JSON.parse(val) : fallback;
+        } catch (err) {
+            return fallback;
+        }
+    }
+
+    function writeJson(key, val) {
+        try {
+            localStorage.setItem(key, JSON.stringify(val));
+        } catch (err) {}
+    }
+
+    function escapeHtml(str) {
+        return String(str || "")
+            .replace(/&/g, "&")
+            .replace(/</g, "<")
+            .replace(/>/g, ">")
+            .replace(/"/g, "&quot;");}
+
+    function ensureActivityPanel() {
+        if (document.getElementById("cbActivityPanel")) return;
+
+        const grid = document.getElementById("resourcesGrid")
+            || document.querySelector(".resources-grid, .resource-grid, main");
+        if (!grid) return;
+
+        const panel = document.createElement("div");
+        panel.id = "cbActivityPanel";
+        panel.style.cssText = "max-width:1280px;margin:28px auto 40px auto;padding:0 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;";
+
+        panel.innerHTML = [
+            '<section id="cbRecentlyViewedBox" style="background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;padding:18px 20px;">',
+            '  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">',
+            '    <h3 style="margin:0;font-size:17px;font-weight:700;color:#111827;">Recently Viewed</h3>',
+            '    <button type="button" id="cbRecentUndoBtn" style="padding:5px 11px;font-size:12px;font-weight:600;border-radius:7px;border:1px solid #d1d5db;background:#f9fafb;color:#111827;cursor:pointer;">Undo</button>',
+            '  </div>',
+            '  <div id="cbRecentlyViewedItems" style="display:flex;flex-direction:column;gap:8px;"></div>',
+            '</section>',
+            '<section id="cbTopDownloadsBox" style="background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;padding:18px 20px;">',
+            '  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">',
+            '    <h3 style="margin:0;font-size:17px;font-weight:700;color:#111827;">Top Downloads</h3>',
+            '  </div>',
+            '  <div id="cbTopDownloadsItems" style="display:flex;flex-direction:column;gap:8px;"></div>',
+            '</section>'
+        ].join("\n");
+
+        grid.insertAdjacentElement("afterend", panel);
+
+        const undoBtn = document.getElementById("cbRecentUndoBtn");
+        if (undoBtn) {
+            undoBtn.addEventListener("click", function () {
+                const queue = readJson(RECENT_QUEUE_KEY, []);
+                if (!Array.isArray(queue) || queue.length === 0) return;
+                const popped = queue.shift();
+                writeJson(RECENT_QUEUE_KEY, queue);
+                writeJson(RECENT_UNDONE_KEY, popped);
+                if (queue.length === 0) {
+                    try { localStorage.setItem(RECENT_EMPTIED_KEY, "true"); } catch (err) {}
+                }
+                renderRecentlyViewed();
+            });
+        }
+    }
+
+    function collectAvailableResources() {
+        if (Array.isArray(window.allResources) && window.allResources.length > 0) {
+            return window.allResources.map(function (item, idx) {
+                const rawId = item && (item.id || item.Id || item.resourceId || item.ResourceId);
+                const id = (rawId !== undefined && rawId !== null && String(rawId).trim() !== "" && String(rawId).toLowerCase() !== "undefined")
+                    ? String(rawId).trim()
+                    : String(idx + 1);
+                const title = String((item && (item.title || item.Title || item.resourceTitle)) || ("Resource " + (idx + 1))).trim();
+                const baseCount = Number((item && (item.downloads || item.downloadCount || item.Downloads || item.DownloadCount)) || 0) || 0;
+                return { id: id, title: title, baseCount: baseCount };
+            });
+        }
+
+        const cards = Array.from(document.querySelectorAll(".resource-card, article, .card"));
+        return cards.map(function (card, idx) {
+            const titleEl = card.querySelector("h3, h2, .card-title, .resource-title");
+            const title = (titleEl && titleEl.textContent ? titleEl.textContent : ("Resource " + (idx + 1))).trim();
+            const link = card.querySelector('a[href*="resource-details.html"], a.btn-download');
+            const href = link ? (link.getAttribute("href") || "") : "";
+            const match = href.match(/[?&]id=([^&]+)/i);
+            const id = match ? decodeURIComponent(match[1]) : String(idx + 1);
+            return { id: id, title: title, baseCount: 0 };
+        });
+    }
+
+    function getDownloadCount(item) {
+        const counts = readJson(DOWNLOAD_COUNTS_KEY, {});
+        const idKey = "id:" + String(item.id || "");
+        const titleKey = "title:" + String(item.title || "").trim().toLowerCase();
+
+        if (typeof counts[idKey] === "number") return counts[idKey];
+        if (typeof counts[titleKey] === "number") return counts[titleKey];
+        if (typeof counts[item.id] === "number") return counts[item.id];
+        return item.baseCount || 0;
+    }
+
+    function renderRecentlyViewed() {
+        ensureActivityPanel();
+        const container = document.getElementById("cbRecentlyViewedItems");
+        if (!container) return;
+
+        const emptied = localStorage.getItem(RECENT_EMPTIED_KEY) === "true";
+        const queue = readJson(RECENT_QUEUE_KEY, []);
+
+        if (emptied || !Array.isArray(queue) || queue.length === 0) {
+            container.innerHTML = '<div style="font-size:13px;color:#6b7280;padding:4px 0;">No recently viewed resources yet.</div>';
+            return;
+        }
+
+        container.innerHTML = queue.slice(0, 4).map(function (entry, idx) {
+            const isObj = typeof entry === "object" && entry !== null;
+            const id = encodeURIComponent(String((isObj && (entry.id || entry.Id)) || (idx + 1)));
+            const title = String((isObj && (entry.title || entry.Title)) || entry || ("Resource " + (idx + 1)));
+            return [
+                '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid #f3f4f6;border-radius:8px;background:#f9fafb;">',
+                '  <span style="font-size:13px;font-weight:600;color:#111827;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(title) + '</span>',
+                '  <a href="resource-details.html?id=' + id + '" style="flex-shrink:0;font-size:12px;font-weight:600;color:#1d4ed8;text-decoration:none;">Open</a>',
+                '</div>'
+            ].join("");
+        }).join("");
+    }
+
+    function renderTopDownloads() {
+        ensureActivityPanel();
+        const container = document.getElementById("cbTopDownloadsItems");
+        if (!container) return;
+
+        const items = collectAvailableResources();
+        if (!items.length) {
+            container.innerHTML = '<div style="font-size:13px;color:#6b7280;padding:4px 0;">No download stats available yet.</div>';
+            return;
+        }
+
+        const ranked = items
+            .map(function (it) { return { item: it, count: getDownloadCount(it) }; })
+            .sort(function (a, b) { return b.count - a.count; })
+            .slice(0, 4);
+
+        container.innerHTML = ranked.map(function (entry) {
+            const rid = encodeURIComponent(String(entry.item.id || "1"));
+            const title = String(entry.item.title || "Resource");
+            const label = entry.count + (entry.count === 1 ? " download" : " downloads");
+            return [
+                '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid #f3f4f6;border-radius:8px;background:#f9fafb;">',
+                '  <a href="resource-details.html?id=' + rid + '" style="font-size:13px;font-weight:600;color:#111827;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(title) + '</a>',
+                '  <span style="flex-shrink:0;font-size:12px;font-weight:600;color:#374151;background:#fef08a;padding:2px 8px;border-radius:999px;">' + escapeHtml(label) + '</span>',
+                '</div>'
+            ].join("");
+        }).join("");
+    }
+
+    function recordRecentViewFromTarget(target) {
+        const card = target && target.closest ? target.closest(".resource-card, article, .card") : null;
+        const link = target && target.tagName === "A" ? target : (card ? card.querySelector('a[href*="resource-details.html"], a.btn-download') : null);
+        const href = link ? (link.getAttribute("href") || "") : "";
+        const match = href.match(/[?&]id=([^&]+)/i);
+        const id = match ? decodeURIComponent(match[1]) : "1";
+        const titleEl = card ? card.querySelector("h3, h2, .card-title, .resource-title") : null;
+        const title = (titleEl && titleEl.textContent ? titleEl.textContent : "Resource").trim();
+
+        const current = readJson(RECENT_QUEUE_KEY, []);
+        const filtered = (Array.isArray(current) ? current : []).filter(function (x) {
+            const xId = String((x && (x.id || x.Id)) || "");
+            const xTitle = String((x && (x.title || x.Title)) || "").toLowerCase();
+            return !(xId === id || (title && xTitle === title.toLowerCase()));
+        });
+
+        filtered.unshift({ id: id, title: title, viewedAt: Date.now() });
+        writeJson(RECENT_QUEUE_KEY, filtered.slice(0, 10));
+        try { localStorage.removeItem(RECENT_EMPTIED_KEY); } catch (err) {}
+        renderRecentlyViewed();
+    }
+
+    document.addEventListener("click", function (ev) {
+        const link = ev.target && ev.target.closest ? ev.target.closest('a[href*="resource-details.html"], a.btn-download') : null;
+        if (!link) return;
+        recordRecentViewFromTarget(link);
+    }, true);
+
+    window.addEventListener("storage", function (ev) {
+        if (ev.key === DOWNLOAD_COUNTS_KEY) renderTopDownloads();
+        if (ev.key === RECENT_QUEUE_KEY || ev.key === RECENT_UNDONE_KEY || ev.key === RECENT_EMPTIED_KEY) {
+            renderRecentlyViewed();
+        }
+    });
+
+    window.addEventListener("load", function () {
+        renderRecentlyViewed();
+        renderTopDownloads();
+        setTimeout(function () {
+            renderRecentlyViewed();
+            renderTopDownloads();
+        }, 300);
+    });
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+<script id="cb-render-recent-and-top">
+(function () {
+    var RECENT_QUEUE_KEY = "cb_recent_views_queue_v1";
+    var RECENT_UNDONE_KEY = "cb_recent_undone_v1";
+    var RECENT_EMPTIED_KEY = "cb_recent_emptied_by_undo_v1";
+    var DOWNLOAD_COUNTS_KEY = "cb_download_counts_v1";
+
+    function loadJson(key, fallback) {
+        try {
+            var rawVal = localStorage.getItem(key);
+            return rawVal ? JSON.parse(rawVal) : fallback;
+        } catch (e) {
+            return fallback;
+        }
+    }
+
+    function saveJson(key, val) {
+        try {
+            localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {}
+    }
+
+    function esc(text) {
+        var s = String(text || "");
+        s = s.split("&").join("&");
+        s = s.split("<").join("<");
+        s = s.split(">").join(">");
+        return s;
+    }
+
+    function findCategoryRow() {
+        var nodes = Array.from(document.querySelectorAll("button, a, span"));
+        for (var i = 0; i < nodes.length; i++) {
+            if ((nodes[i].textContent || "").trim() === "All Categories") {
+                var el = nodes[i];
+                while (el.parentElement && el.parentElement.tagName !== "BODY") {
+                    var p = el.parentElement;
+                    if (p.querySelector && p.querySelector("#resourcesGrid, .resources-grid, .resource-grid")) {
+                        return el;
+                    }
+                    if (p.children.length >= 2) {
+                        return el.parentElement;
+                    }
+                    el = p;
+                }
+                return nodes[i].parentElement || nodes[i];
+            }
+        }
+        return null;
+    }
+
+    function placePanelAboveCategories(panel) {
+        var header = document.querySelector(".page-header");
+        if (header && header.parentNode) {
+            var nextEl = header.nextElementSibling;
+            if (nextEl && nextEl.id !== "cbActivityPanel") {
+                header.parentNode.insertBefore(panel, nextEl);
+                return;
+            }
+        }
+
+        var catRow = findCategoryRow();
+        if (catRow && catRow.parentNode) {
+            catRow.parentNode.insertBefore(panel, catRow);
+            return;
+        }
+
+        var mainEl = document.querySelector("main.resources-layout, main");
+        if (mainEl && mainEl.firstChild) {
+            mainEl.insertBefore(panel, mainEl.firstChild);
+            return;
+        }
+        document.body.appendChild(panel);
+    }
+
+    function buildPanelMarkup() {
+        return [
+            '<div class="cb-activity-grid" style="max-width:1280px;margin:20px auto 14px auto;padding:0 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;">',
+            '  <section id="cbTopSection" style="background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,0.04);">',
+            '    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">',
+            '      <h3 style="margin:0;font-size:16px;font-weight:700;color:#111827;">Top Downloaded (Min-Heap Top-K)</h3>',
+            '    </div>',
+            '    <div id="cbTopListBody" style="display:flex;flex-wrap:wrap;gap:8px;"></div>',
+            '  </section>',
+            '  <section id="cbRecentSection" style="background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,0.04);">',
+            '    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">',
+            '      <h3 style="margin:0;font-size:16px;font-weight:700;color:#111827;">Recently Viewed (Queue)</h3>',
+            '      <button type="button" id="cbUndoRecentAction" style="padding:6px 12px;font-size:12px;font-weight:700;border-radius:8px;border:none;background:#facc15;color:#111827;cursor:pointer;">Undo Last Action</button>',
+            '    </div>',
+            '    <div id="cbRecentListBody" style="display:flex;flex-wrap:wrap;gap:8px;"></div>',
+            '    <div id="cbRecentUndoStatus" style="font-size:12px;color:#6b7280;margin-top:8px;"></div>',
+            '  </section>',
+            '</div>'
+        ].join("\n");
+    }
+
+    function ensurePanel() {
+        var panel = document.getElementById("cbActivityPanel");
+        if (!panel || !panel.querySelector("#cbTopListBody") || !panel.querySelector("#cbRecentListBody")) {
+            if (panel && panel.parentNode) {
+                panel.parentNode.removeChild(panel);
+            }
+            panel = document.createElement("div");
+            panel.id = "cbActivityPanel";
+            panel.innerHTML = buildPanelMarkup();
+
+            var undoBtn = panel.querySelector("#cbUndoRecentAction");
+            if (undoBtn) {
+                undoBtn.addEventListener("click", function () {
+                    var q = loadJson(RECENT_QUEUE_KEY, []);
+                    if (!Array.isArray(q) || q.length === 0) return;
+                    var lastItem = q.shift();
+                    saveJson(RECENT_QUEUE_KEY, q);
+                    saveJson(RECENT_UNDONE_KEY, lastItem);
+                    if (q.length === 0) {
+                        try { localStorage.setItem(RECENT_EMPTIED_KEY, "true"); } catch (e) {}
+                    }
+                    paintRecent();
+                });
+            }
+        }
+
+        placePanelAboveCategories(panel);
+        panel.style.display = "block";
+        return panel;
+    }
+
+    function getResources() {
+        if (Array.isArray(window.allResources) && window.allResources.length > 0) {
+            return window.allResources.map(function (r, idx) {
+                var rawId = r && (r.id || r.Id || r.resourceId || r.ResourceId);
+                var id = (rawId !== undefined && rawId !== null && String(rawId).trim() !== "" && String(rawId).toLowerCase() !== "undefined")
+                    ? String(rawId).trim()
+                    : String(idx + 1);
+                var title = String((r && (r.title || r.Title || r.resourceTitle)) || ("Resource " + (idx + 1))).trim();
+                var baseDownloads = Number((r && (r.downloads || r.downloadCount || r.Downloads || r.DownloadCount)) || 0) || 0;
+                return { id: id, title: title, baseDownloads: baseDownloads };
+            });
+        }
+
+        var cards = Array.from(document.querySelectorAll(".resource-card, article, .card"));
+        return cards.map(function (card, idx) {
+            var titleEl = card.querySelector("h3, h2, .card-title, .resource-title");
+            var title = (titleEl && titleEl.textContent ? titleEl.textContent : ("Resource " + (idx + 1))).trim();
+            var a = card.querySelector('a[href*="resource-details.html"], a.btn-download');
+            var href = a ? (a.getAttribute("href") || "") : "";
+            var m = href.match(/[?&]id=([^&]+)/i);
+            var id = m ? decodeURIComponent(m[1]) : String(idx + 1);
+            return { id: id, title: title, baseDownloads: 0 };
+        });
+    }
+
+    function getDownloadsFor(item) {
+        var counts = loadJson(DOWNLOAD_COUNTS_KEY, {});
+        var idKey = "id:" + item.id;
+        var titleKey = "title:" + String(item.title || "").trim().toLowerCase();
+        if (typeof counts[idKey] === "number") return counts[idKey];
+        if (typeof counts[titleKey] === "number") return counts[titleKey];
+        if (typeof counts[item.id] === "number") return counts[item.id];
+        return item.baseDownloads || 0;
+    }
+
+    function paintTop() {
+        ensurePanel();
+        var body = document.getElementById("cbTopListBody");
+        if (!body) return;
+
+        var list = getResources();
+        if (!list.length) {
+            body.innerHTML = '<div style="font-size:13px;color:#6b7280;">No resources found.</div>';
+            return;
+        }
+
+        var top = list
+            .map(function (item) { return { item: item, count: getDownloadsFor(item) }; })
+            .sort(function (a, b) { return b.count - a.count; })
+            .slice(0, 4);
+
+        body.innerHTML = top.map(function (entry) {
+            var rid = encodeURIComponent(String(entry.item.id || "1"));
+            var title = String(entry.item.title || "Resource");
+            return '<a href="resource-details.html?id=' + rid + '" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;background:#eff6ff;color:#1e3a8a;font-size:12px;font-weight:700;text-decoration:none;border:1px solid #dbeafe;">' +
+                   '<span>' + esc(title) + '</span>' +
+                   '<span>(' + esc(entry.count) + ')</span>' +
+                   '</a>';
+        }).join("");
+    }
+
+    function paintRecent() {
+        ensurePanel();
+        var body = document.getElementById("cbRecentListBody");
+        var statusEl = document.getElementById("cbRecentUndoStatus");
+        if (!body) return;
+
+        var emptied = localStorage.getItem(RECENT_EMPTIED_KEY) === "true";
+        var queue = loadJson(RECENT_QUEUE_KEY, []);
+        var undone = loadJson(RECENT_UNDONE_KEY, null);
+
+        if (emptied || !Array.isArray(queue) || queue.length === 0) {
+            body.innerHTML = '<div style="font-size:13px;color:#6b7280;">No recently viewed resources yet.</div>';
+        } else {
+            body.innerHTML = queue.slice(0, 4).map(function (item, idx) {
+                var isObj = typeof item === "object" && item !== null;
+                var rid = encodeURIComponent(String((isObj && (item.id || item.Id)) || (idx + 1)));
+                var title = String((isObj && (item.title || item.Title)) || item || ("Resource " + (idx + 1)));
+                return '<a href="resource-details.html?id=' + rid + '" style="display:inline-flex;align-items:center;padding:7px 12px;border-radius:8px;background:#eff6ff;color:#1e3a8a;font-size:12px;font-weight:700;text-decoration:none;border:1px solid #dbeafe;">' +
+                       esc(title) +
+                       '</a>';
+            }).join("");
+        }
+
+        if (statusEl) {
+            statusEl.textContent = undone ? "Last undone action saved." : "No actions in stack to undo.";
+        }
+    }
+
+    document.addEventListener("click", function (ev) {
+        var target = ev.target && ev.target.closest ? ev.target.closest('a[href*="resource-details.html"], a.btn-download') : null;
+        if (!target) return;
+        var card = target.closest(".resource-card, article, .card");
+        var href = target.getAttribute("href") || "";
+        var m = href.match(/[?&]id=([^&]+)/i);
+        var id = m ? decodeURIComponent(m[1]) : "1";
+        var titleEl = card ? card.querySelector("h3, h2, .card-title, .resource-title") : null;
+        var title = (titleEl && titleEl.textContent ? titleEl.textContent : "Resource").trim();
+
+        var current = loadJson(RECENT_QUEUE_KEY, []);
+        var next = (Array.isArray(current) ? current : []).filter(function (x) {
+            var xId = String((x && (x.id || x.Id)) || "");
+            var xTitle = String((x && (x.title || x.Title)) || "").toLowerCase();
+            return !(xId === id || (title && xTitle === title.toLowerCase()));
+        });
+        next.unshift({ id: id, title: title, viewedAt: Date.now() });
+        saveJson(RECENT_QUEUE_KEY, next.slice(0, 10));
+        try { localStorage.removeItem(RECENT_EMPTIED_KEY); } catch (e) {}
+        paintRecent();
+    }, true);
+
+    window.addEventListener("storage", function (ev) {
+        if (ev.key === DOWNLOAD_COUNTS_KEY) paintTop();
+        if (ev.key === RECENT_QUEUE_KEY || ev.key === RECENT_UNDONE_KEY || ev.key === RECENT_EMPTIED_KEY) {
+            paintRecent();
+        }
+    });
+
+    function runNow() {
+        paintTop();
+        paintRecent();
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", runNow);
+    } else {
+        runNow();
+    }
+    window.addEventListener("load", function () {
+        runNow();
+        setTimeout(runNow, 300);
+        setTimeout(runNow, 900);
+    });
+})();
+</script>
 </body>
 </html>
