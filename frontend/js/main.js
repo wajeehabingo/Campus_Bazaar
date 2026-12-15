@@ -1,7 +1,4 @@
 document.addEventListener("DOMContentLoaded", function () {
-    // =========================================================
-    // 1. ACADEMIC PAGE TRANSITION OVERLAY
-    // =========================================================
     let overlay = document.getElementById("academic-transition-overlay");
 
     if (!overlay) {
@@ -17,20 +14,17 @@ document.addEventListener("DOMContentLoaded", function () {
         document.body.appendChild(overlay);
     }
 
-    // Play Reveal Entrance on Page Load (Stays visible for 1.5s after landing)
     overlay.classList.add("active");
     setTimeout(() => {
         overlay.classList.remove("active");
     }, 1500);
 
-    // Intercept Clicks for Page Exit Animation (5-second delay)
     const links = document.querySelectorAll("a[href]");
 
     links.forEach((link) => {
         link.addEventListener("click", function (e) {
             const href = this.getAttribute("href");
 
-            // Ignore anchors, JS calls, external/backend links, or new tab links
             if (
                 !href ||
                 href.startsWith("#") ||
@@ -44,40 +38,25 @@ document.addEventListener("DOMContentLoaded", function () {
 
             e.preventDefault();
 
-            // Trigger Transition Curtain
             document.body.classList.add("page-exiting");
             overlay.classList.add("active");
 
-            // Hold curtain for 5000ms (5 seconds) before opening the next page
             setTimeout(() => {
                 window.location.href = href;
             }, 5000);
         });
     });
 
-    // =========================================================
-    // 2. INJECT GLOBAL STYLES FOR POLICY BANNER & AI CHATBOT
-    // =========================================================
     const currentPage = decodeURIComponent(window.location.pathname.split("/").pop() || "").toLowerCase();
     const isAuthOrLanding =
         currentPage === "" ||
         currentPage === "index.html" ||
         currentPage === "home page.html" ||
-<<<<<<< HEAD
-<<<<<<< HEAD
         currentPage === "login.html";
-=======
-        currentPage === "login.html" ||
-        currentPage === "register.html";
->>>>>>> 71a9da39de06481d26c30edff9c87f5cf4183284
-=======
-        currentPage === "login.html";
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
     const isFullAiPage = currentPage === "ai-assistant.html";
 
     const globalWidgetStyles = document.createElement("style");
     globalWidgetStyles.textContent = `
-        /* GLOBAL CONTENT MODERATION & POLICY BANNER */
         .cb-policy-banner {
             background: #fff9db;
             border-bottom: 2px solid #ffd84d;
@@ -114,7 +93,6 @@ document.addEventListener("DOMContentLoaded", function () {
             margin-left: auto;
         }
 
-        /* FLOATING AI CHATBOT WIDGET */
         .cb-ai-launcher {
             position: fixed;
             right: 24px;
@@ -215,6 +193,7 @@ document.addEventListener("DOMContentLoaded", function () {
             border-radius: 10px;
             max-width: 86%;
             word-wrap: break-word;
+            white-space: pre-wrap;
         }
         .cb-ai-msg.bot {
             background: #ffffff;
@@ -263,9 +242,6 @@ document.addEventListener("DOMContentLoaded", function () {
     `;
     document.head.appendChild(globalWidgetStyles);
 
-    // =========================================================
-    // 3. CONTENT MODERATION & POLICY BANNER (STUDENT PAGES)
-    // =========================================================
     if (!isAuthOrLanding && sessionStorage.getItem("cb_policy_dismissed") !== "1") {
         const navbar = document.querySelector(".navbar");
         const banner = document.createElement("div");
@@ -291,9 +267,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    // =========================================================
-    // 4. GLOBAL FLOATING AI CHATBOT WIDGET (POST /api/ai/ask)
-    // =========================================================
     if (!isAuthOrLanding && !isFullAiPage) {
         const launcher = document.createElement("button");
         launcher.type = "button";
@@ -310,25 +283,17 @@ document.addEventListener("DOMContentLoaded", function () {
             <div class="cb-ai-header">
                 <div>
                     <div class="cb-ai-header-title">Campus Bazaar AI</div>
-<<<<<<< HEAD
-<<<<<<< HEAD
-                    <div class="cb-ai-header-sub">DS &bull; SE &bull; BDA &bull; APC Study Helper</div>
-=======
-                    <div class="cb-ai-header-sub">DS &bull; SE &bull; BDA &bull; AC Study Helper</div>
->>>>>>> 71a9da39de06481d26c30edff9c87f5cf4183284
-=======
-                    <div class="cb-ai-header-sub">DS &bull; SE &bull; BDA &bull; APC Study Helper</div>
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
+                    <div class="cb-ai-header-sub">DS &bull; SE &bull; BDA &bull; APC Hybrid Helper</div>
                 </div>
                 <button type="button" class="cb-ai-close" id="cbAiCloseBtn" aria-label="Close AI chat">&times;</button>
             </div>
             <div class="cb-ai-messages" id="cbAiMessages">
                 <div class="cb-ai-msg bot">
-                    Assalam-o-Alaikum! Ask me any quick question about your courses, notes, or exam topics.
+                    Assalam-o-Alaikum! Ask me anything—from uploaded course notes to general coding, theory, or exam questions.
                 </div>
             </div>
             <form class="cb-ai-form" id="cbAiForm">
-                <input type="text" class="cb-ai-input" id="cbAiInput" placeholder="Ask a study question..." required>
+                <input type="text" class="cb-ai-input" id="cbAiInput" placeholder="Ask any study question..." required>
                 <button type="submit" class="cb-ai-send">Ask</button>
             </form>
         `;
@@ -375,57 +340,63 @@ document.addEventListener("DOMContentLoaded", function () {
             if (q.includes("tree") || q.includes("stack") || q.includes("queue") || q.includes("dsa")) {
                 return "Stacks follow LIFO (O(1) push/pop), Queues follow FIFO, and balanced BSTs support O(log n) search, insert, and delete.";
             }
-<<<<<<< HEAD
-<<<<<<< HEAD
-            return "You can open the full AI Assistant tab for document-grounded Q&A and practice quiz generation across DS, SE, BDA, and APC courses!";
-=======
-            return "You can open the full AI Assistant tab for document-grounded Q&A and practice quiz generation across DS, SE, BDA, and AC courses!";
->>>>>>> 71a9da39de06481d26c30edff9c87f5cf4183284
-=======
-            return "You can open the full AI Assistant tab for document-grounded Q&A and practice quiz generation across DS, SE, BDA, and APC courses!";
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
+            return "ML AI service on port 8000 is currently offline. Start Uvicorn on port 8000 for full Hybrid RAG + LLM answers!";
         }
 
         if (aiForm && aiInput) {
             aiForm.addEventListener("submit", async function (e) {
                 e.preventDefault();
-                const question = String(aiInput["value"] || "").trim();
+                const question = String(aiInput.value || "").trim();
                 if (!question) return;
 
                 appendBotMessage(question, true);
-                aiInput["value"] = "";
+                aiInput.value = "";
                 const thinkingBubble = appendBotMessage("Thinking...", false);
 
-                const baseUrl = (typeof APP_CONFIG !== "undefined" && APP_CONFIG.API_BASE_URL)
-                    ? APP_CONFIG.API_BASE_URL
-<<<<<<< HEAD
-<<<<<<< HEAD
-                    : "https://localhost:7195";
-=======
-                    : "http://localhost:5195";
->>>>>>> 71a9da39de06481d26c30edff9c87f5cf4183284
-=======
-                    : "http://localhost:5195";
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
+                const mlServiceUrl = (typeof API_CONFIG !== "undefined" && API_CONFIG.ML_SERVICE_URL)
+                    ? API_CONFIG.ML_SERVICE_URL
+                    : "http://localhost:8000";
+
+                const mainApiUrl = (typeof API_CONFIG !== "undefined" && API_CONFIG.MAIN_API_URL)
+                    ? API_CONFIG.MAIN_API_URL
+                    : ((typeof APP_CONFIG !== "undefined" && APP_CONFIG.API_BASE_URL) ? APP_CONFIG.API_BASE_URL : "http://localhost:5195");
 
                 try {
-                    const token = sessionStorage.getItem("campus_bazaar_token");
-                    const headers = { "Content-Type": "application/json" };
-                    if (token) headers["Authorization"] = `Bearer ${token}`;
-
-                    const response = await fetch(`${baseUrl}/api/ai/ask`, {
+                    const response = await fetch(`${mlServiceUrl}/ask-ai`, {
                         method: "POST",
-                        headers: headers,
-                        body: JSON.stringify({ question: question, prompt: question })
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            question: question,
+                            department: "ALL",
+                            top_k: 4
+                        })
                     });
 
-                    if (!response.ok) throw new Error("AI endpoint unavailable");
+                    if (!response.ok) throw new Error("ML service returned error");
 
                     const data = await response.json();
-                    const reply = data.answer || data.reply || data.response || data.message || generateLocalStudyReply(question);
+                    const reply = data.answer || data.reply || data.response || generateLocalStudyReply(question);
                     if (thinkingBubble) thinkingBubble.textContent = reply;
-                } catch (err) {
-                    if (thinkingBubble) thinkingBubble.textContent = generateLocalStudyReply(question);
+                } catch (mlErr) {
+                    try {
+                        const token = localStorage.getItem("cb_token") || sessionStorage.getItem("campus_bazaar_token");
+                        const headers = { "Content-Type": "application/json" };
+                        if (token) headers["Authorization"] = `Bearer ${token}`;
+
+                        const fallbackRes = await fetch(`${mainApiUrl}/api/ai/ask`, {
+                            method: "POST",
+                            headers: headers,
+                            body: JSON.stringify({ question: question, prompt: question })
+                        });
+
+                        if (!fallbackRes.ok) throw new Error("Main API AI unavailable");
+
+                        const fallbackData = await fallbackRes.json();
+                        const reply = fallbackData.answer || fallbackData.reply || fallbackData.response || generateLocalStudyReply(question);
+                        if (thinkingBubble) thinkingBubble.textContent = reply;
+                    } catch (apiErr) {
+                        if (thinkingBubble) thinkingBubble.textContent = generateLocalStudyReply(question);
+                    }
                 }
             });
         }

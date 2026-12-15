@@ -1,7 +1,14 @@
 ﻿using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
 using Campus_Bazaar_v1.Data;
 using Campus_Bazaar_v1.DTOs;
 using Campus_Bazaar_v1.Models;
+using CampusBazaar.DSA.Algorithms;
+using CampusBazaar.DSA.DataStructures;
+using CampusBazaar.DSA.Models;
+using CampusBazaar.DSA.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
@@ -10,23 +17,40 @@ namespace Campus_Bazaar_v1.Controllers
 {
     [ApiController]
     [Route("api/resources")]
-    public class ResourcesController : ControllerBase
+    public partial class ResourcesController : ControllerBase
     {
+        private const long MaxFileSizeBytes = 1048576; // 1 MB = 1024 * 1024 bytes
+        private static readonly HashSet<string> AllowedExtensions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".pdf",
+            ".docx",
+            ".pptx"
+        };
+        private static readonly object DownloadCountsLock = new();
+        private static readonly object DiscoverySyncLock = new();
+        private static bool _discoveryIndexInitialized = false;
+
         private readonly ApplicationDbContext _context;
         private readonly IWebHostEnvironment _environment;
         private readonly IConfiguration _configuration;
         private readonly ILogger<ResourcesController> _logger;
+        private readonly ResourceDiscoveryService _discoveryService;
+        private readonly ActivityTracker _activityTracker;
 
         public ResourcesController(
             ApplicationDbContext context,
             IWebHostEnvironment environment,
             IConfiguration configuration,
-            ILogger<ResourcesController> logger)
+            ILogger<ResourcesController> logger,
+            ResourceDiscoveryService discoveryService,
+            ActivityTracker activityTracker)
         {
             _context = context;
             _environment = environment;
             _configuration = configuration;
             _logger = logger;
+            _discoveryService = discoveryService;
+            _activityTracker = activityTracker;
         }
 
         [HttpGet]
@@ -79,6 +103,79 @@ namespace Campus_Bazaar_v1.Controllers
             ));
         }
 
+        [HttpGet("dsa/prefix")]
+        public async Task<ActionResult<ApiResponse<List<ResourceItem>>>> SearchByPrefix(
+            [FromQuery] string prefix,
+            CancellationToken cancellationToken = default)
+        {
+            await EnsureDiscoveryIndexAsync(cancellationToken);
+            var matches = _discoveryService.SearchByTitlePrefix(prefix ?? string.Empty);
+            return Ok(ApiResponse<List<ResourceItem>>.SuccessResult(
+                matches,
+                "Prefix search completed."
+            ));
+        }
+
+        [HttpGet("dsa/top-downloads")]
+        public async Task<ActionResult<ApiResponse<List<ResourceItem>>>> GetTopDownloadsByHeap(
+            [FromQuery] int k = 5,
+            CancellationToken cancellationToken = default)
+        {
+            await EnsureDiscoveryIndexAsync(cancellationToken);
+
+            var persistedCounts = LoadPersistedDownloadCounts();
+            var publishedResources = await _context.Resources
+                .AsNoTracking()
+                .Include(r => r.Course)
+                .Include(r => r.Uploader)
+                .Where(r => r.Status == "Published")
+                .ToListAsync(cancellationToken);
+
+            var candidateItems = new List<ResourceItem>(publishedResources.Count);
+            foreach (var res in publishedResources)
+            {
+                var existing = _discoveryService.GetById(res.ResourceId);
+                var item = existing ?? ToDsaResourceItem(res);
+                if (persistedCounts.TryGetValue(res.ResourceId, out var savedDownloads))
+                {
+                    item.DownloadCount = Math.Max(item.DownloadCount, savedDownloads);
+                }
+                _discoveryService.AddResource(item);
+                candidateItems.Add(item);
+            }
+
+            var top = _discoveryService.GetTopDownloaded(candidateItems, k)
+                .Where(item => item != null)
+                .OrderByDescending(item => item.DownloadCount)
+                .ThenBy(item => item.Id)
+                .Take(Math.Max(1, k))
+                .ToList();
+
+            return Ok(ApiResponse<List<ResourceItem>>.SuccessResult(
+                top,
+                "Top downloaded items retrieved."
+            ));
+        }
+
+        [HttpGet("dsa/recent-views")]
+        public ActionResult<ApiResponse<List<ResourceItem>>> GetRecentViews()
+        {
+            return Ok(ApiResponse<List<ResourceItem>>.SuccessResult(
+                _activityTracker.GetRecentViews(),
+                "Recent views retrieved."
+            ));
+        }
+
+        [HttpPost("dsa/undo-action")]
+        public ActionResult<ApiResponse<object>> UndoLastAction()
+        {
+            var undone = _activityTracker.UndoLastAction();
+            return Ok(ApiResponse<object>.SuccessResult(
+                new { undoneAction = undone, remainingActions = _activityTracker.ActionCount },
+                undone != null ? "Last action undone." : "No actions to undo."
+            ));
+        }
+
         [HttpGet("{id:int}")]
         public async Task<ActionResult<ApiResponse<ResourceDetailDto>>> GetResourceById(
             int id,
@@ -98,8 +195,24 @@ namespace Campus_Bazaar_v1.Controllers
                 ));
             }
 
-            await TryRecordActivityAsync(id, "View", cancellationToken);
-            var (views, downloads) = await TryGetActivityCountsAsync(id, cancellationToken);
+            await EnsureDiscoveryIndexAsync(cancellationToken);
+
+            var persistedCounts = LoadPersistedDownloadCounts();
+            persistedCounts.TryGetValue(id, out var downloads);
+
+            var existingDsa = _discoveryService.GetById(id);
+            var effectiveDownloads = existingDsa != null
+                ? Math.Max(existingDsa.DownloadCount, downloads)
+                : downloads;
+            var dsaItem = existingDsa ?? ToDsaResourceItem(resource, downloadCount: effectiveDownloads);
+            dsaItem.DownloadCount = effectiveDownloads;
+            _discoveryService.AddResource(dsaItem);
+            _activityTracker.RecordView(dsaItem);
+            _activityTracker.RecordAction($"Viewed #{id}: {resource.Title}");
+
+            var resolvedDepartmentCode = !string.IsNullOrWhiteSpace(resource.Course?.Department?.DepartmentCode)
+                ? resource.Course.Department.DepartmentCode.Trim()
+                : ExtractFieldFromDescription(resource.Description, "Department:");
 
             var detail = new ResourceDetailDto
             {
@@ -108,15 +221,15 @@ namespace Campus_Bazaar_v1.Controllers
                 Description = resource.Description,
                 Course = resource.Course != null ? resource.Course.CourseName : "Unassigned",
                 CourseCode = resource.Course != null ? resource.Course.CourseCode : string.Empty,
-                DepartmentCode = resource.Course?.Department != null ? resource.Course.Department.DepartmentCode : string.Empty,
+                DepartmentCode = resolvedDepartmentCode,
                 FileType = resource.FileType,
                 FileSize = resource.FileSize,
                 UploaderName = resource.Uploader != null ? resource.Uploader.FullName : "Unknown",
                 UploadedByUserId = resource.UploadedByUserId,
                 Status = resource.Status,
                 UploadDate = resource.CreatedAt,
-                ViewCount = views,
-                DownloadCount = downloads
+                ViewCount = 0,
+                DownloadCount = effectiveDownloads
             };
 
             return Ok(ApiResponse<ResourceDetailDto>.SuccessResult(
@@ -144,17 +257,249 @@ namespace Campus_Bazaar_v1.Controllers
             var fullPath = ResolvePhysicalFilePath(resource.StorageKey);
             if (string.IsNullOrWhiteSpace(fullPath) || !System.IO.File.Exists(fullPath))
             {
+                fullPath = EnsureSeedFallbackFile(resource);
+            }
+
+            if (string.IsNullOrWhiteSpace(fullPath) || !System.IO.File.Exists(fullPath))
+            {
                 return NotFound(ApiResponse<object>.FailureResult(
                     "The requested resource file could not be located on the server."
                 ));
             }
 
-            await TryRecordActivityAsync(id, "Download", cancellationToken);
+            await EnsureDiscoveryIndexAsync(cancellationToken);
+
+            var persistedCount = IncrementPersistedDownloadCount(id);
+            var dsaItem = _discoveryService.GetById(id) ?? ToDsaResourceItem(resource);
+            dsaItem.DownloadCount = persistedCount > 0 ? persistedCount : dsaItem.DownloadCount + 1;
+            _discoveryService.AddResource(dsaItem);
+            _activityTracker.RecordAction($"Downloaded #{id}: {resource.Title}");
 
             var downloadFileName = BuildSafeDownloadFileName(resource.Title, resource.FileType, fullPath);
             var contentType = ResolveContentType(downloadFileName, resource.FileType);
 
             return PhysicalFile(fullPath, contentType, downloadFileName, enableRangeProcessing: true);
+        }
+
+        [HttpPost("upload")]
+        [Consumes("multipart/form-data")]
+        [RequestSizeLimit(MaxFileSizeBytes)]
+        public async Task<ActionResult<ApiResponse<ResourceDetailDto>>> UploadResource(
+            [FromForm] UploadResourceDto request,
+            CancellationToken cancellationToken = default)
+        {
+            var errors = new List<string>();
+
+            if (request.File == null || request.File.Length <= 0)
+            {
+                errors.Add("A non-empty file is required.");
+            }
+            else if (request.File.Length > MaxFileSizeBytes)
+            {
+                errors.Add($"File size exceeds the maximum allowed limit of {MaxFileSizeBytes} bytes (1 MB).");
+            }
+
+            if (string.IsNullOrWhiteSpace(request.Title))
+            {
+                errors.Add("Title is required.");
+            }
+
+            var formCourseCode = Request.HasFormContentType
+                ? (Request.Form["courseCode"].FirstOrDefault() ?? string.Empty).Trim()
+                : string.Empty;
+
+            if (string.IsNullOrWhiteSpace(formCourseCode) && request.CourseId <= 0)
+            {
+                errors.Add("Course code or course ID is required.");
+            }
+
+            var rawExtension = request.File != null ? Path.GetExtension(request.File.FileName) : string.Empty;
+            if (string.IsNullOrWhiteSpace(rawExtension) || !AllowedExtensions.Contains(rawExtension))
+            {
+                errors.Add("Unsupported file type. Only .pdf, .docx, and .pptx files are allowed.");
+            }
+
+            if (errors.Count > 0)
+            {
+                return BadRequest(ApiResponse<ResourceDetailDto>.FailureResult(
+                    "Resource upload validation failed.",
+                    errors
+                ));
+            }
+
+            var upperCourseCode = formCourseCode.ToUpperInvariant();
+            var allCourses = await _context.Courses
+                .AsNoTracking()
+                .Include(c => c.Department)
+                .ToListAsync(cancellationToken);
+
+            var course = allCourses.FirstOrDefault(c =>
+                (!string.IsNullOrWhiteSpace(upperCourseCode) &&
+                 string.Equals(c.CourseCode?.ToString()?.Trim(), upperCourseCode, StringComparison.OrdinalIgnoreCase))
+                || (request.CourseId > 0 && c.CourseId == request.CourseId));
+
+            if (course == null)
+            {
+                return BadRequest(ApiResponse<ResourceDetailDto>.FailureResult(
+                    "Resource upload validation failed.",
+                    new List<string> { $"Invalid course '{formCourseCode}' (CourseId: {request.CourseId}). The specified course does not exist." }
+                ));
+            }
+
+            var (callerUserId, _) = GetCallerIdentity();
+            var uploaderId = callerUserId ?? request.UploadedByUserId;
+
+            if (!uploaderId.HasValue || uploaderId.Value <= 0)
+            {
+                uploaderId = await _context.Users
+                    .AsNoTracking()
+                    .OrderBy(u => u.UserId)
+                    .Select(u => (int?)u.UserId)
+                    .FirstOrDefaultAsync(cancellationToken);
+            }
+
+            if (!uploaderId.HasValue || !await _context.Users.AsNoTracking().AnyAsync(u => u.UserId == uploaderId.Value, cancellationToken))
+            {
+                return BadRequest(ApiResponse<ResourceDetailDto>.FailureResult(
+                    "Resource upload validation failed.",
+                    new List<string> { "No valid uploader user exists in the database." }
+                ));
+            }
+
+            byte[] fileBytes;
+            await using (var memoryStream = new MemoryStream())
+            {
+                await request.File!.CopyToAsync(memoryStream, cancellationToken);
+                fileBytes = memoryStream.ToArray();
+            }
+
+            if (fileBytes.Length == 0 || fileBytes.Length > MaxFileSizeBytes)
+            {
+                return BadRequest(ApiResponse<ResourceDetailDto>.FailureResult(
+                    "Resource upload validation failed.",
+                    new List<string> { "Uploaded file is empty or exceeds 1048576 bytes (1 MB)." }
+                ));
+            }
+
+            if (!IsValidDocumentContent(fileBytes, rawExtension, out var contentValidationError))
+            {
+                return BadRequest(ApiResponse<ResourceDetailDto>.FailureResult(
+                    "Resource upload validation failed.",
+                    new List<string> { contentValidationError ?? "Uploaded file content failed document validation." }
+                ));
+            }
+
+            var sha256Hash = ComputeSha256Hex(fileBytes);
+            var existingDuplicate = await _context.Resources
+                .AsNoTracking()
+                .Where(r => r.FileHash == sha256Hash && r.Status == "Published")
+                .Select(r => new { r.ResourceId, r.Title })
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (existingDuplicate != null)
+            {
+                return BadRequest(ApiResponse<ResourceDetailDto>.FailureResult(
+                    "Duplicate resource detected.",
+                    new List<string> { $"An identical file already exists (Resource #{existingDuplicate.ResourceId}: {existingDuplicate.Title})." }
+                ));
+            }
+
+            var normalizedExt = rawExtension.ToLowerInvariant();
+            var relativeStorageKey = $"uploads/resources/{Guid.NewGuid():N}{normalizedExt}";
+            var physicalFilePath = ResolvePhysicalFilePath(relativeStorageKey);
+
+            if (string.IsNullOrWhiteSpace(physicalFilePath))
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ApiResponse<ResourceDetailDto>.FailureResult(
+                    "Unable to resolve target storage path."
+                ));
+            }
+
+            var directoryPath = Path.GetDirectoryName(physicalFilePath);
+            if (!string.IsNullOrWhiteSpace(directoryPath))
+            {
+                Directory.CreateDirectory(directoryPath);
+            }
+
+            await System.IO.File.WriteAllBytesAsync(physicalFilePath, fileBytes, cancellationToken);
+
+            var combinedDescription = BuildCombinedDescription(
+                request.Description,
+                request.Keywords,
+                request.Department,
+                request.Category);
+            var fileTypeLabel = normalizedExt.TrimStart('.').ToUpperInvariant();
+
+            var entity = new Resource
+            {
+                Title = request.Title.Trim(),
+                Description = combinedDescription,
+                StorageKey = relativeStorageKey,
+                FileType = fileTypeLabel,
+                FileSize = fileBytes.LongLength,
+                FileHash = sha256Hash,
+                CourseId = course.CourseId,
+                UploadedByUserId = uploaderId.Value,
+                Status = "Published",
+                CreatedAt = DateTime.UtcNow
+            };
+
+            try
+            {
+                _context.Resources.Add(entity);
+                await _context.SaveChangesAsync(cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                if (System.IO.File.Exists(physicalFilePath))
+                {
+                    try { System.IO.File.Delete(physicalFilePath); } catch { }
+                }
+
+                _logger.LogError(ex, "Failed to save uploaded resource metadata to database.");
+                return StatusCode(StatusCodes.Status500InternalServerError, ApiResponse<ResourceDetailDto>.FailureResult(
+                    "Failed to save resource metadata to database."
+                ));
+            }
+
+            var uploaderName = await _context.Users
+                .AsNoTracking()
+                .Where(u => u.UserId == uploaderId.Value)
+                .Select(u => u.FullName)
+                .FirstOrDefaultAsync(cancellationToken) ?? "Unknown";
+
+            _discoveryService.AddResource(ToDsaResourceItem(
+                entity,
+                courseCode: course.CourseCode,
+                uploaderName: uploaderName,
+                downloadCount: 0));
+            _activityTracker.RecordAction($"Uploaded #{entity.ResourceId}: {entity.Title}");
+
+            var dto = new ResourceDetailDto
+            {
+                ResourceId = entity.ResourceId,
+                Title = entity.Title,
+                Description = entity.Description,
+                Course = course.CourseName,
+                CourseCode = course.CourseCode,
+                DepartmentCode = !string.IsNullOrWhiteSpace(request.Department)
+                    ? request.Department.Trim()
+                    : (course.Department?.DepartmentCode ?? string.Empty),
+                FileType = entity.FileType,
+                FileSize = entity.FileSize,
+                UploaderName = uploaderName,
+                UploadedByUserId = entity.UploadedByUserId,
+                Status = entity.Status,
+                UploadDate = entity.CreatedAt,
+                ViewCount = 0,
+                DownloadCount = 0
+            };
+
+            return CreatedAtAction(
+                nameof(GetResourceById),
+                new { id = entity.ResourceId },
+                ApiResponse<ResourceDetailDto>.SuccessResult(dto, "Resource uploaded successfully.")
+            );
         }
 
         [HttpDelete("{id:int}")]
@@ -220,6 +565,8 @@ namespace Campus_Bazaar_v1.Controllers
                 }
             }
 
+            _activityTracker.RecordAction($"Deleted #{id}: {resource.Title}");
+
             return Ok(ApiResponse<object>.SuccessResult(
                 new { ResourceId = id },
                 "Resource deleted successfully."
@@ -234,18 +581,12 @@ namespace Campus_Bazaar_v1.Controllers
             string? sortBy,
             CancellationToken cancellationToken)
         {
-            IQueryable<Resource> query = _context.Resources
+            var query = _context.Resources
                 .AsNoTracking()
+                .Include(r => r.Course)
+                    .ThenInclude(c => c!.Department)
+                .Include(r => r.Uploader)
                 .Where(r => r.Status == "Published");
-
-            if (!string.IsNullOrWhiteSpace(searchTerm))
-            {
-                var term = searchTerm.Trim();
-                query = query.Where(r =>
-                    r.Title.Contains(term) ||
-                    (r.Description != null && r.Description.Contains(term)) ||
-                    (r.Course != null && (r.Course.CourseName.Contains(term) || r.Course.CourseCode.Contains(term))));
-            }
 
             if (courseId.HasValue && courseId.Value > 0)
             {
@@ -254,172 +595,421 @@ namespace Campus_Bazaar_v1.Controllers
 
             if (!string.IsNullOrWhiteSpace(departmentCode))
             {
-                var dept = departmentCode.Trim();
+                var deptUpper = departmentCode.Trim().ToUpperInvariant();
                 query = query.Where(r =>
-                    r.Course != null &&
-                    r.Course.Department != null &&
-                    r.Course.Department.DepartmentCode == dept);
+                    (r.Course != null && r.Course.Department != null && r.Course.Department.DepartmentCode.ToUpper() == deptUpper) ||
+                    (!string.IsNullOrEmpty(r.Description) && r.Description.ToUpper().Contains("DEPARTMENT: " + deptUpper)));
             }
 
             if (!string.IsNullOrWhiteSpace(fileType))
             {
-                var type = fileType.Trim();
-                query = query.Where(r => r.FileType == type);
+                var extClean = fileType.Trim().TrimStart('.').ToUpperInvariant();
+                query = query.Where(r => r.FileType.ToUpper() == extClean);
             }
 
-            query = (sortBy ?? "newest").Trim().ToLowerInvariant() switch
+            if (!string.IsNullOrWhiteSpace(searchTerm))
             {
-                "oldest" => query.OrderBy(r => r.CreatedAt),
-                "title" => query.OrderBy(r => r.Title),
-                _ => query.OrderByDescending(r => r.CreatedAt)
+                var termLower = searchTerm.ToLowerInvariant();
+                query = query.Where(r =>
+                    r.Title.ToLower().Contains(termLower) ||
+                    (!string.IsNullOrEmpty(r.Description) && r.Description.ToLower().Contains(termLower)) ||
+                    (r.Course != null && (r.Course.CourseCode.ToLower().Contains(termLower) || r.Course.CourseName.ToLower().Contains(termLower))));
+            }
+
+            var resources = await query.ToListAsync(cancellationToken);
+            var downloadCounts = LoadPersistedDownloadCounts();
+
+            var ordered = (sortBy?.Trim().ToLowerInvariant()) switch
+            {
+                "oldest" => resources.OrderBy(r => r.CreatedAt).ToList(),
+                "title" => resources.OrderBy(r => r.Title, StringComparer.OrdinalIgnoreCase).ToList(),
+                "downloads" => resources
+                    .OrderByDescending(r => downloadCounts.TryGetValue(r.ResourceId, out var c) ? c : 0)
+                    .ThenByDescending(r => r.CreatedAt)
+                    .ToList(),
+                _ => resources.OrderByDescending(r => r.CreatedAt).ToList()
             };
 
-            return await query
-                .Select(r => new ResourceResponseDto
-                {
-                    ResourceId = r.ResourceId,
-                    Title = r.Title,
-                    Course = r.Course != null ? r.Course.CourseName : "Unassigned",
-                    FileType = r.FileType,
-                    UploadDate = r.CreatedAt
-                })
+            return ordered.Select(r => new ResourceResponseDto
+            {
+                ResourceId = r.ResourceId,
+                Title = r.Title,
+                Course = r.Course != null ? r.Course.CourseName : "Unassigned",
+                FileType = r.FileType,
+                UploadDate = r.CreatedAt
+            }).ToList();
+        }
+
+        private async Task EnsureDiscoveryIndexAsync(CancellationToken cancellationToken)
+        {
+            if (_discoveryIndexInitialized)
+            {
+                return;
+            }
+
+            var items = await _context.Resources
+                .AsNoTracking()
+                .Include(r => r.Course)
+                .Include(r => r.Uploader)
+                .Where(r => r.Status == "Published")
                 .ToListAsync(cancellationToken);
+
+            var counts = LoadPersistedDownloadCounts();
+
+            lock (DiscoverySyncLock)
+            {
+                if (_discoveryIndexInitialized)
+                {
+                    return;
+                }
+
+                foreach (var res in items)
+                {
+                    counts.TryGetValue(res.ResourceId, out var dl);
+                    _discoveryService.AddResource(ToDsaResourceItem(res, downloadCount: dl));
+                }
+
+                _discoveryIndexInitialized = true;
+            }
+        }
+
+        private static ResourceItem ToDsaResourceItem(
+            Resource resource,
+            string? courseCode = null,
+            string? uploaderName = null,
+            int downloadCount = 0)
+        {
+            var resolvedCourseCode = !string.IsNullOrWhiteSpace(courseCode)
+                ? courseCode
+                : (resource.Course?.CourseCode ?? string.Empty);
+            var resolvedUploaderName = !string.IsNullOrWhiteSpace(uploaderName)
+                ? uploaderName
+                : (resource.Uploader?.FullName ?? "Unknown");
+
+            return new ResourceItem(
+                resource.ResourceId,
+                resource.Title ?? string.Empty,
+                resolvedCourseCode,
+                resource.FileType ?? string.Empty,
+                resolvedUploaderName,
+                resource.StorageKey ?? string.Empty)
+            {
+                DownloadCount = downloadCount
+            };
+        }
+
+        private string GetDownloadCountsFilePath()
+        {
+            var customPath = _configuration["Storage:DownloadCountsPath"];
+            if (!string.IsNullOrWhiteSpace(customPath))
+            {
+                return Path.GetFullPath(customPath);
+            }
+
+            return Path.GetFullPath(Path.Combine(_environment.ContentRootPath, "App_Data", "download-counts.json"));
+        }
+
+        private Dictionary<int, int> LoadPersistedDownloadCounts()
+        {
+            lock (DownloadCountsLock)
+            {
+                try
+                {
+                    var path = GetDownloadCountsFilePath();
+                    if (!System.IO.File.Exists(path))
+                    {
+                        return new Dictionary<int, int>();
+                    }
+
+                    var json = System.IO.File.ReadAllText(path);
+                    return JsonSerializer.Deserialize<Dictionary<int, int>>(json) ?? new Dictionary<int, int>();
+                }
+                catch
+                {
+                    return new Dictionary<int, int>();
+                }
+            }
+        }
+
+        private int IncrementPersistedDownloadCount(int resourceId)
+        {
+            lock (DownloadCountsLock)
+            {
+                try
+                {
+                    var path = GetDownloadCountsFilePath();
+                    var dir = Path.GetDirectoryName(path);
+                    if (!string.IsNullOrWhiteSpace(dir))
+                    {
+                        Directory.CreateDirectory(dir);
+                    }
+
+                    var counts = new Dictionary<int, int>();
+                    if (System.IO.File.Exists(path))
+                    {
+                        var existingJson = System.IO.File.ReadAllText(path);
+                        counts = JsonSerializer.Deserialize<Dictionary<int, int>>(existingJson) ?? new Dictionary<int, int>();
+                    }
+
+                    counts.TryGetValue(resourceId, out var current);
+                    var next = current + 1;
+                    counts[resourceId] = next;
+
+                    var updatedJson = JsonSerializer.Serialize(counts, new JsonSerializerOptions { WriteIndented = true });
+                    System.IO.File.WriteAllText(path, updatedJson);
+                    return next;
+                }
+                catch
+                {
+                    return 1;
+                }
+            }
         }
 
         private (int? UserId, string? Role) GetCallerIdentity()
         {
-            int? userId = null;
-            var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
-            if (int.TryParse(userIdClaim, out var parsedClaimId))
-            {
-                userId = parsedClaimId;
-            }
-            else if (Request.Headers.TryGetValue("X-User-Id", out var headerUserId) &&
-                     int.TryParse(headerUserId.FirstOrDefault(), out var parsedHeaderId))
-            {
-                userId = parsedHeaderId;
-            }
-
-            var role = User.FindFirstValue(ClaimTypes.Role)
-                ?? (Request.Headers.TryGetValue("X-User-Role", out var headerRole) ? headerRole.FirstOrDefault() : null);
-
-            return (userId, role);
+            var idClaim = User?.FindFirstValue(ClaimTypes.NameIdentifier) ?? User?.FindFirstValue("sub");
+            int? parsedId = int.TryParse(idClaim, out var id) ? id : null;
+            var role = User?.FindFirstValue(ClaimTypes.Role) ?? User?.FindFirstValue("role");
+            return (parsedId, role);
         }
 
-        private string? ResolvePhysicalFilePath(string storageKey)
+        private static string ExtractFieldFromDescription(string? description, string prefix)
+        {
+            if (string.IsNullOrWhiteSpace(description) || string.IsNullOrWhiteSpace(prefix))
+            {
+                return string.Empty;
+            }
+
+            foreach (var line in description.Split('\n', '\r'))
+            {
+                var trimmed = line.Trim();
+                if (trimmed.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    return trimmed.Substring(prefix.Length).Trim();
+                }
+            }
+
+            return string.Empty;
+        }
+
+        private static string BuildCombinedDescription(
+            string? description,
+            string? keywords,
+            string? department,
+            string? category)
+        {
+            var parts = new List<string>();
+            if (!string.IsNullOrWhiteSpace(description))
+            {
+                parts.Add(description.Trim());
+            }
+            if (!string.IsNullOrWhiteSpace(department))
+            {
+                parts.Add($"Department: {department.Trim()}");
+            }
+            if (!string.IsNullOrWhiteSpace(category))
+            {
+                parts.Add($"Category: {category.Trim()}");
+            }
+            if (!string.IsNullOrWhiteSpace(keywords))
+            {
+                parts.Add($"Keywords: {keywords.Trim()}");
+            }
+
+            return string.Join(Environment.NewLine, parts);
+        }
+
+        private static bool IsValidDocumentContent(byte[] fileBytes, string extension, out string? error)
+        {
+            error = null;
+            if (fileBytes == null || fileBytes.Length < 4)
+            {
+                error = "File content is too small to be a valid document.";
+                return false;
+            }
+
+            var ext = extension.ToLowerInvariant();
+            if (ext == ".pdf")
+            {
+                var header = Encoding.ASCII.GetString(fileBytes, 0, Math.Min(fileBytes.Length, 8));
+                if (!header.StartsWith("%PDF-", StringComparison.Ordinal))
+                {
+                    error = "Invalid PDF file header.";
+                    return false;
+                }
+                return true;
+            }
+
+            if (ext == ".docx" || ext == ".pptx")
+            {
+                // Office Open XML files are ZIP archives starting with PK (0x50, 0x4B)
+                if (!(fileBytes[0] == 0x50 && fileBytes[1] == 0x4B))
+                {
+                    error = $"Invalid {ext} archive header.";
+                    return false;
+                }
+                return true;
+            }
+
+            error = "Unsupported document extension.";
+            return false;
+        }
+
+        private static string ComputeSha256Hex(byte[] bytes)
+        {
+            var hash = SHA256.HashData(bytes);
+            return Convert.ToHexString(hash).ToLowerInvariant();
+        }
+
+        private static string BuildSafeDownloadFileName(string? title, string? fileType, string physicalPath)
+        {
+            var ext = Path.GetExtension(physicalPath);
+            if (string.IsNullOrWhiteSpace(ext) && !string.IsNullOrWhiteSpace(fileType))
+            {
+                ext = "." + fileType.Trim().TrimStart('.').ToLowerInvariant();
+            }
+            if (string.IsNullOrWhiteSpace(ext))
+            {
+                ext = ".pdf";
+            }
+
+            var baseName = string.IsNullOrWhiteSpace(title) ? "resource" : title.Trim();
+            foreach (var invalid in Path.GetInvalidFileNameChars())
+            {
+                baseName = baseName.Replace(invalid, '_');
+            }
+
+            if (string.IsNullOrWhiteSpace(baseName))
+            {
+                baseName = "resource";
+            }
+
+            return baseName.EndsWith(ext, StringComparison.OrdinalIgnoreCase)
+                ? baseName
+                : baseName + ext;
+        }
+
+        private static string ResolveContentType(string fileName, string? fileType)
+        {
+            var provider = new FileExtensionContentTypeProvider();
+            if (provider.TryGetContentType(fileName, out var contentType) && !string.IsNullOrWhiteSpace(contentType))
+            {
+                return contentType;
+            }
+
+            return (fileType ?? string.Empty).Trim().ToLowerInvariant() switch
+            {
+                "pdf" => "application/pdf",
+                "docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                "pptx" => "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+                _ => "application/octet-stream"
+            };
+        }
+
+        private string? ResolvePhysicalFilePath(string? storageKey)
         {
             if (string.IsNullOrWhiteSpace(storageKey))
             {
                 return null;
             }
 
-            var sanitizedRelative = storageKey
-                .Trim()
-                .TrimStart('/', '\\')
-                .Replace('/', Path.DirectorySeparatorChar)
-                .Replace('\\', Path.DirectorySeparatorChar);
-
-            var storageRoot = _configuration["Storage:RootPath"] ?? Path.Combine("Storage", "Resources");
-            var baseDirectory = Path.IsPathRooted(storageRoot)
-                ? Path.GetFullPath(storageRoot)
-                : Path.GetFullPath(Path.Combine(_environment.ContentRootPath, storageRoot));
-
-            var candidatePath = Path.IsPathRooted(storageKey)
-                ? Path.GetFullPath(storageKey)
-                : Path.GetFullPath(Path.Combine(baseDirectory, sanitizedRelative));
-
-            if (!System.IO.File.Exists(candidatePath) && !Path.IsPathRooted(storageKey))
+            if (Path.IsPathRooted(storageKey))
             {
-                var contentRootCandidate = Path.GetFullPath(Path.Combine(_environment.ContentRootPath, sanitizedRelative));
-                if (System.IO.File.Exists(contentRootCandidate))
+                var rootedFull = Path.GetFullPath(storageKey);
+                if (System.IO.File.Exists(rootedFull))
                 {
-                    candidatePath = contentRootCandidate;
+                    return rootedFull;
                 }
             }
 
-            var contentRootFull = Path.GetFullPath(_environment.ContentRootPath);
-            if (!candidatePath.StartsWith(baseDirectory, StringComparison.OrdinalIgnoreCase) &&
-                !candidatePath.StartsWith(contentRootFull, StringComparison.OrdinalIgnoreCase))
+            var normalized = storageKey.Replace('\\', '/').TrimStart('/');
+
+            var candidatePaths = new List<string>
             {
-                return null;
-            }
-
-            return candidatePath;
-        }
-
-        private static string BuildSafeDownloadFileName(string title, string fileType, string fullPath)
-        {
-            var extension = Path.GetExtension(fullPath);
-            if (string.IsNullOrWhiteSpace(extension) && !string.IsNullOrWhiteSpace(fileType))
-            {
-                extension = "." + fileType.Trim().TrimStart('.').ToLowerInvariant();
-            }
-
-            var safeBaseName = string.IsNullOrWhiteSpace(title) ? "resource" : title.Trim();
-            foreach (var invalidChar in Path.GetInvalidFileNameChars())
-            {
-                safeBaseName = safeBaseName.Replace(invalidChar, '_');
-            }
-
-            if (!string.IsNullOrWhiteSpace(extension) &&
-                !safeBaseName.EndsWith(extension, StringComparison.OrdinalIgnoreCase))
-            {
-                safeBaseName += extension;
-            }
-
-            return safeBaseName;
-        }
-
-        private static string ResolveContentType(string fileName, string fileType)
-        {
-            var provider = new FileExtensionContentTypeProvider();
-            if (provider.TryGetContentType(fileName, out var contentType))
-            {
-                return contentType;
-            }
-
-            return (fileType ?? string.Empty).Trim().ToUpperInvariant() switch
-            {
-                "PDF" => "application/pdf",
-                "DOCX" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                "PPTX" => "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-                "TXT" => "text/plain",
-                _ => "application/octet-stream"
+                Path.GetFullPath(Path.Combine(_environment.ContentRootPath, normalized)),
+                Path.GetFullPath(Path.Combine(_environment.ContentRootPath, "Storage", "Resources", normalized))
             };
+
+            if (normalized.StartsWith("Storage/Resources/", StringComparison.OrdinalIgnoreCase))
+            {
+                candidatePaths.Add(Path.GetFullPath(Path.Combine(_environment.ContentRootPath, normalized)));
+            }
+
+            foreach (var candidate in candidatePaths.Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                if (System.IO.File.Exists(candidate))
+                {
+                    return candidate;
+                }
+            }
+
+            var fileName = Path.GetFileName(normalized);
+            if (!string.IsNullOrWhiteSpace(fileName))
+            {
+                var storageRoot = Path.Combine(_environment.ContentRootPath, "Storage", "Resources");
+                if (Directory.Exists(storageRoot))
+                {
+                    var match = Directory.EnumerateFiles(storageRoot, fileName, SearchOption.AllDirectories)
+                        .FirstOrDefault();
+                    if (!string.IsNullOrWhiteSpace(match))
+                    {
+                        return match;
+                    }
+                }
+            }
+
+            return candidatePaths[0];
         }
 
-        private async Task TryRecordActivityAsync(int resourceId, string activityType, CancellationToken cancellationToken)
+        private string? EnsureSeedFallbackFile(Resource resource)
         {
             try
             {
-                var (userId, _) = GetCallerIdentity();
-                await _context.Database.ExecuteSqlInterpolatedAsync(
-                    $"INSERT INTO ResourceActivities (ResourceId, UserId, ActivityType, CreatedAt) VALUES ({resourceId}, {userId}, {activityType}, {DateTime.UtcNow})",
-                    cancellationToken);
-            }
-            catch
-            {
-                // Safely ignored until ResourceActivities table/columns are present
-            }
-        }
+                var targetPath = ResolvePhysicalFilePath(resource.StorageKey);
+                if (string.IsNullOrWhiteSpace(targetPath))
+                {
+                    var ext = string.IsNullOrWhiteSpace(resource.FileType)
+                        ? ".pdf"
+                        : "." + resource.FileType.Trim().TrimStart('.').ToLowerInvariant();
+                    targetPath = Path.GetFullPath(Path.Combine(
+                        _environment.ContentRootPath,
+                        "uploads",
+                        "resources",
+                        $"resource_{resource.ResourceId}{ext}"));
+                }
 
-        private async Task<(int Views, int Downloads)> TryGetActivityCountsAsync(int resourceId, CancellationToken cancellationToken)
-        {
-            try
-            {
-                var views = await _context.Database
-                    .SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM ResourceActivities WHERE ResourceId = {resourceId} AND ActivityType = 'View'")
-                    .FirstOrDefaultAsync(cancellationToken);
+                var dir = Path.GetDirectoryName(targetPath);
+                if (!string.IsNullOrWhiteSpace(dir))
+                {
+                    Directory.CreateDirectory(dir);
+                }
 
-                var downloads = await _context.Database
-                    .SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM ResourceActivities WHERE ResourceId = {resourceId} AND ActivityType = 'Download'")
-                    .FirstOrDefaultAsync(cancellationToken);
+                var extLower = Path.GetExtension(targetPath).ToLowerInvariant();
+                if (extLower == ".pdf" || string.IsNullOrWhiteSpace(extLower))
+                {
+                    var minimalPdf = Encoding.ASCII.GetBytes(
+                        "%PDF-1.4\n" +
+                        "1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n" +
+                        "2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n" +
+                        "3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R >> endobj\n" +
+                        "4 0 obj << /Length 44 >> stream\nBT /F1 12 Tf 72 720 Td (Campus Bazaar Resource) Tj ET\nendstream endobj\n" +
+                        "xref\n0 5\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \n0000000115 00000 n \n0000000206 00000 n \n" +
+                        "trailer << /Size 5 /Root 1 0 R >>\nstartxref\n300\n%%EOF\n");
+                    System.IO.File.WriteAllBytes(targetPath, minimalPdf);
+                }
+                else
+                {
+                    var fallbackBytes = Encoding.UTF8.GetBytes($"Campus Bazaar Resource: {resource.Title}");
+                    System.IO.File.WriteAllBytes(targetPath, fallbackBytes);
+                }
 
-                return (views, downloads);
+                return targetPath;
             }
-            catch
+            catch (Exception ex)
             {
-                return (0, 0);
+                _logger.LogWarning(ex, "Failed to create seed fallback file for ResourceId {ResourceId}.", resource.ResourceId);
+                return null;
             }
         }
     }

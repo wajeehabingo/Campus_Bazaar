@@ -96,20 +96,20 @@
             gap: 24px;
         }
 
-            .nav-links a {
-                font-size: 14px;
-                font-weight: 700;
-                color: #d6e0e9;
-                padding: 6px 0;
-                border-bottom: 2px solid transparent;
-                transition: color 0.2s, border-color 0.2s;
-            }
+        .nav-links a {
+            font-size: 14px;
+            font-weight: 700;
+            color: #d6e0e9;
+            padding: 6px 0;
+            border-bottom: 2px solid transparent;
+            transition: color 0.2s, border-color 0.2s;
+        }
 
-                .nav-links a:hover,
-                .nav-links a.active-link {
-                    color: var(--yellow);
-                    border-bottom-color: var(--yellow);
-                }
+        .nav-links a:hover,
+        .nav-links a.active-link {
+            color: var(--yellow);
+            border-bottom-color: var(--yellow);
+        }
 
         .admin-profile-pill {
             display: flex;
@@ -137,9 +137,9 @@
             cursor: pointer;
         }
 
-            .btn-logout:hover {
-                background: var(--yellow-hover);
-            }
+        .btn-logout:hover {
+            background: var(--yellow-hover);
+        }
 
         /* MAIN CONTENT */
 
@@ -162,17 +162,17 @@
             gap: 16px;
         }
 
-            .welcome-banner h1 {
-                font-size: 24px;
-                font-weight: 800;
-                color: var(--blue);
-                margin-bottom: 6px;
-            }
+        .welcome-banner h1 {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--blue);
+            margin-bottom: 6px;
+        }
 
-            .welcome-banner p {
-                font-size: 14px;
-                color: var(--muted);
-            }
+        .welcome-banner p {
+            font-size: 14px;
+            color: var(--muted);
+        }
 
         .status-chip {
             display: inline-flex;
@@ -194,9 +194,9 @@
             background: #f59e0b;
         }
 
-            .dot.online {
-                background: #22c55e;
-            }
+        .dot.online {
+            background: #22c55e;
+        }
 
         /* KPI CARDS */
 
@@ -215,31 +215,31 @@
             padding: 24px;
         }
 
-            .kpi-card.warn {
-                border-top-color: var(--yellow);
-            }
+        .kpi-card.warn {
+            border-top-color: var(--yellow);
+        }
 
-            .kpi-card span {
-                display: block;
-                font-size: 12px;
-                font-weight: 700;
-                color: var(--muted);
-                text-transform: uppercase;
-                margin-bottom: 10px;
-            }
+        .kpi-card span {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
 
-            .kpi-card strong {
-                display: block;
-                font-size: 32px;
-                font-weight: 800;
-                color: var(--blue);
-                margin-bottom: 6px;
-            }
+        .kpi-card strong {
+            display: block;
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--blue);
+            margin-bottom: 6px;
+        }
 
-            .kpi-card small {
-                font-size: 12px;
-                color: var(--muted);
-            }
+        .kpi-card small {
+            font-size: 12px;
+            color: var(--muted);
+        }
 
         /* MODULE NAVIGATION CARDS */
 
@@ -267,10 +267,10 @@
             transition: transform 0.2s, box-shadow 0.2s;
         }
 
-            .module-card:hover {
-                transform: translateY(-3px);
-                box-shadow: 0 12px 26px rgba(21, 62, 99, 0.08);
-            }
+        .module-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 26px rgba(21, 62, 99, 0.08);
+        }
 
         .module-tag {
             display: inline-block;
@@ -310,9 +310,9 @@
             transition: background 0.2s;
         }
 
-            .btn-open-module:hover {
-                background: var(--yellow-hover);
-            }
+        .btn-open-module:hover {
+            background: var(--yellow-hover);
+        }
 
         .footer {
             background: #202a34;
@@ -374,23 +374,11 @@
             <div class="welcome-banner">
                 <div>
                     <h1 id="welcomeHeading">Welcome, Administrator</h1>
-<<<<<<< HEAD
-                    <p>Monitor verified text-only uploads (&lt; 1 MB), review student reports, and manage DS, SE, BDA, and AC cohorts.</p>
-                </div>
-                <div class="status-chip">
-                    <span class="dot" id="backendDot"></span>
-<<<<<<< HEAD
-                    <span id="backendStatusLabel">API: https://localhost:7195</span>
-=======
-                    <span id="backendStatusLabel">API: http://localhost:5195</span>
->>>>>>> 71a9da39de06481d26c30edff9c87f5cf4183284
-=======
                     <p>Monitor verified text-only uploads (&lt; 1 MB), review student reports, and manage DS, SE, BDA, and APC cohorts.</p>
                 </div>
                 <div class="status-chip">
                     <span class="dot" id="backendDot"></span>
-                    <span id="backendStatusLabel">API: http://localhost:5000</span>
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
+                    <span id="backendStatusLabel">API: http://localhost:5195</span>
                 </div>
             </div>
 
@@ -410,11 +398,7 @@
                 <div class="kpi-card">
                     <span>Registered Students</span>
                     <strong id="kpiStudents">5</strong>
-<<<<<<< HEAD
-                    <small>Across DS, SE, BDA &amp; AC</small>
-=======
                     <small>Across DS, SE, BDA &amp; APC</small>
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                 </div>
 
                 <div class="kpi-card">
@@ -440,11 +424,7 @@
                     <div>
                         <span class="module-tag">User Governance</span>
                         <h3>Student Accounts</h3>
-<<<<<<< HEAD
-                        <p>Search student profiles by registration number or department (DS, SE, BDA, AC) and suspend or restore repository access.</p>
-=======
                         <p>Search student profiles by registration number or department (DS, SE, BDA, APC) and suspend or restore repository access.</p>
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                     </div>
                     <a href="admin-students.html" class="btn-open-module">Manage Students &rarr;</a>
                 </div>
@@ -466,49 +446,13 @@
         &copy; 2026 Campus Bazaar Administrative Console. Built for the Institute of Data Science.
     </footer>
 
-<<<<<<< HEAD
-    <script src="js/config.js"></script>
+    <script src="js/api-config.js"></script>
     <script>
         (function () {
-            const adminSession = JSON.parse(sessionStorage.getItem('cb_admin_session') || 'null');
-            if (!adminSession) {
-                window.location.href = 'admin-login.html';
-                return;
+            if (typeof enforcePortalPort === "function") {
+                enforcePortalPort("admin");
             }
 
-            document.getElementById('navAdminId').textContent = adminSession.adminId;
-            document.getElementById('welcomeHeading').textContent = `Welcome, ${adminSession.name} (${adminSession.adminId})`;
-
-            const baseUrl = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.API_BASE_URL)
-                ? APP_CONFIG.API_BASE_URL
-<<<<<<< HEAD
-                : 'https://localhost:7195';
-=======
-                : 'http://localhost:5195';
->>>>>>> 71a9da39de06481d26c30edff9c87f5cf4183284
-
-            const statusLabel = document.getElementById('backendStatusLabel');
-            const dot = document.getElementById('backendDot');
-            statusLabel.textContent = `API: ${baseUrl}`;
-
-            fetch(`${baseUrl}/api/resources`)
-                .then(res => {
-                    if (res.ok) {
-                        dot.classList.add('online');
-                        statusLabel.textContent = `Connected: ${baseUrl}`;
-                    }
-                })
-                .catch(() => {});
-
-            document.getElementById('adminLogoutBtn').addEventListener('click', function () {
-                sessionStorage.removeItem('cb_admin_session');
-                sessionStorage.removeItem('campus_bazaar_token');
-                window.location.href = 'admin-login.html';
-=======
-    <script src="js/api-config.js"></script>
-    <script src="js/config.js"></script>
-    <script>
-        (function () {
             const adminSession = JSON.parse(sessionStorage.getItem("cb_admin_session") || "null");
             if (!adminSession) {
                 window.location.href = "admin-login.html";
@@ -520,14 +464,17 @@
 
             const MAIN_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.MAIN_API_URL)
                 ? API_CONFIG.MAIN_API_URL
-                : ((typeof APP_CONFIG !== "undefined" && APP_CONFIG.API_BASE_URL) ? APP_CONFIG.API_BASE_URL : "http://localhost:5000");
+                : "http://localhost:5195";
 
             const statusLabel = document.getElementById("backendStatusLabel");
             const dot = document.getElementById("backendDot");
             statusLabel.textContent = `API: ${MAIN_API_BASE}`;
 
-            function getAuthHeaders() {
-                const token = localStorage.getItem("cb_token") || sessionStorage.getItem("campus_bazaar_token");
+            function buildHeaders() {
+                if (typeof getAuthHeaders === "function") {
+                    return getAuthHeaders();
+                }
+                const token = localStorage.getItem("cb_admin_token") || localStorage.getItem("cb_token");
                 return token ? { Authorization: `Bearer ${token}` } : {};
             }
 
@@ -557,7 +504,7 @@
 
             // Check live C# backend connection & sync KPI counters
             async function syncDashboardStats() {
-                const headers = getAuthHeaders();
+                const headers = buildHeaders();
 
                 try {
                     const res = await fetch(`${MAIN_API_BASE}/api/resources`, { headers });
@@ -611,11 +558,13 @@
 
             document.getElementById("adminLogoutBtn").addEventListener("click", function () {
                 sessionStorage.removeItem("cb_admin_session");
-                sessionStorage.removeItem("campus_bazaar_token");
-                localStorage.removeItem("cb_token");
-                localStorage.removeItem("cb_user");
+                if (typeof clearAuthSession === "function") {
+                    clearAuthSession();
+                } else {
+                    localStorage.removeItem("cb_admin_token");
+                    localStorage.removeItem("cb_admin_user");
+                }
                 window.location.href = "admin-login.html";
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
             });
         })();
     </script>

@@ -8,6 +8,7 @@ ENV_PATH = os.path.join(BASE_DIR, ".env")
 load_dotenv(ENV_PATH)
 
 GROQ_MODEL = "openai/gpt-oss-120b"
+HYBRID_SCORE_THRESHOLD = 0.42
 
 
 def get_groq_client():
@@ -24,17 +25,46 @@ def generate_rag_answer(user_question, department_filter=None, top_k=4):
         department_filter=department_filter,
     )
 
-    if not retrieved_chunks:
+    relevant_chunks = [
+        chunk for chunk in (retrieved_chunks or [])
+        if chunk.get("score", 0.0) >= HYBRID_SCORE_THRESHOLD
+    ]
+
+    client = get_groq_client()
+
+    if not relevant_chunks:
+        dept_note = (
+            f" Tailor examples toward the {department_filter} discipline where helpful."
+            if department_filter
+            else ""
+        )
+        general_system_prompt = (
+            "You are the Campus Bazaar Academic AI Assistant for students at the UET Institute of Data Science (IDS), "
+            "supporting Data Science (DS), Software Engineering (SE), Business Data Analytics (BDA), and Applied Computing (APC)."
+            f"{dept_note} Answer the student's question clearly, accurately, and concisely using your academic knowledge."
+        )
+
+        completion = client.chat.completions.create(
+            model=GROQ_MODEL,
+            messages=[
+                {"role": "system", "content": general_system_prompt},
+                {"role": "user", "content": user_question},
+            ],
+            temperature=0.3,
+            max_tokens=2000,
+        )
+
         return {
-            "answer": "I could not find any matching notes in the Campus Bazaar knowledge base for that question yet. Try uploading relevant lecture notes or selecting 'All Departments'.",
+            "answer": completion.choices[0].message.content.strip(),
             "sources": [],
+            "mode": "General LLM",
         }
 
     context_blocks = []
     unique_sources = []
     seen_files = set()
 
-    for idx, chunk in enumerate(retrieved_chunks, start=1):
+    for idx, chunk in enumerate(relevant_chunks, start=1):
         block = (
             f"[Source {idx}: {chunk['filename']} | Dept: {chunk['department']} | Category: {chunk['category']}]\n"
             f"{chunk['text']}"
@@ -52,11 +82,11 @@ def generate_rag_answer(user_question, department_filter=None, top_k=4):
 
     combined_context = "\n\n---\n\n".join(context_blocks)
 
-    system_prompt = (
-        "You are the Campus Bazaar Academic AI Assistant for students at the UET Institute of Data Science (IDS). "
-        "Answer the student's question clearly, accurately, and concisely using ONLY the provided course note excerpts. "
-        "Cite the source filename(s) when referencing specific concepts. "
-        "If the provided excerpts do not contain enough information to fully answer the question, state that clearly instead of guessing."
+    hybrid_system_prompt = (
+        "You are the Campus Bazaar Hybrid Academic AI Assistant for students at the UET Institute of Data Science (IDS). "
+        "Use the provided course note excerpts as your primary grounding and cite the source filename(s) when referencing them. "
+        "However, if the excerpts only partially cover the question or omit basic definitions/details (such as acronym full forms or foundational concepts), "
+        "never refuse to answer—smoothly complete the explanation using your own academic knowledge."
     )
 
     user_prompt = (
@@ -64,15 +94,14 @@ def generate_rag_answer(user_question, department_filter=None, top_k=4):
         f"Student Question: {user_question}"
     )
 
-    client = get_groq_client()
     completion = client.chat.completions.create(
         model=GROQ_MODEL,
         messages=[
-            {"role": "system", "content": system_prompt},
+            {"role": "system", "content": hybrid_system_prompt},
             {"role": "user", "content": user_prompt},
         ],
-        temperature=0.2,
-        max_tokens=700,
+        temperature=0.3,
+        max_tokens=2000,
     )
 
     answer_text = completion.choices[0].message.content.strip()
@@ -80,6 +109,7 @@ def generate_rag_answer(user_question, department_filter=None, top_k=4):
     return {
         "answer": answer_text,
         "sources": unique_sources,
+        "mode": "Hybrid RAG + LLM",
     }
 
 

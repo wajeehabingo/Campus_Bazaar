@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 
 <!DOCTYPE html>
 <html lang="en">
@@ -23,23 +22,23 @@
         <p class="nav-heading">WORKSPACE</p>
 
         <nav>
-            <button class="nav-link active" data-page="dashboard">▦ Dashboard</button>
-            <button class="nav-link" data-page="catalogue">▤ Resource Catalogue</button>
-            <button class="nav-link" data-page="upload">↑ Upload Resource</button>
-            <button class="nav-link" data-page="chat">✳ AI Assistant</button>
-            <button class="nav-link" data-page="profile">◎ My Profile</button>
-            <button class="nav-link admin-only hidden" data-page="admin">⚙ Admin Panel</button>
+            <button class="nav-link active" data-page="dashboard">â–¦ Dashboard</button>
+            <button class="nav-link" data-page="catalogue">â–¤ Resource Catalogue</button>
+            <button class="nav-link" data-page="upload">â†‘ Upload Resource</button>
+            <button class="nav-link" data-page="chat">âœ³ AI Assistant</button>
+            <button class="nav-link" data-page="profile">â—Ž My Profile</button>
+            <button class="nav-link admin-only hidden" data-page="admin">âš™ Admin Panel</button>
         </nav>
 
         <div class="sidebar-bottom">
             <p>Learn together.<br>Grow together.</p>
-            <button class="nav-link" id="logoutBtn">↪ Log Out</button>
+            <button class="nav-link" id="logoutBtn">â†ª Log Out</button>
         </div>
     </aside>
 
     <main class="main-area">
         <header class="topbar">
-            <button id="menuToggle" class="menu-button">☰</button>
+            <button id="menuToggle" class="menu-button">â˜°</button>
             <div>
                 <span class="muted">Workspace / </span>
                 <strong id="pageTitle">Dashboard</strong>
@@ -52,7 +51,7 @@
         </section>
 
         <footer>
-            <span>© 2026 LearnHub</span>
+            <span>Â© 2026 LearnHub</span>
             <span>Student Resource Portal</span>
         </footer>
     </main>
@@ -64,72 +63,3 @@
     <script src="js/main.js"></script>
 </body>
 </html>
-=======
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Campus Bazaar | Institute of Data Science</title>
-    <meta http-equiv="refresh" content="0; url=home page.html">
-    <style>
-        body {
-            margin: 0;
-            min-height: 100vh;
-            display: grid;
-            place-items: center;
-            font-family: Arial, Helvetica, sans-serif;
-            background: #f1f3f5;
-            color: #153e63;
-        }
-        .redirect-box {
-            text-align: center;
-            background: #ffffff;
-            border: 1px solid #e0e5ea;
-            border-top: 4px solid #ffd84d;
-            border-radius: 12px;
-            padding: 28px 34px;
-            box-shadow: 0 8px 24px rgba(21, 62, 99, 0.06);
-        }
-        .redirect-box h1 {
-            font-size: 20px;
-            margin-bottom: 8px;
-        }
-        .redirect-box p {
-            font-size: 13px;
-            color: #687582;
-        }
-        .redirect-box a {
-            color: #153e63;
-            font-weight: 700;
-            text-decoration: underline;
-        }
-    </style>
-    <script>
-        (function () {
-            const adminSession = sessionStorage.getItem("cb_admin_session");
-            if (adminSession) {
-                window.location.replace("admin-dashboard.html");
-                return;
-            }
-
-            const studentSession = localStorage.getItem("cb_user") ||
-                                   localStorage.getItem("registeredStudent") ||
-                                   localStorage.getItem("currentUser");
-            if (studentSession) {
-                window.location.replace("dashboard.html");
-                return;
-            }
-
-            window.location.replace("home page.html");
-        })();
-    </script>
-</head>
-<body>
-    <div class="redirect-box">
-        <h1>Campus Bazaar</h1>
-        <p>Redirecting to portal... <a href="home page.html">Click here if not redirected</a>.</p>
-    </div>
-</body>
-</html>
->>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
