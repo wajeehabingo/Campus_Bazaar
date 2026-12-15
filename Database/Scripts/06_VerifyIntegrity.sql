@@ -50,6 +50,8 @@ END CATCH;
 
 -- -------------------------------------------------------------------------
 PRINT '=== 3. TESTING UNIQUE CONSTRAINT ENFORCEMENT ===';
+DECLARE @ValidDeptId INT = (SELECT TOP 1 [DepartmentId] FROM dbo.Departments WHERE [DepartmentCode] IN (N'DS', N'SE', N'BDA', N'APC') ORDER BY [DepartmentId] ASC);
+
 BEGIN TRY
     INSERT INTO dbo.Departments ([DepartmentCode], [DepartmentName])
     VALUES (N'APC', N'Duplicate Applied Computing');
@@ -95,6 +97,34 @@ FROM dbo.Users
 WHERE [UserId] = @TestUserId;
 
 DELETE FROM dbo.Users WHERE [UserId] = @TestUserId;
+PRINT '=== 4. TESTING CHECK & DEFAULT CONSTRAINTS + CLEANUP ===';
+DECLARE @TestMentorId INT;
+
+BEGIN TRY
+    INSERT INTO dbo.Mentors ([DepartmentId], [FullName], [Email], [AvailabilityStatus])
+    VALUES (@ValidDeptId, N'Invalid Status Mentor', N'invalid.status.test@campusbazaar.edu', N'OnVacation');
+
+    PRINT 'FAIL: Check constraint did not block invalid AvailabilityStatus.';
+END TRY
+BEGIN CATCH
+    PRINT 'PASS: Blocked invalid AvailabilityStatus -> ' + ERROR_MESSAGE();
+END CATCH;
+
+INSERT INTO dbo.Mentors ([DepartmentId], [FullName], [Email])
+VALUES (@ValidDeptId, N'Integrity Test Mentor', N'integrity.mentor.test@campusbazaar.edu');
+
+SET @TestMentorId = SCOPE_IDENTITY();
+
+SELECT
+    [MentorId],
+    [FullName],
+    [AvailabilityStatus],
+    [IsActive],
+    [CreatedAt]
+FROM dbo.Mentors
+WHERE [MentorId] = @TestMentorId;
+
+DELETE FROM dbo.Mentors WHERE [MentorId] = @TestMentorId;
 
 -- -------------------------------------------------------------------------
 PRINT '=== 5. CHECKING FOREIGN KEY CASCADE / NO-ACTION RULES ON SCHEMA ===';

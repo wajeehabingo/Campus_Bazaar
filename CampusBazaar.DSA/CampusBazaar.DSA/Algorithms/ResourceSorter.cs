@@ -76,23 +76,63 @@ namespace CampusBazaar.DSA.Algorithms
 
         public static List<ResourceItem> SortByDownloadsDescending(IReadOnlyList<ResourceItem> items)
         {
-            return MergeSort(items, (a, b) => b.DownloadCount.CompareTo(a.DownloadCount));
+            ArgumentNullException.ThrowIfNull(items);
+            var nonNull = new List<ResourceItem>(items.Count);
+            foreach (var item in items)
+            {
+                if (item != null)
+                {
+                    nonNull.Add(item);
+                }
+            }
+
+            return MergeSort(nonNull, (a, b) => b.DownloadCount.CompareTo(a.DownloadCount));
         }
 
         public static List<ResourceItem> SortByDownloadsAscending(IReadOnlyList<ResourceItem> items)
         {
-            return MergeSort(items, (a, b) => a.DownloadCount.CompareTo(b.DownloadCount));
+            ArgumentNullException.ThrowIfNull(items);
+            var nonNull = new List<ResourceItem>(items.Count);
+            foreach (var item in items)
+            {
+                if (item != null)
+                {
+                    nonNull.Add(item);
+                }
+            }
+
+            return MergeSort(nonNull, (a, b) => a.DownloadCount.CompareTo(b.DownloadCount));
         }
 
         public static List<ResourceItem> SortByTitleAscending(IReadOnlyList<ResourceItem> items)
         {
-            return MergeSort(items, (a, b) =>
+            ArgumentNullException.ThrowIfNull(items);
+            var nonNull = new List<ResourceItem>(items.Count);
+            foreach (var item in items)
+            {
+                if (item != null)
+                {
+                    nonNull.Add(item);
+                }
+            }
+
+            return MergeSort(nonNull, (a, b) =>
                 string.Compare(a.Title, b.Title, StringComparison.OrdinalIgnoreCase));
         }
 
         public static List<ResourceItem> SortByNewestFirst(IReadOnlyList<ResourceItem> items)
         {
-            return MergeSort(items, (a, b) => b.UploadDate.CompareTo(a.UploadDate));
+            ArgumentNullException.ThrowIfNull(items);
+            var nonNull = new List<ResourceItem>(items.Count);
+            foreach (var item in items)
+            {
+                if (item != null)
+                {
+                    nonNull.Add(item);
+                }
+            }
+
+            return MergeSort(nonNull, (a, b) => b.UploadDate.CompareTo(a.UploadDate));
         }
 
         // --- Filtering Helpers ---
@@ -135,7 +175,7 @@ namespace CampusBazaar.DSA.Algorithms
             var matches = new List<T>();
             foreach (var item in items)
             {
-                if (predicate(item))
+                if (item != null && predicate(item))
                 {
                     matches.Add(item);
                 }

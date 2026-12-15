@@ -1,0 +1,8 @@
+{
+  "liveServer.settings.ignoreFiles": [
+    "**/ml-service/data/**",
+    "**/.venv/**",
+    "**/venv/**",
+    "**/.git/**"
+  ]
+}

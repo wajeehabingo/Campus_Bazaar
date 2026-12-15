@@ -18,7 +18,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 // Register Application Services
 builder.Services.AddSingleton<JwtTokenService>();
 
-// Register Controllers & MVC Views
+// Register Controllers, MVC Views & API Explorer
 builder.Services.AddControllersWithViews();
 builder.Services.AddEndpointsApiExplorer();
 
@@ -31,7 +31,9 @@ if (allowedOrigins == null || allowedOrigins.Length == 0)
         "http://localhost:5500",
         "http://127.0.0.1:5500",
         "http://localhost:5501",
-        "http://127.0.0.1:5501"
+        "http://127.0.0.1:5501",
+        "http://localhost:5173",
+        "http://localhost:3000"
     };
 }
 

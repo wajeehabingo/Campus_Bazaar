@@ -17,13 +17,15 @@ namespace CampusBazaar.DSA.Services
             _titleTrie = titleTrie ?? throw new ArgumentNullException(nameof(titleTrie));
         }
 
-        // Adds to O(1) hash repository and indexes title in the Trie together
+        // Adds to O(1) hash repository and indexes title in the Trie only if added
         public void AddResource(ResourceItem item)
         {
             ArgumentNullException.ThrowIfNull(item);
 
-            _repository.AddResource(item);
-            _titleTrie.IndexTitle(item.Title, item.Id);
+            if (_repository.AddResource(item))
+            {
+                _titleTrie.IndexTitle(item.Title, item.Id);
+            }
         }
 
         // O(1) lookup by ID

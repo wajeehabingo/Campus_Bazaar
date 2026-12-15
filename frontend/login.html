@@ -151,6 +151,15 @@
                 background: var(--blue-dark);
             }
 
+<<<<<<< HEAD
+=======
+            .btn-blue:disabled {
+                opacity: 0.65;
+                cursor: not-allowed;
+                transform: none;
+            }
+
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
         .menu-toggle {
             display: none;
             border: 1px solid var(--border);
@@ -288,6 +297,35 @@
             margin-top: 5px;
         }
 
+<<<<<<< HEAD
+=======
+        /* ALERT BANNER */
+
+        .login-alert {
+            display: none;
+            padding: 11px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 18px;
+            line-height: 1.45;
+        }
+
+            .login-alert.error {
+                display: block;
+                background: #fdecea;
+                color: #b71c1c;
+                border: 1px solid #f5c6cb;
+            }
+
+            .login-alert.success {
+                display: block;
+                background: #ecfdf5;
+                color: #065f46;
+                border: 1px solid #a7f3d0;
+            }
+
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
         /* AVATAR DYNAMIC PREVIEW BOX */
 
         .avatar-preview-box {
@@ -464,7 +502,11 @@
             </nav>
 
             <div class="nav-actions">
+<<<<<<< HEAD
                 <a href="register.html" class="btn btn-yellow">Join Campus Bazaar</a>
+=======
+                <a href="login.html" class="btn btn-yellow">Join Campus Bazaar</a>
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
             </div>
 
         </div>
@@ -492,6 +534,11 @@
                 <p>Sign in with your registered credentials</p>
             </div>
 
+<<<<<<< HEAD
+=======
+            <div id="loginAlert" class="login-alert" role="alert"></div>
+
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
             <!-- DYNAMIC AVATAR PREVIEW -->
 
             <div class="avatar-preview-box" id="avatarBox">
@@ -504,11 +551,19 @@
 
             <!-- LOGIN FORM -->
 
+<<<<<<< HEAD
             <form id="loginForm" onsubmit="handleLogin(event)">
 
                 <div class="form-group">
                     <label for="regNoInput">Registration Number</label>
                     <input type="text" id="regNoInput" class="form-control" placeholder="e.g. 2023-BS-DS-01" required oninput="checkStoredAvatar()">
+=======
+            <form id="loginForm">
+
+                <div class="form-group">
+                    <label for="regNoInput">Registration Number</label>
+                    <input type="text" id="regNoInput" class="form-control" placeholder="e.g. 2023-BS-DS-01" required>
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                 </div>
 
                 <div class="form-group">
@@ -517,6 +572,7 @@
                 </div>
 
                 <div class="form-options">
+<<<<<<< HEAD
                     <label><input type="checkbox" checked> Remember me</label>
                     <a href="#">Forgot password?</a>
                 </div>
@@ -525,6 +581,15 @@
 
                 <p class="form-footer-link">
                     Don't have an account yet? <a href="register.html">Register here</a>
+=======
+                    <label><input type="checkbox" id="rememberMeCheck" checked> Remember me</label>
+                </div>
+
+                <button type="submit" id="loginSubmitBtn" class="btn btn-blue">Sign In</button>
+
+                <p class="form-footer-link">
+
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
                 </p>
 
             </form>
@@ -541,6 +606,7 @@
         </div>
     </footer>
 
+<<<<<<< HEAD
     <script>
                         (function () {
                             // Mobile navigation toggle
@@ -657,5 +723,251 @@
     <script src="js/config.js"></script>
     <script src="js/api.js"></script>
     <script src="js/main.js"></script>
+=======
+    <script src="js/api-config.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+
+    <script>
+        (function () {
+            const MAIN_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.MAIN_API_URL)
+                ? API_CONFIG.MAIN_API_URL
+                : ((typeof APP_CONFIG !== "undefined" && APP_CONFIG.API_BASE_URL) ? APP_CONFIG.API_BASE_URL : "http://localhost:5000");
+
+            function normDept(code) {
+                const upper = String(code || "").trim().toUpperCase();
+                return upper === "APC" ? "APC" : upper;
+            }
+
+            function inferDeptFromRegNo(regNo) {
+                const upper = String(regNo || "").toUpperCase();
+                if (upper.includes("-APC-") || upper.includes("-APC-")) return "APC";
+                if (upper.includes("-BDA-")) return "BDA";
+                if (upper.includes("-SE-")) return "SE";
+                if (upper.includes("-DS-")) return "DS";
+                return "DS";
+            }
+
+            function showLoginAlert(message, type) {
+                const alertBox = document.getElementById("loginAlert");
+                if (!alertBox) return;
+                alertBox.className = `login-alert ${type}`;
+                alertBox.textContent = message;
+            }
+
+            // Mobile navigation toggle
+            const menuToggle = document.getElementById("menuToggle");
+            const navLinks = document.getElementById("navLinks");
+
+            if (menuToggle && navLinks) {
+                menuToggle.addEventListener("click", function () {
+                    navLinks.classList.toggle("active");
+                    const isOpen = navLinks.classList.contains("active");
+                    menuToggle.setAttribute("aria-expanded", String(isOpen));
+                    menuToggle.textContent = isOpen ? "Close" : "Menu";
+                });
+            }
+
+            // Page loader & smooth link transitions
+            document.addEventListener("DOMContentLoaded", function () {
+                const loader = document.getElementById("page-loader");
+
+                if (loader) {
+                    loader.style.width = "70%";
+                    setTimeout(() => {
+                        loader.style.width = "100%";
+                        document.body.classList.add("page-loaded");
+                        setTimeout(() => {
+                            loader.style.opacity = "0";
+                        }, 300);
+                    }, 150);
+                } else {
+                    document.body.classList.add("page-loaded");
+                }
+
+                const links = document.querySelectorAll("a[href]");
+                links.forEach(link => {
+                    link.addEventListener("click", function (e) {
+                        const href = this.getAttribute("href");
+
+                        if (!href || href.startsWith("#") || href.startsWith("http") || this.getAttribute("target") === "_blank") {
+                            return;
+                        }
+
+                        e.preventDefault();
+                        document.body.classList.remove("page-loaded");
+                        if (loader) {
+                            loader.style.opacity = "1";
+                            loader.style.width = "40%";
+                        }
+
+                        setTimeout(() => {
+                            window.location.href = href;
+                        }, 250);
+                    });
+                });
+            });
+
+            // Automatically load registered user's avatar from localStorage if available
+            const regNoInput = document.getElementById("regNoInput");
+            const avatarPreview = document.getElementById("avatarPreview");
+            const avatarTitle = document.getElementById("avatarTitle");
+            const avatarDesc = document.getElementById("avatarDesc");
+
+            function checkStoredAvatar() {
+                if (!regNoInput || !avatarPreview || !avatarDesc) return;
+
+                const regNo = String(regNoInput.value || "").trim();
+                const storedUser = JSON.parse(localStorage.getItem("registeredStudent") || "null") ||
+                                   JSON.parse(localStorage.getItem("cb_user") || "null");
+
+                const storedReg = storedUser ? (storedUser.regNo || storedUser.registrationNumber || "") : "";
+
+                if (storedUser && regNo && regNo.toLowerCase() === storedReg.toLowerCase()) {
+                    const displayName = storedUser.fullName || storedUser.name || storedReg;
+                    const dept = normDept(storedUser.departmentCode || storedUser.department || inferDeptFromRegNo(regNo));
+                    if (storedUser.avatar) avatarPreview.setAttribute("src", storedUser.avatar);
+                    if (avatarTitle) avatarTitle.textContent = `${displayName} (${dept})`;
+                    avatarDesc.textContent = `Recognized profile for ${displayName}.`;
+                } else if (regNo) {
+                    const inferredDept = inferDeptFromRegNo(regNo);
+                    avatarPreview.setAttribute("src", "assets/male.jpg");
+                    if (avatarTitle) avatarTitle.textContent = `Student Portal • ${inferredDept}`;
+                    avatarDesc.textContent = `Ready to sign in as ${regNo.toUpperCase()}.`;
+                } else {
+                    avatarPreview.setAttribute("src", "assets/male.jpg");
+                    if (avatarTitle) avatarTitle.textContent = "Student Profile";
+                    avatarDesc.textContent = "Enter your registration number to load your account profile.";
+                }
+            }
+
+            if (regNoInput) {
+                regNoInput.addEventListener("input", checkStoredAvatar);
+            }
+
+            function persistSession(token, userObj) {
+                const normalizedDept = normDept(userObj.departmentCode || userObj.department || inferDeptFromRegNo(userObj.regNo || userObj.registrationNumber));
+                const cleanUser = {
+                    ...userObj,
+                    department: normalizedDept,
+                    departmentCode: normalizedDept,
+                    avatar: userObj.avatar || "assets/male.jpg"
+                };
+
+                if (token) {
+                    localStorage.setItem("cb_token", token);
+                    sessionStorage.setItem("campus_bazaar_token", token);
+                }
+                localStorage.setItem("cb_user", JSON.stringify(cleanUser));
+                localStorage.setItem("currentUser", JSON.stringify(cleanUser));
+            }
+
+            // Handle Login Submission (C# POST /api/auth/login with local fallback)
+            const loginForm = document.getElementById("loginForm");
+            const submitBtn = document.getElementById("loginSubmitBtn");
+
+            if (loginForm) {
+                loginForm.addEventListener("submit", async function (event) {
+                    event.preventDefault();
+                    const alertBox = document.getElementById("loginAlert");
+                    if (alertBox) alertBox.className = "login-alert";
+
+                    const regNo = String(regNoInput.value || "").trim().toUpperCase();
+                    const password = String(document.getElementById("passwordInput").value || "");
+
+                    if (!regNo || !password) {
+                        showLoginAlert("Please enter both your registration number and password.", "error");
+                        return;
+                    }
+
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.textContent = "Signing In...";
+                    }
+
+                    try {
+                        const response = await fetch(`${MAIN_API_BASE}/api/auth/login`, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                registrationNumber: regNo,
+                                password: password
+                            })
+                        });
+
+                        const payload = await response.json().catch(() => null);
+
+                        if (!response.ok) {
+                            const errMsg = (payload && payload.message)
+                                ? payload.message
+                                : `Login failed (${response.status}). Check your credentials.`;
+                            showLoginAlert(errMsg, "error");
+                            return;
+                        }
+
+                        const data = (payload && payload.data) ? payload.data : payload;
+                        const token = data ? (data.token || data.accessToken || "") : "";
+                        const userProfile = (data && data.user) ? data.user : {
+                            registrationNumber: regNo,
+                            regNo: regNo,
+                            fullName: (data && data.fullName) || regNo,
+                            name: (data && data.fullName) || regNo,
+                            departmentCode: normDept((data && data.departmentCode) || inferDeptFromRegNo(regNo)),
+                            role: (data && data.role) || "Student"
+                        };
+
+                        persistSession(token, userProfile);
+                        showLoginAlert(`Welcome back, ${userProfile.fullName || userProfile.name}! Redirecting...`, "success");
+                        setTimeout(() => {
+                            window.location.href = "dashboard.html";
+                        }, 400);
+                    } catch (err) {
+                        // Offline fallback when C# server is not running locally
+                        const storedUser = JSON.parse(localStorage.getItem("registeredStudent") || "null");
+                        const storedReg = storedUser ? (storedUser.regNo || storedUser.registrationNumber || "") : "";
+
+                        if (storedUser && regNo.toLowerCase() === storedReg.toLowerCase()) {
+                            if (storedUser.password && password !== storedUser.password) {
+                                showLoginAlert("Incorrect password. Please try again.", "error");
+                                return;
+                            }
+                            persistSession("local-demo-token", storedUser);
+                            showLoginAlert(`Welcome back, ${storedUser.name || storedUser.fullName}! Opening Dashboard...`, "success");
+                            setTimeout(() => {
+                                window.location.href = "dashboard.html";
+                            }, 400);
+                            return;
+                        }
+
+                        // Demo fallback session
+                        const inferredDept = inferDeptFromRegNo(regNo);
+                        persistSession("local-demo-token", {
+                            regNo: regNo,
+                            registrationNumber: regNo,
+                            name: regNo,
+                            fullName: regNo,
+                            department: inferredDept,
+                            departmentCode: inferredDept,
+                            role: "Student",
+                            avatar: "assets/male.jpg"
+                        });
+                        showLoginAlert(`Signed in locally as ${regNo} (${inferredDept}). Opening Dashboard...`, "success");
+                        setTimeout(() => {
+                            window.location.href = "dashboard.html";
+                        }, 400);
+                    } finally {
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = "Sign In";
+                        }
+                    }
+                });
+            }
+
+            checkStoredAvatar();
+        })();
+    </script>
+>>>>>>> 4279d43e93d4b2aba2e21aca11fc52dadc91d63f
 </body>
 </html>
