@@ -1,7 +1,7 @@
-﻿using Campus_Bazaar_v1.Services;
-using System.Data;
+﻿using System.Data;
 using System.Security.Claims;
 using Campus_Bazaar_v1.DTOs;
+using Campus_Bazaar_v1.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
@@ -9,7 +9,6 @@ using Microsoft.Data.SqlClient;
 namespace Campus_Bazaar_v1.Controllers;
 
 [ApiController]
-[AllowAnonymous]
 public class AdminController : ControllerBase
 {
     private readonly string _connectionString;
@@ -19,10 +18,11 @@ public class AdminController : ControllerBase
         _connectionString =
             configuration.GetConnectionString("DefaultConnection")
             ?? configuration.GetConnectionString("CampusBazaarDb")
-            ?? "Server=(localdb)\\MSSQLLocalDB;Database=CampusBazaarDb;Trusted_Connection=True;TrustServerCertificate=True;";
+            ?? throw new InvalidOperationException("Database connection string is not configured.");
     }
 
     [HttpPost("api/resources/{id:int}/report")]
+    [Authorize]
     public async Task<IActionResult> ReportResource(int id, [FromBody] ReportResourceRequestDto request)
     {
         if (string.IsNullOrWhiteSpace(request.Reason))
@@ -36,7 +36,19 @@ public class AdminController : ControllerBase
             });
         }
 
-        var reporterId = ResolveUserId(request.ReporterId) ?? 1;
+        var authenticatedUserId = GetAuthenticatedUserId();
+        if (!authenticatedUserId.HasValue)
+        {
+            return Unauthorized(new
+            {
+                success = false,
+                message = "Valid authentication token is required.",
+                data = (object?)null,
+                errors = new[] { "Missing or invalid user identity claim." }
+            });
+        }
+
+        var reporterId = authenticatedUserId.Value;
 
         await using var conn = new SqlConnection(_connectionString);
         await conn.OpenAsync();
@@ -68,7 +80,7 @@ public class AdminController : ControllerBase
                 BEGIN
                     INSERT INTO dbo.ResourceReports ([ResourceId], [ReporterId], [Reason], [Status])
                     OUTPUT INSERTED.ReportId
-                    VALUES (@ResourceId, @ReporterId, @Reason, N'Open');
+                    VALUES (@ResourceId, @ReporterId, @Reason, N'Pending');
                 END;";
 
             await using var cmd = new SqlCommand(insertSql, conn);
@@ -101,7 +113,7 @@ public class AdminController : ControllerBase
                 resourceId = id,
                 reporterId,
                 reason = request.Reason.Trim(),
-                status = "Open",
+                status = "Pending",
                 persistedToDb
             },
             errors = Array.Empty<string>()
@@ -109,9 +121,10 @@ public class AdminController : ControllerBase
     }
 
     [HttpGet("api/admin/users")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> GetUsers()
     {
-        if (!IsAdminRequest())
+        if (!HasVerifiedAdminRole())
             return ForbidAdmin();
 
         var users = new List<object>();
@@ -162,9 +175,10 @@ public class AdminController : ControllerBase
     }
 
     [HttpPatch("api/admin/users/{id:int}/status")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> UpdateUserStatus(int id, [FromBody] UpdateUserStatusDto request)
     {
-        if (!IsAdminRequest())
+        if (!HasVerifiedAdminRole())
             return ForbidAdmin();
 
         var normalizedStatus = string.Equals(request.AccountStatus, "Suspended", StringComparison.OrdinalIgnoreCase)
@@ -219,9 +233,10 @@ public class AdminController : ControllerBase
     }
 
     [HttpGet("api/admin/reports")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> GetReports()
     {
-        if (!IsAdminRequest())
+        if (!HasVerifiedAdminRole())
             return ForbidAdmin();
 
         var reports = new List<object>();
@@ -278,9 +293,10 @@ public class AdminController : ControllerBase
     }
 
     [HttpPatch("api/admin/reports/{id:int}/resolve")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> ResolveReport(int id, [FromBody] ResolveReportDto request)
     {
-        if (!IsAdminRequest())
+        if (!HasVerifiedAdminRole())
             return ForbidAdmin();
 
         await using var conn = new SqlConnection(_connectionString);
@@ -353,9 +369,10 @@ public class AdminController : ControllerBase
     }
 
     [HttpGet("api/admin/moderation-logs")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> GetModerationLogs()
     {
-        if (!IsAdminRequest())
+        if (!HasVerifiedAdminRole())
             return ForbidAdmin();
 
         var logs = new List<object>();
@@ -412,19 +429,36 @@ public class AdminController : ControllerBase
         });
     }
 
-    private bool IsAdminRequest()
+    private bool HasVerifiedAdminRole()
     {
-        var roleClaim = User.FindFirstValue(ClaimTypes.Role) ?? User.FindFirstValue("role");
-        if (string.Equals(roleClaim, "Admin", StringComparison.OrdinalIgnoreCase))
-            return true;
+        if (User?.Identity?.IsAuthenticated != true)
+            return false;
 
-        if (Request.Headers.TryGetValue("X-User-Role", out var roleHeader) &&
-            string.Equals(roleHeader.FirstOrDefault(), "Admin", StringComparison.OrdinalIgnoreCase))
-            return true;
+        var roleClaims = User.FindAll(ClaimTypes.Role)
+            .Concat(User.FindAll("role"))
+            .Select(c => c.Value);
 
-        // Allow local requests without auth header in Development mode for smooth testing
-        var env = HttpContext.RequestServices.GetService<IHostEnvironment>();
-        return env?.IsDevelopment() == true && !User.Identity?.IsAuthenticated == true && !Request.Headers.ContainsKey("X-User-Role");
+        return roleClaims.Any(r => string.Equals(r?.Trim(), "Admin", StringComparison.OrdinalIgnoreCase));
+    }
+
+    private int? GetAuthenticatedUserId()
+    {
+        var candidates = new[]
+        {
+            User?.FindFirstValue(ClaimTypes.NameIdentifier),
+            User?.FindFirstValue("nameid"),
+            User?.FindFirstValue("sub")
+        };
+
+        foreach (var raw in candidates)
+        {
+            if (!string.IsNullOrWhiteSpace(raw) && int.TryParse(raw.Trim(), out var parsedId) && parsedId > 0)
+            {
+                return parsedId;
+            }
+        }
+
+        return null;
     }
 
     private IActionResult ForbidAdmin() =>
@@ -435,15 +469,4 @@ public class AdminController : ControllerBase
             data = (object?)null,
             errors = new[] { "Only users with Admin role can access this endpoint." }
         });
-
-    private int? ResolveUserId(int? explicitId)
-    {
-        var claimVal = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("userId");
-        if (int.TryParse(claimVal, out var fromClaim) && fromClaim > 0) return fromClaim;
-
-        if (Request.Headers.TryGetValue("X-User-Id", out var hVal) &&
-            int.TryParse(hVal.FirstOrDefault(), out var fromHeader) && fromHeader > 0) return fromHeader;
-
-        return explicitId;
-    }
 }

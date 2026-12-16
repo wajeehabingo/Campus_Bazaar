@@ -32,12 +32,12 @@ namespace Campus_Bazaar_v1.Data
             {
                 entity.ToTable("Users");
                 entity.HasKey(u => u.UserId);
-                entity.Property(u => u.FullName).HasMaxLength(100);
+                entity.Property(u => u.FullName).HasMaxLength(150);
                 entity.Property(u => u.RegistrationNumber).HasMaxLength(50).IsRequired();
-                entity.Property(u => u.Email).HasMaxLength(100).IsRequired();
+                entity.Property(u => u.Email).HasMaxLength(150).IsRequired();
                 entity.Property(u => u.PasswordHash).HasMaxLength(255).IsRequired();
-                entity.Property(u => u.Role).HasMaxLength(20).IsRequired();
-                entity.Property(u => u.AccountStatus).HasMaxLength(20).IsRequired();
+                entity.Property(u => u.Role).HasMaxLength(30).IsRequired();
+                entity.Property(u => u.AccountStatus).HasMaxLength(30).IsRequired();
                 entity.Property(u => u.CreatedAt).IsRequired();
 
                 entity.HasIndex(u => u.RegistrationNumber).IsUnique();
@@ -71,7 +71,7 @@ namespace Campus_Bazaar_v1.Data
                 entity.Property(r => r.Title).HasMaxLength(200).IsRequired();
                 entity.Property(r => r.Description);
                 entity.Property(r => r.StorageKey).HasMaxLength(500).IsRequired();
-                entity.Property(r => r.FileType).HasMaxLength(10).IsRequired();
+                entity.Property(r => r.FileType).HasMaxLength(20).IsRequired();
                 entity.Property(r => r.FileSize).IsRequired();
                 entity.Property(r => r.FileHash).HasMaxLength(64);
                 entity.Property(r => r.Status).HasColumnName("Status").HasMaxLength(20).IsRequired();

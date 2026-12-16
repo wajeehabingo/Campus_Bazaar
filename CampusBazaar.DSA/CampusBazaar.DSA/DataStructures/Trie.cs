@@ -73,6 +73,40 @@ namespace CampusBazaar.DSA.DataStructures
             InsertPhrase(title, resourceId);
         }
 
+        // Removes a resource ID across all Trie nodes and prunes dead branches
+        public void RemoveResourceId(int resourceId)
+        {
+            if (_root == null)
+                return;
+
+            RemoveResourceIdRecursive(_root, resourceId);
+        }
+
+        private static bool RemoveResourceIdRecursive(TrieNode node, int resourceId)
+        {
+            node.ResourceIds?.RemoveAll(id => id == resourceId);
+
+            if (node.Children != null && node.Children.Count > 0)
+            {
+                var emptyKeys = new List<char>();
+                foreach (var kvp in node.Children)
+                {
+                    if (kvp.Value == null || RemoveResourceIdRecursive(kvp.Value, resourceId))
+                    {
+                        emptyKeys.Add(kvp.Key);
+                    }
+                }
+
+                foreach (var key in emptyKeys)
+                {
+                    node.Children.Remove(key);
+                }
+            }
+
+            return (node.ResourceIds == null || node.ResourceIds.Count == 0) &&
+                   (node.Children == null || node.Children.Count == 0);
+        }
+
         // Returns matching resource IDs for a given prefix
         public List<int> SearchPrefix(string prefix)
         {

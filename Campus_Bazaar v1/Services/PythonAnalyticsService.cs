@@ -1,18 +1,24 @@
-using System.Net.Http.Json;
+﻿using System.Net.Http.Json;
 using System.Text.Json.Serialization;
 
 namespace Campus_Bazaar_v1.Services;
 
 public class DuplicateCheckRequestDto
 {
+    [JsonPropertyName("text")]
+    public string Text { get; set; } = string.Empty;
+
+    [JsonPropertyName("filename")]
+    public string FileName { get; set; } = string.Empty;
+
+    [JsonPropertyName("threshold")]
+    public double Threshold { get; set; } = 0.88;
+
     [JsonPropertyName("title")]
     public string Title { get; set; } = string.Empty;
 
     [JsonPropertyName("description")]
     public string? Description { get; set; }
-
-    [JsonPropertyName("fileName")]
-    public string FileName { get; set; } = string.Empty;
 
     [JsonPropertyName("fileHash")]
     public string FileHash { get; set; } = string.Empty;
@@ -84,10 +90,17 @@ public class PythonAnalyticsService
         DuplicateCheckRequestDto request,
         CancellationToken cancellationToken = default)
     {
+        if (string.IsNullOrWhiteSpace(request.Text))
+        {
+            request.Text = !string.IsNullOrWhiteSpace(request.TextContent)
+                ? request.TextContent
+                : $"{request.Title} {request.Description}".Trim();
+        }
+
         try
         {
             using var response = await _httpClient.PostAsJsonAsync(
-                "/api/check-duplicate",
+                "check-duplicate",
                 request,
                 cancellationToken);
 
@@ -137,23 +150,23 @@ public class PythonAnalyticsService
         try
         {
             using var response = await _httpClient.PostAsJsonAsync(
-                "/api/moderate",
+                "moderate",
                 new ModerationRequestDto { Text = text },
                 cancellationToken);
 
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogWarning(
-                    "Python moderation endpoint returned HTTP {StatusCode}; allowing message with fallback.",
+                    "Python moderation endpoint returned HTTP {StatusCode}; marking moderation unavailable.",
                     (int)response.StatusCode);
 
                 return new ModerationResponseDto
                 {
-                    IsAppropriate = true,
+                    IsAppropriate = false,
                     IsSpam = false,
                     Confidence = 0,
-                    ClassificationLabel = "Clean",
-                    FlagReason = "Moderation service unavailable (fallback).",
+                    ClassificationLabel = "ModerationUnavailable",
+                    FlagReason = $"Moderation service returned HTTP {(int)response.StatusCode}.",
                     ServiceAvailable = false
                 };
             }
@@ -165,10 +178,11 @@ public class PythonAnalyticsService
             {
                 return new ModerationResponseDto
                 {
-                    IsAppropriate = true,
+                    IsAppropriate = false,
                     IsSpam = false,
                     Confidence = 0,
-                    ClassificationLabel = "Clean",
+                    ClassificationLabel = "ModerationUnavailable",
+                    FlagReason = "Empty response from moderation service.",
                     ServiceAvailable = false
                 };
             }
@@ -185,14 +199,14 @@ public class PythonAnalyticsService
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException)
         {
-            _logger.LogWarning(ex, "Python moderation service offline at /api/moderate; applying safe fallback.");
+            _logger.LogWarning(ex, "Python moderation service offline at /moderate; marking moderation unavailable.");
             return new ModerationResponseDto
             {
-                IsAppropriate = true,
+                IsAppropriate = false,
                 IsSpam = false,
                 Confidence = 0,
-                ClassificationLabel = "Clean",
-                FlagReason = "Python moderation service offline (safe fallback).",
+                ClassificationLabel = "ModerationUnavailable",
+                FlagReason = "Python moderation service offline.",
                 ServiceAvailable = false
             };
         }

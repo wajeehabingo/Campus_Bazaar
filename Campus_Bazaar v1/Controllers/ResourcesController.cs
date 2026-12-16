@@ -565,6 +565,8 @@ namespace Campus_Bazaar_v1.Controllers
                 }
             }
 
+            _discoveryService.RemoveResource(id);
+            RemovePersistedDownloadCount(id);
             _activityTracker.RecordAction($"Deleted #{id}: {resource.Title}");
 
             return Ok(ApiResponse<object>.SuccessResult(
@@ -727,6 +729,32 @@ namespace Campus_Bazaar_v1.Controllers
                 catch
                 {
                     return new Dictionary<int, int>();
+                }
+            }
+        }
+        private void RemovePersistedDownloadCount(int resourceId)
+        {
+            lock (DownloadCountsLock)
+            {
+                try
+                {
+                    var path = GetDownloadCountsFilePath();
+                    if (!System.IO.File.Exists(path))
+                    {
+                        return;
+                    }
+
+                    var existingJson = System.IO.File.ReadAllText(path);
+                    var counts = JsonSerializer.Deserialize<Dictionary<int, int>>(existingJson);
+                    if (counts != null && counts.Remove(resourceId))
+                    {
+                        var updatedJson = JsonSerializer.Serialize(counts, new JsonSerializerOptions { WriteIndented = true });
+                        System.IO.File.WriteAllText(path, updatedJson);
+                    }
+                }
+                catch
+                {
+                    // Ignore count cleanup errors
                 }
             }
         }
@@ -1014,3 +1042,5 @@ namespace Campus_Bazaar_v1.Controllers
         }
     }
 }
+
+

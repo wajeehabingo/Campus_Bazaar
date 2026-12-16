@@ -1,4 +1,4 @@
-import os
+﻿import os
 import shutil
 import sys
 from typing import Optional
@@ -213,6 +213,41 @@ async def analyze_and_index_upload(
         "chunks_indexed": chunks_added,
     }
 
+
+
+class ModerationRequest(BaseModel):
+    text: str
+
+
+@app.post("/moderate")
+@app.post("/api/moderate")
+def moderate_text(payload: ModerationRequest):
+    clean_text = (payload.text or "").strip()
+    if not clean_text:
+        raise HTTPException(status_code=400, detail="Text is required for moderation.")
+
+    lowered = clean_text.lower()
+    spam_terms = ["free money", "click here", "buy now", "crypto signal", "guaranteed profit", "whatsapp me", "dm for"]
+    abusive_terms = ["idiot", "stupid", "dumb", "shut up", "trash", "scam", "cheat"]
+
+    matched_spam = [t for t in spam_terms if t in lowered]
+    matched_abuse = [t for t in abusive_terms if t in lowered]
+
+    is_spam = len(matched_spam) > 0
+    is_inappropriate = len(matched_abuse) > 0
+    flagged = is_spam or is_inappropriate
+
+    label = "Spam" if is_spam else ("Inappropriate" if is_inappropriate else "Clean")
+    confidence = 0.88 if flagged else 0.95
+    reasons = matched_spam + matched_abuse
+
+    return {
+        "isAppropriate": not flagged,
+        "flagReason": f"Matched terms: {', '.join(reasons)}" if flagged else None,
+        "confidence": confidence,
+        "isSpam": is_spam,
+        "classificationLabel": label,
+    }
 
 @app.post("/ask-ai")
 @app.post("/ask")

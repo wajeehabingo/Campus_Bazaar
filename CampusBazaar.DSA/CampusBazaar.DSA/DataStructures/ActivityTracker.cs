@@ -6,9 +6,12 @@ namespace CampusBazaar.DSA.DataStructures
 {
     public class ActivityTracker
     {
+        private readonly object _syncLock = new();
         private readonly int _maxRecentViews;
         private readonly Queue<ResourceItem> _recentViews = new();
         private readonly Stack<string> _actionHistory = new();
+        private readonly Dictionary<int, Queue<ResourceItem>> _userRecentViews = new();
+        private readonly Dictionary<int, Stack<string>> _userActionHistory = new();
 
         public ActivityTracker(int maxRecentViews = 5)
         {
@@ -20,13 +23,146 @@ namespace CampusBazaar.DSA.DataStructures
             _maxRecentViews = maxRecentViews;
         }
 
-        // FIFO queue with deduplication by Id: re-viewed item moves to newest position
         public void RecordView(ResourceItem item)
         {
             ArgumentNullException.ThrowIfNull(item);
+            lock (_syncLock)
+            {
+                EnqueueView(_recentViews, item);
+                _actionHistory.Push($"Viewed [{item.CourseCode}] {item.Title}");
+            }
+        }
 
-            var remaining = new List<ResourceItem>(_recentViews.Count);
-            foreach (var existing in _recentViews)
+        public void RecordViewForUser(int userId, ResourceItem item)
+        {
+            ArgumentNullException.ThrowIfNull(item);
+            if (userId <= 0)
+            {
+                RecordView(item);
+                return;
+            }
+
+            lock (_syncLock)
+            {
+                if (!_userRecentViews.TryGetValue(userId, out var queue))
+                {
+                    queue = new Queue<ResourceItem>();
+                    _userRecentViews[userId] = queue;
+                }
+
+                EnqueueView(queue, item);
+                RecordActionForUser(userId, $"Viewed [{item.CourseCode}] {item.Title}");
+            }
+        }
+
+        public List<ResourceItem> GetRecentViews()
+        {
+            lock (_syncLock)
+            {
+                return new List<ResourceItem>(_recentViews);
+            }
+        }
+
+        public List<ResourceItem> GetRecentViewsForUser(int userId)
+        {
+            if (userId <= 0)
+            {
+                return new List<ResourceItem>();
+            }
+
+            lock (_syncLock)
+            {
+                return _userRecentViews.TryGetValue(userId, out var queue)
+                    ? new List<ResourceItem>(queue)
+                    : new List<ResourceItem>();
+            }
+        }
+
+        public void RecordAction(string actionDescription)
+        {
+            if (string.IsNullOrWhiteSpace(actionDescription))
+                return;
+
+            lock (_syncLock)
+            {
+                _actionHistory.Push(actionDescription.Trim());
+            }
+        }
+
+        public void RecordActionForUser(int userId, string actionDescription)
+        {
+            if (string.IsNullOrWhiteSpace(actionDescription))
+                return;
+
+            if (userId <= 0)
+            {
+                RecordAction(actionDescription);
+                return;
+            }
+
+            lock (_syncLock)
+            {
+                if (!_userActionHistory.TryGetValue(userId, out var stack))
+                {
+                    stack = new Stack<string>();
+                    _userActionHistory[userId] = stack;
+                }
+
+                stack.Push(actionDescription.Trim());
+            }
+        }
+
+        // Note: In-memory stack undo only clears the history entry; persistent DB changes are not reversed here.
+        public string? UndoLastAction()
+        {
+            lock (_syncLock)
+            {
+                return _actionHistory.Count > 0 ? _actionHistory.Pop() : null;
+            }
+        }
+
+        public string? UndoLastActionForUser(int userId)
+        {
+            if (userId <= 0)
+                return null;
+
+            lock (_syncLock)
+            {
+                if (_userActionHistory.TryGetValue(userId, out var stack) && stack.Count > 0)
+                {
+                    return stack.Pop();
+                }
+
+                return null;
+            }
+        }
+
+        public int ActionCount
+        {
+            get
+            {
+                lock (_syncLock)
+                {
+                    return _actionHistory.Count;
+                }
+            }
+        }
+
+        public int GetActionCountForUser(int userId)
+        {
+            if (userId <= 0)
+                return 0;
+
+            lock (_syncLock)
+            {
+                return _userActionHistory.TryGetValue(userId, out var stack) ? stack.Count : 0;
+            }
+        }
+
+        private void EnqueueView(Queue<ResourceItem> queue, ResourceItem item)
+        {
+            var remaining = new List<ResourceItem>(queue.Count);
+            foreach (var existing in queue)
             {
                 if (existing.Id != item.Id)
                 {
@@ -34,40 +170,18 @@ namespace CampusBazaar.DSA.DataStructures
                 }
             }
 
-            _recentViews.Clear();
+            queue.Clear();
             foreach (var existing in remaining)
             {
-                _recentViews.Enqueue(existing);
+                queue.Enqueue(existing);
             }
 
-            while (_recentViews.Count >= _maxRecentViews)
+            while (queue.Count >= _maxRecentViews)
             {
-                _recentViews.Dequeue();
+                queue.Dequeue();
             }
 
-            _recentViews.Enqueue(item);
-            _actionHistory.Push($"Viewed [{item.CourseCode}] {item.Title}");
+            queue.Enqueue(item);
         }
-
-        public List<ResourceItem> GetRecentViews()
-        {
-            return new List<ResourceItem>(_recentViews);
-        }
-
-        public void RecordAction(string actionDescription)
-        {
-            if (!string.IsNullOrWhiteSpace(actionDescription))
-            {
-                _actionHistory.Push(actionDescription.Trim());
-            }
-        }
-
-        // LIFO stack: pops and returns the most recent action
-        public string? UndoLastAction()
-        {
-            return _actionHistory.Count > 0 ? _actionHistory.Pop() : null;
-        }
-
-        public int ActionCount => _actionHistory.Count;
     }
 }

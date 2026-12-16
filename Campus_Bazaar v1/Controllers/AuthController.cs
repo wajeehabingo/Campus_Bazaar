@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using Campus_Bazaar_v1.Data;
 using Campus_Bazaar_v1.DTOs;
 using Campus_Bazaar_v1.Models;
@@ -13,13 +13,6 @@ namespace Campus_Bazaar_v1.Controllers
     [Route("api/auth")]
     public class AuthController : ControllerBase
     {
-        private static readonly HashSet<string> AllowedRoles = new(StringComparer.OrdinalIgnoreCase)
-        {
-            "Student",
-            "Mentor",
-            "Admin"
-        };
-
         private readonly ApplicationDbContext _context;
         private readonly JwtTokenService _jwtTokenService;
         private readonly PasswordHasher<User> _passwordHasher;
@@ -56,12 +49,6 @@ namespace Campus_Bazaar_v1.Controllers
                 errors.Add("A valid DepartmentId or DepartmentCode is required.");
             }
 
-            var role = NormalizeRole(request.Role);
-            if (role == null)
-            {
-                errors.Add("Invalid role. Allowed roles are Student, Mentor, and Admin.");
-            }
-
             if (errors.Count > 0)
             {
                 return BadRequest(ApiResponse<AuthResponseDto>.FailureResult(
@@ -70,12 +57,13 @@ namespace Campus_Bazaar_v1.Controllers
                 ));
             }
 
+            // Public registration always assigns Student regardless of client-supplied Role
             var user = new User
             {
                 FullName = request.FullName.Trim(),
                 RegistrationNumber = normalizedRegNo,
                 Email = normalizedEmail,
-                Role = role!,
+                Role = "Student",
                 DepartmentId = department!.DepartmentId,
                 AccountStatus = "Active",
                 CreatedAt = DateTime.UtcNow
@@ -278,22 +266,6 @@ namespace Campus_Bazaar_v1.Controllers
             }
 
             return null;
-        }
-
-        private static string? NormalizeRole(string? requestedRole)
-        {
-            if (string.IsNullOrWhiteSpace(requestedRole))
-            {
-                return "Student";
-            }
-
-            var trimmed = requestedRole.Trim();
-            if (!AllowedRoles.Contains(trimmed))
-            {
-                return null;
-            }
-
-            return char.ToUpperInvariant(trimmed[0]) + trimmed[1..].ToLowerInvariant();
         }
 
         private int? GetAuthenticatedUserId()

@@ -28,6 +28,13 @@ namespace CampusBazaar.DSA.Services
             }
         }
 
+        // Removes from O(1) hash repository and prunes from Trie
+        public bool RemoveResource(int id)
+        {
+            _titleTrie.RemoveResourceId(id);
+            return _repository.RemoveResource(id);
+        }
+
         // O(1) lookup by ID
         public ResourceItem? GetById(int id)
         {
@@ -65,7 +72,6 @@ namespace CampusBazaar.DSA.Services
                 return new List<ResourceItem>();
             }
 
-            // PriorityQueue in .NET is a min-heap: smaller priority values dequeue first
             var minHeap = new PriorityQueue<ResourceItem, int>();
 
             foreach (var item in items)
@@ -77,7 +83,6 @@ namespace CampusBazaar.DSA.Services
 
                 minHeap.Enqueue(item, item.DownloadCount);
 
-                // Keep only the K highest download counts by evicting the lowest one
                 if (minHeap.Count > topK)
                 {
                     minHeap.Dequeue();
@@ -90,7 +95,6 @@ namespace CampusBazaar.DSA.Services
                 topItems.Add(minHeap.Dequeue());
             }
 
-            // Reverse so highest download count appears first
             topItems.Reverse();
             return topItems;
         }

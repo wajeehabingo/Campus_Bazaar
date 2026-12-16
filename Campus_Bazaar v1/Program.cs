@@ -1,10 +1,16 @@
-using System.Net;
+﻿using System.Net;
+using System.Security.Claims;
+using System.Text.Encodings.Web;
 using System.Text.Json;
+using CampusBazaar.DSA.DataStructures;
+using CampusBazaar.DSA.Services;
 using Campus_Bazaar_v1.Data;
 using Campus_Bazaar_v1.DTOs;
 using Campus_Bazaar_v1.Services;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,8 +21,30 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
 
-// Register Application Services
+// Register Application & DSA Services
 builder.Services.AddSingleton<JwtTokenService>();
+builder.Services.AddSingleton<ResourceRepository>();
+builder.Services.AddSingleton<Trie>();
+builder.Services.AddSingleton<ResourceDiscoveryService>();
+builder.Services.AddSingleton<ActivityTracker>(_ => new ActivityTracker(maxRecentViews: 5));
+
+// Register Bearer JWT Authentication Handler using JwtTokenService
+builder.Services
+    .AddAuthentication(options =>
+    {
+        options.DefaultAuthenticateScheme = "Bearer";
+        options.DefaultChallengeScheme = "Bearer";
+    })
+    .AddScheme<AuthenticationSchemeOptions, JwtBearerTokenHandler>("Bearer", _ => { });
+
+builder.Services.AddAuthorization();
+
+builder.Services.AddHttpClient<PythonAnalyticsService>(client =>
+{
+    var baseUrl = builder.Configuration["PythonAnalytics:BaseUrl"] ?? "http://localhost:8000";
+    client.BaseAddress = new Uri(baseUrl.EndsWith("/") ? baseUrl : baseUrl + "/");
+    client.Timeout = TimeSpan.FromSeconds(15);
+});
 
 // Register Controllers, MVC Views & API Explorer
 builder.Services.AddControllersWithViews();
@@ -86,31 +114,10 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
-// Must be placed after UseRouting and before UseAuthorization
+// Must be placed after UseRouting and before UseAuthentication / UseAuthorization
 app.UseCors("FrontendCorsPolicy");
 
-// Parse & validate Bearer JWT token onto HttpContext.User when provided
-app.Use(async (context, next) =>
-{
-    var authHeader = context.Request.Headers.Authorization.FirstOrDefault();
-    if (!string.IsNullOrWhiteSpace(authHeader) &&
-        authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
-    {
-        var token = authHeader["Bearer ".Length..].Trim();
-        var jwtService = context.RequestServices.GetService<JwtTokenService>();
-        if (jwtService != null)
-        {
-            var principal = jwtService.ValidateToken(token);
-            if (principal != null)
-            {
-                context.User = principal;
-            }
-        }
-    }
-
-    await next();
-});
-
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
@@ -119,3 +126,43 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();
+
+public sealed class JwtBearerTokenHandler : AuthenticationHandler<AuthenticationSchemeOptions>
+{
+    private readonly JwtTokenService _jwtTokenService;
+
+    public JwtBearerTokenHandler(
+        IOptionsMonitor<AuthenticationSchemeOptions> options,
+        ILoggerFactory logger,
+        UrlEncoder encoder,
+        JwtTokenService jwtTokenService)
+        : base(options, logger, encoder)
+    {
+        _jwtTokenService = jwtTokenService;
+    }
+
+    protected override Task<AuthenticateResult> HandleAuthenticateAsync()
+    {
+        var authHeader = Request.Headers.Authorization.FirstOrDefault();
+        if (string.IsNullOrWhiteSpace(authHeader) ||
+            !authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+        {
+            return Task.FromResult(AuthenticateResult.NoResult());
+        }
+
+        var token = authHeader["Bearer ".Length..].Trim();
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            return Task.FromResult(AuthenticateResult.Fail("Missing bearer token."));
+        }
+
+        var principal = _jwtTokenService.ValidateToken(token);
+        if (principal == null)
+        {
+            return Task.FromResult(AuthenticateResult.Fail("Invalid or expired token."));
+        }
+
+        var ticket = new AuthenticationTicket(principal, Scheme.Name);
+        return Task.FromResult(AuthenticateResult.Success(ticket));
+    }
+}

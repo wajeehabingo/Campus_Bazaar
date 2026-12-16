@@ -1,4 +1,4 @@
--- =========================================================================
+﻿-- =========================================================================
 -- 05_SeedData.sql
 -- Seed data for CampusBazaarDb (idempotent so re-running won't fail)
 -- Includes DS, SE, BDA, and APC
@@ -543,3 +543,4 @@ IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'Applied Computing Fou
         N'Published'
     );
 GO
+

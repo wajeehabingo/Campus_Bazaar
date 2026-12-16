@@ -1,4 +1,4 @@
-using System.Data;
+﻿using System.Data;
 using System.Security.Claims;
 using Campus_Bazaar_v1.DTOs;
 using Campus_Bazaar_v1.Services;
@@ -10,7 +10,7 @@ namespace Campus_Bazaar_v1.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[AllowAnonymous]
+[Authorize]
 public class ChatController : ControllerBase
 {
     private readonly string _connectionString;
@@ -21,22 +21,22 @@ public class ChatController : ControllerBase
         _connectionString =
             configuration.GetConnectionString("DefaultConnection")
             ?? configuration.GetConnectionString("CampusBazaarDb")
-            ?? "Server=(localdb)\\MSSQLLocalDB;Database=CampusBazaarDb;Trusted_Connection=True;TrustServerCertificate=True;";
+            ?? throw new InvalidOperationException("Database connection string is not configured.");
         _analyticsService = analyticsService;
     }
 
     [HttpGet("conversations")]
-    public async Task<IActionResult> GetConversations([FromQuery] int? userId = null)
+    public async Task<IActionResult> GetConversations()
     {
-        var currentUserId = ResolveUserId(userId);
+        var currentUserId = GetAuthenticatedUserId();
         if (!currentUserId.HasValue || currentUserId.Value <= 0)
         {
-            return BadRequest(new
+            return Unauthorized(new
             {
                 success = false,
-                message = "User identifier is required.",
+                message = "Valid authentication token is required.",
                 data = (object?)null,
-                errors = new[] { "Provide a valid Bearer token, ?userId=<id>, or X-User-Id header." }
+                errors = new[] { "Missing or invalid user identity claim." }
             });
         }
 
@@ -105,15 +105,15 @@ public class ChatController : ControllerBase
     [HttpPost("conversations")]
     public async Task<IActionResult> CreateConversation([FromBody] CreateChatConversationDto request)
     {
-        var creatorId = ResolveUserId(request.UserId);
+        var creatorId = GetAuthenticatedUserId();
         if (!creatorId.HasValue || creatorId.Value <= 0)
         {
-            return BadRequest(new
+            return Unauthorized(new
             {
                 success = false,
-                message = "Creator user identifier is required.",
+                message = "Valid authentication token is required.",
                 data = (object?)null,
-                errors = new[] { "Provide a valid Bearer token, userId in body, or X-User-Id header." }
+                errors = new[] { "Missing or invalid user identity claim." }
             });
         }
 
@@ -133,9 +133,12 @@ public class ChatController : ControllerBase
         }
 
         var participants = new HashSet<int> { creatorId.Value };
-        foreach (var id in request.ParticipantUserIds)
+        if (request.ParticipantUserIds != null)
         {
-            if (id > 0) participants.Add(id);
+            foreach (var id in request.ParticipantUserIds)
+            {
+                if (id > 0) participants.Add(id);
+            }
         }
 
         await using var conn = new SqlConnection(_connectionString);
@@ -212,17 +215,17 @@ public class ChatController : ControllerBase
     }
 
     [HttpGet("conversations/{id:int}/messages")]
-    public async Task<IActionResult> GetMessages(int id, [FromQuery] int? userId = null, [FromQuery] int limit = 50)
+    public async Task<IActionResult> GetMessages(int id, [FromQuery] int limit = 50)
     {
-        var currentUserId = ResolveUserId(userId);
+        var currentUserId = GetAuthenticatedUserId();
         if (!currentUserId.HasValue || currentUserId.Value <= 0)
         {
-            return BadRequest(new
+            return Unauthorized(new
             {
                 success = false,
-                message = "User identifier is required.",
+                message = "Valid authentication token is required.",
                 data = (object?)null,
-                errors = new[] { "Provide a valid Bearer token, ?userId=<id>, or X-User-Id header." }
+                errors = new[] { "Missing or invalid user identity claim." }
             });
         }
 
@@ -250,7 +253,7 @@ public class ChatController : ControllerBase
                 success = false,
                 message = "Access denied.",
                 data = (object?)null,
-                errors = new[] { $"User {currentUserId.Value} is not a participant in conversation {id}." }
+                errors = new[] { "Authenticated user is not a participant in this conversation." }
             });
         }
 
@@ -305,15 +308,15 @@ public class ChatController : ControllerBase
     [HttpPost("messages")]
     public async Task<IActionResult> SendMessage([FromBody] SendChatMessageDto request, CancellationToken cancellationToken)
     {
-        var senderId = ResolveUserId(request.SenderId);
+        var senderId = GetAuthenticatedUserId();
         if (!senderId.HasValue || senderId.Value <= 0)
         {
-            return BadRequest(new
+            return Unauthorized(new
             {
                 success = false,
-                message = "Sender identifier is required.",
+                message = "Valid authentication token is required.",
                 data = (object?)null,
-                errors = new[] { "Provide a valid Bearer token, senderId in body, or X-User-Id header." }
+                errors = new[] { "Missing or invalid user identity claim." }
             });
         }
 
@@ -363,7 +366,7 @@ public class ChatController : ControllerBase
                 success = false,
                 message = "Access denied.",
                 data = (object?)null,
-                errors = new[] { $"User {senderId.Value} is not a participant in conversation {request.ConversationId}." }
+                errors = new[] { "Authenticated user is not a participant in this conversation." }
             });
         }
 
@@ -496,15 +499,16 @@ public class ChatController : ControllerBase
         return MembershipState.Allowed;
     }
 
-    private int? ResolveUserId(int? explicitId)
+    private int? GetAuthenticatedUserId()
     {
-        var claimVal = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("userId");
-        if (int.TryParse(claimVal, out var fromClaim) && fromClaim > 0) return fromClaim;
+        var claimVal = User?.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User?.FindFirstValue("nameid")
+            ?? User?.FindFirstValue("sub")
+            ?? User?.FindFirstValue("userId");
 
-        if (Request.Headers.TryGetValue("X-User-Id", out var hVal) &&
-            int.TryParse(hVal.FirstOrDefault(), out var fromHeader) && fromHeader > 0) return fromHeader;
+        if (int.TryParse(claimVal?.Trim(), out var parsedId) && parsedId > 0)
+            return parsedId;
 
-        if (explicitId.HasValue && explicitId.Value > 0) return explicitId.Value;
         return null;
     }
 

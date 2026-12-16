@@ -1,7 +1,6 @@
-
-const APP_CONFIG = {
-    API_BASE_URL: "https://localhost:7195",
+﻿const APP_CONFIG = {
     API_BASE_URL: "http://localhost:5195",
+    ML_SERVICE_URL: "http://localhost:8000",
     ENDPOINTS: {
         RESOURCES: "/api/resources",
         AUTH_LOGIN: "/api/auth/login",
