@@ -22,7 +22,7 @@ GO
 
 -- Default Constraints
 ALTER TABLE dbo.Users ADD CONSTRAINT DF_Users_Role DEFAULT (N'Student') FOR [Role];
-ALTER TABLE dbo.Users ADD CONSTRAINT DF_Users_AccountStatus DEFAULT (N'Active') FOR AccountStatus;
+ALTER TABLE dbo.Users ADD CONSTRAINT DF_Users_AccountStatus DEFAULT (N'Pending') FOR AccountStatus;
 ALTER TABLE dbo.Users ADD CONSTRAINT DF_Users_CreatedAt DEFAULT (SYSUTCDATETIME()) FOR CreatedAt;
 ALTER TABLE dbo.Resources ADD CONSTRAINT DF_Resources_Status DEFAULT (N'Published') FOR [Status];
 ALTER TABLE dbo.Resources ADD CONSTRAINT DF_Resources_CreatedAt DEFAULT (SYSUTCDATETIME()) FOR CreatedAt;
@@ -30,7 +30,7 @@ GO
 
 -- Check Constraints (single authoritative CK_Users_Role definition)
 ALTER TABLE dbo.Users ADD CONSTRAINT CK_Users_Role CHECK ([Role] IN (N'Student', N'Mentor', N'Admin'));
-ALTER TABLE dbo.Users ADD CONSTRAINT CK_Users_AccountStatus CHECK (AccountStatus IN (N'Active', N'Suspended'));
+ALTER TABLE dbo.Users ADD CONSTRAINT CK_Users_AccountStatus CHECK (AccountStatus IN (N'Pending', N'Active', N'Suspended'));
 ALTER TABLE dbo.Resources ADD CONSTRAINT CK_Resources_Status CHECK ([Status] IN (N'Published', N'Flagged'));
 ALTER TABLE dbo.Resources ADD CONSTRAINT CK_Resources_FileSize CHECK (FileSize > 0 AND FileSize <= 1048576);
 GO

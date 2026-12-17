@@ -207,6 +207,7 @@
             padding: 16px;
         }
     </style>
+    <link rel="stylesheet" href="css/polish.css">
 </head>
 <body>
 
@@ -231,8 +232,8 @@
 
             <form id="adminLoginForm" autocomplete="off">
                 <div class="form-field">
-                    <label for="adminIdInput">Assigned Admin ID</label>
-                    <input type="text" id="adminIdInput" placeholder="e.g., ADM-IDS-01" required autocomplete="off">
+                    <label for="adminIdInput">Admin ID or Email</label>
+                    <input type="text" id="adminIdInput" placeholder="e.g., ADMIN-01" required autocomplete="username">
                 </div>
 
                 <div class="form-field">
@@ -268,6 +269,7 @@
             const form = document.getElementById("adminLoginForm");
             const errorBox = document.getElementById("adminErrorBox");
             const submitBtn = document.getElementById("adminSubmitBtn");
+            if (!(form instanceof HTMLFormElement) || !(errorBox instanceof HTMLDivElement) || !(submitBtn instanceof HTMLButtonElement)) return;
 
             function showError(msg) {
                 errorBox.textContent = msg;
@@ -281,8 +283,8 @@
                 const adminIdEl = document.getElementById("adminIdInput");
                 const adminPassEl = document.getElementById("adminPassInput");
 
-                const adminId = String((adminIdEl && adminIdEl.value) || "").trim().toUpperCase();
-                const password = String((adminPassEl && adminPassEl.value) || "").trim();
+                const adminId = String(adminIdEl instanceof HTMLInputElement ? adminIdEl.value : "").trim().toUpperCase();
+                const password = adminPassEl instanceof HTMLInputElement ? adminPassEl.value : "";
 
                 if (!adminId || !password) {
                     showError("Please enter both your assigned Admin ID and password.");
@@ -324,30 +326,11 @@
                         return;
                     }
                 } catch (err) {
-                    // Backend offline: validate against pre-assigned Admin IDs
+                    showError("Cannot connect to the backend server. Please start the Campus Bazaar API.");
                 }
 
-                const validOfflineAdmins = {
-                    "ADM-IDS-01": { name: "IDS System Admin", pass: "Admin@2026" },
-                    "ADM-2026-01": { name: "Campus Bazaar Moderator", pass: "Admin@2026" }
-                };
-
-                if (validOfflineAdmins[adminId] && validOfflineAdmins[adminId].pass === password) {
-                    const offlineProfile = {
-                        adminId: adminId,
-                        name: validOfflineAdmins[adminId].name,
-                        role: "Admin"
-                    };
-                    if (typeof saveAuthSession === "function") {
-                        saveAuthSession("", offlineProfile);
-                    }
-                    sessionStorage.setItem("cb_admin_session", JSON.stringify(offlineProfile));
-                    window.location.href = "admin-dashboard.html";
-                } else {
-                    showError("Unrecognized Admin ID or incorrect password.");
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = "Access Admin Console";
-                }
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Access Admin Console";
             });
         })();
     </script>

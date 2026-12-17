@@ -5,12 +5,13 @@ namespace Campus_Bazaar_v1.DTOs
     public class RegisterRequestDto
     {
         [Required]
-        [MaxLength(100)]
-        public string FullName { get; set; } = string.Empty;
-
-        [Required]
         [MaxLength(50)]
         public string RegistrationNumber { get; set; } = string.Empty;
+
+        [Required]
+        [MinLength(32)]
+        [MaxLength(64)]
+        public string InvitationCode { get; set; } = string.Empty;
 
         [Required]
         [EmailAddress]
@@ -18,17 +19,9 @@ namespace Campus_Bazaar_v1.DTOs
         public string Email { get; set; } = string.Empty;
 
         [Required]
-        [MinLength(6)]
+        [MinLength(8)]
         [MaxLength(100)]
         public string Password { get; set; } = string.Empty;
-
-        public int? DepartmentId { get; set; }
-
-        [MaxLength(10)]
-        public string? DepartmentCode { get; set; }
-
-        [MaxLength(20)]
-        public string? Role { get; set; }
     }
 
     public class LoginRequestDto

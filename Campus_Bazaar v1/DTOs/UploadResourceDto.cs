@@ -15,7 +15,7 @@ namespace Campus_Bazaar_v1.DTOs
         [MaxLength(1000)]
         public string? Description { get; set; }
 
-        [Range(1, int.MaxValue, ErrorMessage = "A valid CourseId is required.")]
+        [Range(0, int.MaxValue, ErrorMessage = "CourseId cannot be negative.")]
         public int CourseId { get; set; }
 
         [MaxLength(200)]

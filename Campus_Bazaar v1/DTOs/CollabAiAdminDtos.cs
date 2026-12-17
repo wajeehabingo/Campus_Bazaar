@@ -55,7 +55,7 @@ public class AiAskRequestDto
 public class AiAskResponseDto
 {
     public string Answer { get; set; } = string.Empty;
-    public string Provider { get; set; } = "Fallback";
+    public string Provider { get; set; } = "ML/RAG";
     public bool UsedFallback { get; set; }
     public string? Disclaimer { get; set; }
 }
@@ -77,4 +77,10 @@ public class ResolveReportDto
     public string Resolution { get; set; } = "Resolved";
     public bool RemoveResource { get; set; }
     public string? AdminNotes { get; set; }
+}
+
+public class AdminLoginRequestDto
+{
+    public string AdminId { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
 }

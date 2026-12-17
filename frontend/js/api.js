@@ -2,7 +2,7 @@
     ? APP_CONFIG.API_BASE_URL
     : "http://localhost:5195";
 
-const TOKEN_STORAGE_KEY = "campusbazaar_token";
+const TOKEN_STORAGE_KEY = "cb_token";
 
 const ENDPOINTS = {
     login: "/api/auth/login",
@@ -17,7 +17,7 @@ const ENDPOINTS = {
 };
 
 function getAuthToken() {
-    return sessionStorage.getItem(TOKEN_STORAGE_KEY) || sessionStorage.getItem("learnhub_token");
+    return localStorage.getItem(TOKEN_STORAGE_KEY);
 }
 
 async function apiRequest(path, options = {}) {

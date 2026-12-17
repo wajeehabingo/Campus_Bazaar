@@ -1,11 +1,14 @@
-﻿import os
-import shutil
+﻿import logging
+import os
+import tempfile
 import sys
 from typing import Optional
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from groq import Groq
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+
+logger = logging.getLogger(__name__)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 SRC_DIR = os.path.join(BASE_DIR, "src")
@@ -18,7 +21,12 @@ from chunker import chunk_text
 from classifier import predict_tags
 from rag_engine import generate_rag_answer
 from text_extractor import extract_text_from_file
-from vector_store import add_document_chunks, load_or_create_index, search_similar_chunks
+from vector_store import (
+    VectorStoreIntegrityError,
+    add_document_chunks,
+    load_or_create_index,
+    search_similar_chunks,
+)
 
 app = FastAPI(
     title="Campus Bazaar AI & ML Microservice",
@@ -50,26 +58,27 @@ LLM_MODEL = "openai/gpt-oss-120b"
 
 def normalize_dept_code(code: str) -> str:
     clean = code.strip().upper()
-    return "APC" if clean == "APC" else clean
+    return "APC" if clean in {"AC", "ACP", "APC"} else clean
 
 
 def generate_general_llm_answer(user_question: str, dept_filter: Optional[str]) -> dict:
     api_key = os.getenv("GROQ_API_KEY", "").strip()
     if not api_key:
-        return {
-            "answer": "GROQ_API_KEY is not configured on the ML service. Please set it in your environment to enable general LLM answers.",
-            "sources": [],
-            "mode": "General LLM (Missing Key)",
-        }
+        raise HTTPException(
+            status_code=503,
+            detail="The AI answer provider is not configured. Set GROQ_API_KEY on the ML service.",
+        )
 
     dept_context = f" Focus especially on the {dept_filter} discipline where relevant." if dept_filter else ""
     system_prompt = (
         "You are Campus Bazaar's academic study assistant for university students at UET's Institute of Data Science "
         "(covering Data Science, Software Engineering, Business Data Analytics, and Applied Computing)."
-        f"{dept_context} Provide clear, accurate, well-structured explanations, code examples, or practice MCQs."
+        f"{dept_context} Provide clear, accurate, well-structured explanations, code examples, or practice MCQs. "
+        "You have no verified campus-policy or administrative source material in this mode. If asked for current UET/IDS schedules, "
+        "rules, contacts, or other campus-specific facts, say you cannot verify them and direct the student to official notices; do not guess."
     )
 
-    client = Groq(api_key=api_key)
+    client = Groq(api_key=api_key, timeout=20.0)
     completion = client.chat.completions.create(
         model=LLM_MODEL,
         messages=[
@@ -79,7 +88,9 @@ def generate_general_llm_answer(user_question: str, dept_filter: Optional[str]) 
         temperature=0.4,
     )
 
-    answer_text = completion.choices[0].message.content or "No response generated."
+    answer_text = (completion.choices[0].message.content or "").strip()
+    if not answer_text:
+        raise HTTPException(status_code=502, detail="The AI answer provider returned an empty response.")
     return {
         "answer": answer_text,
         "sources": [],
@@ -88,25 +99,32 @@ def generate_general_llm_answer(user_question: str, dept_filter: Optional[str]) 
 
 
 class AskRequest(BaseModel):
-    question: str
+    question: str = Field(min_length=1, max_length=5000)
     department: Optional[str] = "ALL"
-    top_k: Optional[int] = 4
+    top_k: Optional[int] = Field(default=4, ge=1, le=20)
 
 
 class TextTagRequest(BaseModel):
-    title: str
-    description: Optional[str] = ""
+    title: str = Field(min_length=1, max_length=500)
+    description: Optional[str] = Field(default="", max_length=5000)
 
 
 class DuplicateCheckRequest(BaseModel):
-    text: Optional[str] = ""
-    filename: Optional[str] = ""
-    threshold: Optional[float] = 0.88
+    text: Optional[str] = Field(default="", max_length=1000)
+    filename: Optional[str] = Field(default="", max_length=255)
+    threshold: Optional[float] = Field(default=0.88, ge=0.0, le=1.0)
 
 
 @app.get("/")
 def health_check():
-    index, metadata = load_or_create_index()
+    try:
+        index, metadata = load_or_create_index()
+    except VectorStoreIntegrityError as error:
+        logger.error("Vector index integrity check failed: %s", error)
+        raise HTTPException(
+            status_code=503,
+            detail="The AI document index is inconsistent. Preserve its files and rebuild it from trusted source documents.",
+        ) from error
     return {
         "status": "online",
         "service": "Campus Bazaar Hybrid ML & RAG API",
@@ -134,8 +152,12 @@ def check_semantic_duplicate(payload: DuplicateCheckRequest):
     if not query_text:
         raise HTTPException(status_code=400, detail="Text or filename is required for duplicate check.")
 
-    matches = search_similar_chunks(query=query_text[:1000], top_k=1)
-    if matches and matches[0]["score"] >= (payload.threshold or 0.88):
+    try:
+        matches = search_similar_chunks(query=query_text[:1000], top_k=1)
+    except VectorStoreIntegrityError as error:
+        logger.error("Semantic duplicate check blocked by inconsistent vector index: %s", error)
+        raise HTTPException(status_code=503, detail="The AI document index is inconsistent and unavailable.") from error
+    if matches and matches[0]["score"] >= payload.threshold:
         top = matches[0]
         return {
             "is_duplicate": True,
@@ -167,56 +189,64 @@ async def analyze_and_index_upload(
         )
 
     os.makedirs(UPLOADS_DIR, exist_ok=True)
-    saved_path = os.path.join(UPLOADS_DIR, file.filename)
+    saved_path = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="wb", suffix=ext, dir=UPLOADS_DIR, delete=False) as buffer:
+            saved_path = buffer.name
+            total_bytes = 0
+            while chunk := await file.read(64 * 1024):
+                total_bytes += len(chunk)
+                if total_bytes > 1_048_576:
+                    raise HTTPException(status_code=413, detail="File exceeds the 1 MB upload limit.")
+                buffer.write(chunk)
 
-    with open(saved_path, "wb") as buffer:
-        shutil.copyfileobj(file.file, buffer)
+        extracted_text = extract_text_from_file(saved_path)
+        if not extracted_text:
+            raise HTTPException(status_code=400, detail="Could not extract readable text from file.")
 
-    extracted_text = extract_text_from_file(saved_path)
-    if not extracted_text:
-        raise HTTPException(status_code=400, detail="Could not extract readable text from file.")
+        classification_input = f"{title} {file.filename} {extracted_text[:2000]}".strip()
+        predictions = predict_tags(classification_input)
 
-    classification_input = f"{title} {file.filename} {extracted_text[:2000]}".strip()
-    predictions = predict_tags(classification_input)
+        pred_dept = normalize_dept_code(predictions["department"])
+        pred_depts = [normalize_dept_code(d) for d in predictions["departments"]]
+        dept_scores = dict(predictions["department_scores"])
 
-    pred_dept = normalize_dept_code(predictions["department"])
-    pred_depts = [normalize_dept_code(d) for d in predictions["departments"]]
-    dept_scores = dict(predictions["department_scores"])
-    if "APC" in dept_scores:
-        dept_scores["APC"] = dept_scores.pop("APC")
+        if department.strip():
+            final_depts = [normalize_dept_code(d) for d in department.split(",") if d.strip()]
+        else:
+            final_depts = pred_depts
 
-    if department.strip():
-        final_depts = [normalize_dept_code(d) for d in department.split(",") if d.strip()]
-    else:
-        final_depts = pred_depts
+        final_cat = category.strip() if category.strip() else predictions["category"]
 
-    final_cat = category.strip() if category.strip() else predictions["category"]
+        chunks = chunk_text(extracted_text, chunk_size=500, overlap=100)
+        chunks_added = add_document_chunks(
+            chunks=chunks,
+            filename=os.path.basename(file.filename or "uploaded-document"),
+            departments=final_depts,
+            category=final_cat,
+        )
 
-    chunks = chunk_text(extracted_text, chunk_size=500, overlap=100)
-    chunks_added = add_document_chunks(
-        chunks=chunks,
-        filename=file.filename,
-        departments=final_depts,
-        category=final_cat,
-    )
-
-    return {
-        "filename": file.filename,
-        "predicted_department": pred_dept,
-        "predicted_departments": pred_depts,
-        "department_confidence": predictions["department_confidence"],
-        "department_scores": dept_scores,
-        "predicted_category": predictions["category"],
-        "category_confidence": predictions["category_confidence"],
-        "assigned_departments": final_depts,
-        "assigned_category": final_cat,
-        "chunks_indexed": chunks_added,
-    }
+        return {
+            "filename": os.path.basename(file.filename or "uploaded-document"),
+            "predicted_department": pred_dept,
+            "predicted_departments": pred_depts,
+            "department_confidence": predictions["department_confidence"],
+            "department_scores": dept_scores,
+            "predicted_category": predictions["category"],
+            "category_confidence": predictions["category_confidence"],
+            "assigned_departments": final_depts,
+            "assigned_category": final_cat,
+            "chunks_indexed": chunks_added,
+        }
+    finally:
+        if saved_path and os.path.exists(saved_path):
+            os.remove(saved_path)
+        await file.close()
 
 
 
 class ModerationRequest(BaseModel):
-    text: str
+    text: str = Field(min_length=1, max_length=5000)
 
 
 @app.post("/moderate")
@@ -262,17 +292,29 @@ def ask_ai_assistant(payload: AskRequest):
         else normalize_dept_code(payload.department)
     )
 
-    matches = search_similar_chunks(query=question, top_k=payload.top_k or 4)
-    has_strong_doc_match = len(matches) > 0 and matches[0].get("score", 0.0) >= HYBRID_SIMILARITY_THRESHOLD
+    try:
+        matches = search_similar_chunks(query=question, top_k=payload.top_k or 4)
+        has_strong_doc_match = len(matches) > 0 and matches[0].get("score", 0.0) >= HYBRID_SIMILARITY_THRESHOLD
 
-    if has_strong_doc_match:
-        result = generate_rag_answer(
-            user_question=question,
-            department_filter=dept_filter,
-            top_k=payload.top_k or 4,
-        )
-        if isinstance(result, dict):
-            result["mode"] = "Document RAG"
+        if has_strong_doc_match:
+            result = generate_rag_answer(
+                user_question=question,
+                department_filter=dept_filter,
+                top_k=payload.top_k or 4,
+            )
+            if isinstance(result, dict):
+                result["mode"] = "Document RAG"
+        else:
+            result = generate_general_llm_answer(user_question=question, dept_filter=dept_filter)
+
+        if not isinstance(result, dict) or not str(result.get("answer", "")).strip():
+            raise HTTPException(status_code=502, detail="The AI provider returned an empty answer.")
         return result
-
-    return generate_general_llm_answer(user_question=question, dept_filter=dept_filter)
+    except HTTPException:
+        raise
+    except ValueError as error:
+        logger.warning("AI provider configuration is invalid: %s", error)
+        raise HTTPException(status_code=503, detail="The AI answer provider is not configured.") from error
+    except Exception as error:
+        logger.exception("ML/RAG query failed.")
+        raise HTTPException(status_code=503, detail="The AI service is temporarily unavailable.") from error

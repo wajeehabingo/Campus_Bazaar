@@ -13,7 +13,7 @@ namespace Campus_Bazaar_v1.Models
         [ForeignKey(nameof(ResourceId))]
         public Resource? Resource { get; set; }
 
-        public int? UserId { get; set; }
+        public int UserId { get; set; }
 
         [ForeignKey(nameof(UserId))]
         public User? User { get; set; }

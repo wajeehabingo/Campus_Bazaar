@@ -691,6 +691,7 @@
                 }
         }
     </style>
+    <link rel="stylesheet" href="css/polish.css">
 </head>
 <body>
 
@@ -748,7 +749,7 @@
                                 <h1 id="resTitle">Data Structures & Algorithms Midterm Notes</h1>
                                 <div class="meta-tags">
                                     <span class="tag" id="resCourseTag">Course: CS-201</span>
-                                    <span class="tag" id="resDeptTag">AC — Applied Computing</span>
+                                    <span class="tag" id="resDeptTag">APC — Applied Computing</span>
                                     <span class="tag tag-yellow" id="resCatTag">PDFs</span>
                                 </div>
                             </div>
@@ -858,7 +859,7 @@
                             <img src="assets/female.jpg" alt="Student Uploader" class="uploader-avatar-large" id="uploaderAvatar">
                             <div class="uploader-text">
                                 <h4 id="uploaderName">Ayesha Khan</h4>
-                                <p id="uploaderDept">Student • AC Dept (2024-AC-12)</p>
+                                <p id="uploaderDept">Student • APC program</p>
                             </div>
                         </div>
 
@@ -919,10 +920,12 @@
                 DS: 'DS — Data Science',
                 SE: 'SE — Software Engineering',
                 BDA: 'BDA — Business Data Analytics',
-                AC: 'AC — Applied Computing'
+                APC: 'APC — Applied Computing',
+                AC: 'APC — Applied Computing',
+                ACP: 'APC — Applied Computing'
             };
 
-            const fallbackCatalog = {
+            /* const fallbackCatalog = {
                 "1": {
                     id: 1,
                     title: "Data Structures & Algorithms Midterm Notes",
@@ -934,7 +937,7 @@
                     downloads: 148,
                     uploadedDate: "November 16, 2026",
                     uploaderName: "Ayesha Khan",
-                    uploaderRole: "Student • AC Dept (2024-AC-12)",
+                    uploaderRole: "Student • APC program",
                     uploaderAvatar: "assets/female.jpg",
                     description: "Transcribed mid-term preparation notes covering Linked Lists, Stacks, Queues, Recursion, and Binary Search Trees with complexity analyses."
                 },
@@ -1013,23 +1016,23 @@
                     uploaderAvatar: "assets/female.jpg",
                     description: "Solved MCQ and calculation practice quiz bank on confidence intervals, variance, and hypothesis testing."
                 }
-            };
+            }; */
 
             const params = new URLSearchParams(window.location.search);
-            const resourceId = params.get('id') || '1';
-            const baseUrl = (typeof API_BASE_URL !== 'undefined' && API_BASE_URL)
-                ? API_BASE_URL.replace(/\/+$/, '')
-                : 'https://localhost:7195';
+            const resourceId = params.get('id') || '';
+            const baseUrl = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.API_BASE_URL)
+                ? APP_CONFIG.API_BASE_URL.replace(/\/+$/, '')
+                : 'http://localhost:5195';
 
             let selectedStars = 5;
 
             function escapeHtml(str) {
                 return String(str ?? '')
-                    .replace(/&/g, '&')
-                    .replace(/</g, '<')
-                    .replace(/>/g, '>')
-                    .replace(/"/g, '"')
-                    .replace(/'/g, ''');
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
             }
 
             async function extractErrorMessage(response) {
@@ -1085,7 +1088,8 @@
                 const uploaderAvatarEl = document.getElementById('uploaderAvatar');
 
                 const ext = String(item.fileType || item.format || 'pdf').toUpperCase();
-                const deptCode = String(item.department || 'AC');
+                const rawDepartment = String(item.department || 'APC').trim().toUpperCase();
+                const deptCode = ['AC', 'ACP'].includes(rawDepartment) ? 'APC' : rawDepartment;
                 const sizeKb = Number(item.sizeKb || item.fileSizeKb || 420);
 
                 if (titleEl) titleEl.textContent = item.title || 'Untitled Resource';
@@ -1102,7 +1106,7 @@
                 if (dateEl && item.uploadedDate) dateEl.textContent = item.uploadedDate;
                 if (uploaderNameEl && item.uploaderName) uploaderNameEl.textContent = item.uploaderName;
                 if (uploaderDeptEl && item.uploaderRole) uploaderDeptEl.textContent = item.uploaderRole;
-                if (uploaderAvatarEl && item.uploaderAvatar) uploaderAvatarEl.src = item.uploaderAvatar;
+                if (uploaderAvatarEl && item.uploaderAvatar) uploaderAvatarEl['src'] = item.uploaderAvatar;
             }
 
             async function fetchResourceRatings(id) {
@@ -1112,9 +1116,14 @@
 
                 try {
                     const res = await fetch(`${baseUrl}/api/resources/${encodeURIComponent(id)}/ratings`);
-                    if (!res.ok) return;
+                    if (!res.ok) {
+                        summaryEl.textContent = 'Reviews are unavailable right now.';
+                        listEl.replaceChildren();
+                        return;
+                    }
 
-                    const data = await res.json().catch(() => null);
+                    const payload = await res.json();
+                    const data = payload && (payload.data || payload);
                     if (!data) return;
 
                     const avg = Number(data.averageRating ?? data.average ?? 0).toFixed(1);
@@ -1140,30 +1149,46 @@
                                 </div>
                             `;
                         }).join('');
+                    } else {
+                        listEl.textContent = 'No reviews yet.';
                     }
                 } catch (err) {
-                    console.warn('Could not refresh ratings:', err);
+                    console.error('Could not refresh ratings:', err);
+                    summaryEl.textContent = 'Reviews are unavailable right now.';
+                    listEl.replaceChildren();
                 }
             }
 
             async function fetchResourceById() {
+                if (!resourceId) {
+                    const titleEl = document.getElementById('resTitle');
+                    if (titleEl) titleEl.textContent = 'Resource unavailable';
+                    const descriptionEl = document.getElementById('resDescription');
+                    if (descriptionEl) descriptionEl.textContent = 'Choose a resource from the catalog to view its details.';
+                    return;
+                }
+
                 try {
                     const res = await fetch(`${baseUrl}/api/resources/${encodeURIComponent(resourceId)}`);
                     if (res.ok) {
-                        const data = await res.json().catch(() => null);
+                        const payload = await res.json().catch(() => null);
+                        const data = payload && (payload.data || payload);
                         if (data) {
                             applyResourceData(data);
                             await fetchResourceRatings(resourceId);
                             return;
                         }
+                    } else {
+                        console.error(`Resource request failed (${res.status}).`);
                     }
                 } catch (err) {
-                    console.warn('Falling back to local catalog:', err);
+                    console.error('Resource details could not be loaded:', err);
                 }
 
-                if (fallbackCatalog[resourceId]) {
-                    applyResourceData(fallbackCatalog[resourceId]);
-                }
+                const titleEl = document.getElementById('resTitle');
+                if (titleEl) titleEl.textContent = 'Resource unavailable';
+                const descriptionEl = document.getElementById('resDescription');
+                if (descriptionEl) descriptionEl.textContent = 'This resource could not be loaded from the server. Please try again later.';
                 await fetchResourceRatings(resourceId);
             }
 
@@ -1178,19 +1203,21 @@
                     const commentsList = document.getElementById('commentsList');
                     if (!input || !commentsList) return;
 
-                    const commentText = String(input.value || '').trim();
+                    const commentText = String(input['value'] || '').trim();
                     if (!commentText) return;
 
-                    if (submitFeedbackBtn) submitFeedbackBtn.disabled = true;
+                    if (submitFeedbackBtn) submitFeedbackBtn['disabled'] = true;
 
                     try {
-                        const token = sessionStorage.getItem('campus_bazaar_token');
-                        const headers = { 'Content-Type': 'application/json' };
-                        if (token) headers['Authorization'] = `Bearer ${token}`;
+                        const token = localStorage.getItem('cb_token');
+                        if (!token) {
+                            alert('Please log in to submit a review.');
+                            return;
+                        }
 
-                        const response = await fetch(`${baseUrl}/api/resources/${encodeURIComponent(resourceId)}/rate`, {
+                        const response = await fetch(`${baseUrl}/api/resources/${encodeURIComponent(resourceId)}/ratings`, {
                             method: 'POST',
-                            headers: headers,
+                            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
                             body: JSON.stringify({ rating: selectedStars, comment: commentText })
                         });
 
@@ -1204,10 +1231,10 @@
                         alert('Could not reach the server to save your review.');
                         return;
                     } finally {
-                        if (submitFeedbackBtn) submitFeedbackBtn.disabled = false;
+                        if (submitFeedbackBtn) submitFeedbackBtn['disabled'] = false;
                     }
 
-                    input.value = '';
+                    input['value'] = '';
                     await fetchResourceRatings(resourceId);
                 });
             }
@@ -1237,15 +1264,18 @@
                     e.preventDefault();
                     const reasonEl = document.getElementById('reportReason');
                     const notesEl = document.getElementById('reportNotes');
-                    const reason = reasonEl ? String(reasonEl.value || '') : 'other';
-                    const details = notesEl ? String(notesEl.value || '').trim() : '';
+                    const reason = reasonEl ? String(reasonEl['value'] || '') : 'other';
+                    const details = notesEl ? String(notesEl['value'] || '').trim() : '';
 
-                    if (submitReportBtn) submitReportBtn.disabled = true;
+                    if (submitReportBtn) submitReportBtn['disabled'] = true;
 
                     try {
-                        const token = sessionStorage.getItem('campus_bazaar_token');
-                        const headers = { 'Content-Type': 'application/json' };
-                        if (token) headers['Authorization'] = `Bearer ${token}`;
+                        const token = localStorage.getItem('cb_token');
+                        if (!token) {
+                            alert('Please log in to report a resource.');
+                            return;
+                        }
+                        const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
 
                         const response = await fetch(`${baseUrl}/api/resources/${encodeURIComponent(resourceId)}/report`, {
                             method: 'POST',
@@ -1263,10 +1293,10 @@
                         alert('Could not reach the server to submit your report.');
                         return;
                     } finally {
-                        if (submitReportBtn) submitReportBtn.disabled = false;
+                        if (submitReportBtn) submitReportBtn['disabled'] = false;
                     }
 
-                    if (notesEl) notesEl.value = '';
+                    if (notesEl) notesEl['value'] = '';
                     reportModal.classList.remove('open');
                     alert('Thank you. Your report has been submitted to the Campus Bazaar moderation team.');
                 });

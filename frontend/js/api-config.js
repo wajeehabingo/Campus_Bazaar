@@ -34,7 +34,7 @@ function enforcePortalPort(expectedPortal) {
 function normalizeDeptCode(code) {
   if (!code) return "";
   const upper = String(code).trim().toUpperCase();
-  return upper === "APC" ? "APC" : upper;
+  return ["AC", "ACP", "APC"].includes(upper) ? "APC" : upper;
 }
 
 function getAuthToken() {
@@ -81,17 +81,27 @@ async function callMainApi(endpoint, options = {}) {
   const headers = getAuthHeaders(
     isFormData ? options.headers || {} : { "Content-Type": "application/json", ...(options.headers || {}) }
   );
+  const controller = new AbortController();
+  const abortFromCaller = () => controller.abort();
+  if (options.signal) {
+    if (options.signal.aborted) controller.abort();
+    else options.signal.addEventListener("abort", abortFromCaller, { once: true });
+  }
+  const timeoutId = window.setTimeout(() => controller.abort(), 15000);
 
-  const response = await fetch(`${API_CONFIG.MAIN_API_URL}${endpoint}`, {
-    ...options,
-    headers,
-  });
-
-  const payload = await response.json().catch(() => null);
-  return { ok: response.ok, status: response.status, payload };
-  const response = await fetch(`${API_CONFIG.MAIN_API_URL}${endpoint}`, {
-  ...options,
-  headers,
-  signal: options.signal || AbortSignal.timeout(1500),
-});
+  try {
+    const response = await fetch(`${API_CONFIG.MAIN_API_URL}${endpoint}`, {
+      ...options,
+      headers,
+      signal: controller.signal,
+    });
+    const contentType = response.headers.get("content-type") || "";
+    const payload = contentType.includes("application/json")
+      ? await response.json()
+      : await response.text();
+    return { ok: response.ok, status: response.status, payload };
+  } finally {
+    window.clearTimeout(timeoutId);
+    options.signal?.removeEventListener("abort", abortFromCaller);
+  }
 }

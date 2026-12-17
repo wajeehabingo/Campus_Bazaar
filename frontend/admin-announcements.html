@@ -364,6 +364,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="css/polish.css">
 </head>
 <body>
 
@@ -408,7 +409,7 @@
                     <form id="announceForm">
                         <div class="form-group">
                             <label for="announceTitle">Announcement Title</label>
-                            <input type="text" id="announceTitle" placeholder="e.g., Midterm Past Papers Repository Updated" required>
+                            <input type="text" id="announceTitle" maxlength="200" placeholder="e.g., Midterm Past Papers Repository Updated" required>
                         </div>
 
                         <div class="form-group">
@@ -424,7 +425,7 @@
 
                         <div class="form-group">
                             <label for="announceBody">Announcement Message</label>
-                            <textarea id="announceBody" rows="5" placeholder="Write the message to display on student dashboards..." required></textarea>
+                            <textarea id="announceBody" rows="5" maxlength="4000" placeholder="Write the message to display on student dashboards..." required></textarea>
                         </div>
 
                         <button type="submit" class="btn-publish">Publish Announcement</button>
@@ -479,40 +480,16 @@
 
             function normDept(code) {
                 const upper = String(code || "").trim().toUpperCase();
-                return upper === "APC" ? "APC" : upper;
+                return ["AC", "ACP", "APC"].includes(upper) ? "APC" : upper;
             }
 
-            const defaultAnnouncements = [
-                {
-                    id: 1,
-                    title: "Text-Only Upload Policy Reminder (< 1 MB)",
-                    department: "ALL",
-                    body: "Upload only verified text-based .pdf, .docx, or .pptx files strictly under 1 MB. Image-heavy or scanned photo PDFs will be removed by moderators.",
-                    date: "Nov 18, 2026"
-                },
-                {
-                    id: 2,
-                    title: "DS-302 & DS-208 Midterm Quiz Banks Added",
-                    department: "DS",
-                    body: "New solved practice quiz banks for Inferential Statistics and SQL Normalization are now available in the Resources tab.",
-                    date: "Nov 16, 2026"
-                },
-                {
-                    id: 3,
-                    title: "SE Capstone SRS & UML Templates Available",
-                    department: "SE",
-                    body: "Software Engineering cohorts can download the standardized SRS and UML template from the Projects category.",
-                    date: "Nov 14, 2026"
-                }
-            ];
-
-            let announcements = JSON.parse(localStorage.getItem("cb_admin_announcements") || "null") || defaultAnnouncements;
+            let announcements = [];
 
             function buildHeaders() {
                 if (typeof getAuthHeaders === "function") {
                     return getAuthHeaders({ "Content-Type": "application/json" });
                 }
-                const token = localStorage.getItem("cb_admin_token") || localStorage.getItem("cb_token");
+                const token = localStorage.getItem("cb_admin_token");
                 return {
                     "Content-Type": "application/json",
                     ...(token ? { Authorization: `Bearer ${token}` } : {})
@@ -525,16 +502,30 @@
                 return div.innerHTML;
             }
 
+            async function getRequestError(response, action) {
+                let message = `${action} (${response.status}).`;
+                try {
+                    const payload = await response.json();
+                    if (payload && typeof payload.message === "string") message = payload.message;
+                } catch {
+                    // Non-JSON error responses still retain their HTTP status in the message.
+                }
+                return new Error(message);
+            }
+
             function renderAnnouncements() {
                 const list = document.getElementById("announcementsList");
                 const filterEl = document.getElementById("noticeDeptFilter");
-                const dept = filterEl ? String(filterEl.value || "all") : "all";
+                const dept = filterEl instanceof HTMLSelectElement ? String(filterEl.value || "all") : "all";
                 if (!list) return;
 
                 const normalizedFilter = dept === "all" ? "all" : normDept(dept);
                 const filtered = normalizedFilter === "all"
                     ? announcements
-                    : announcements.filter(a => normDept(a.department || a.targetDepartment) === normalizedFilter);
+                    : announcements.filter(a => {
+                        const announcementDepartment = normDept(a.department || a.targetDepartment || "ALL");
+                        return announcementDepartment === normalizedFilter || announcementDepartment === "ALL";
+                    });
 
                 if (filtered.length === 0) {
                     list.innerHTML = `<div class="empty-state">No announcements found for this filter.</div>`;
@@ -544,7 +535,7 @@
                 list.innerHTML = filtered.map(a => {
                     const deptBadge = normDept(a.department || a.targetDepartment || "ALL");
                     const content = a.body || a.message || "";
-                    const publishedDate = a.date || a.createdAt || "Nov 18, 2026";
+                    const publishedDate = a.date || a.createdAt || "Date unavailable";
                     return `
                         <div class="announce-item">
                             <div class="announce-item-top">
@@ -564,38 +555,42 @@
                     btn.addEventListener("click", async function () {
                         const noticeId = Number(btn.getAttribute("data-del-notice"));
                         try {
-                            await fetch(`${MAIN_API_BASE}/api/admin/announcements/${noticeId}`, {
+                            const response = await fetch(`${MAIN_API_BASE}/api/admin/announcements/${noticeId}`, {
                                 method: "DELETE",
                                 headers: buildHeaders()
                             });
-                        } catch (e) {}
-
-                        announcements = announcements.filter(item => item.id !== noticeId);
-                        localStorage.setItem("cb_admin_announcements", JSON.stringify(announcements));
-                        renderAnnouncements();
+                            if (!response.ok) throw await getRequestError(response, "Announcement could not be deleted");
+                            announcements = announcements.filter(item => item.id !== noticeId);
+                            renderAnnouncements();
+                        } catch (error) {
+                            console.error("Announcement delete failed:", error);
+                            alert(error.message || "Announcement could not be deleted.");
+                        }
                     });
                 });
             }
 
             async function loadAnnouncements() {
                 try {
-                    const res = await fetch(`${MAIN_API_BASE}/api/admin/announcements`, {
+                    const response = await fetch(`${MAIN_API_BASE}/api/admin/announcements`, {
                         headers: buildHeaders()
                     });
-                    if (res.ok) {
-                        const payload = await res.json();
-                        const items = Array.isArray(payload)
-                            ? payload
-                            : (payload.data || payload.announcements || []);
-                        if (Array.isArray(items) && items.length > 0) {
-                            announcements = items;
-                            localStorage.setItem("cb_admin_announcements", JSON.stringify(announcements));
-                        }
-                    }
-                } catch (e) {
-                    // Use local cache when backend is offline
+                    if (!response.ok) throw await getRequestError(response, "Announcements are unavailable");
+                    const payload = await response.json();
+                    const items = Array.isArray(payload)
+                        ? payload
+                        : payload && Array.isArray(payload.announcements)
+                            ? payload.announcements
+                            : null;
+                    if (!items) throw new Error("The announcements API returned an invalid response.");
+                    announcements = items;
+                } catch (error) {
+                    console.error("Could not load announcements:", error);
+                    alert(error.message || "Announcements are unavailable. Check the backend connection.");
+                    return false;
                 }
                 renderAnnouncements();
+                return true;
             }
 
             const announceForm = document.getElementById("announceForm");
@@ -606,48 +601,31 @@
                     const deptEl = document.getElementById("announceDept");
                     const bodyEl = document.getElementById("announceBody");
 
-                    const title = String((titleEl && titleEl.value) || "").trim();
-                    const department = deptEl ? normDept(deptEl.value || "ALL") : "ALL";
-                    const body = String((bodyEl && bodyEl.value) || "").trim();
+                    const title = String(titleEl instanceof HTMLInputElement ? titleEl.value : "").trim();
+                    const department = deptEl instanceof HTMLSelectElement ? normDept(deptEl.value || "ALL") : "ALL";
+                    const body = String(bodyEl instanceof HTMLTextAreaElement ? bodyEl.value : "").trim();
                     if (!title || !body) return;
 
-                    const today = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-                    const newNotice = {
-                        id: Date.now(),
-                        title: title,
-                        department: department,
-                        body: body,
-                        date: today
-                    };
-
                     try {
-                        const res = await fetch(`${MAIN_API_BASE}/api/admin/announcements`, {
+                        const response = await fetch(`${MAIN_API_BASE}/api/admin/announcements`, {
                             method: "POST",
                             headers: buildHeaders(),
-                            body: JSON.stringify({
-                                title: title,
-                                department: department,
-                                targetDepartment: department,
-                                body: body,
-                                message: body
-                            })
+                            body: JSON.stringify({ title, department, body })
                         });
-                        if (res.ok) {
-                            const payload = await res.json();
-                            const created = payload.data || payload;
-                            if (created && created.id) {
-                                newNotice.id = created.id;
-                            }
+                        if (!response.ok) throw await getRequestError(response, "Announcement could not be published");
+                        const payload = await response.json();
+                        if (!payload || payload.success !== true || !payload.data || !Number.isInteger(payload.data.id)) {
+                            throw new Error("The announcements API did not confirm the published notice.");
                         }
-                    } catch (err) {}
-
-                    announcements.unshift(newNotice);
-                    localStorage.setItem("cb_admin_announcements", JSON.stringify(announcements));
-
-                    if (titleEl) titleEl.value = "";
-                    if (bodyEl) bodyEl.value = "";
-                    renderAnnouncements();
-                    alert("Announcement published successfully.");
+                        announcements.unshift(payload.data);
+                        renderAnnouncements();
+                        if (titleEl instanceof HTMLInputElement) titleEl.value = "";
+                        if (bodyEl instanceof HTMLTextAreaElement) bodyEl.value = "";
+                        alert("Announcement published successfully.");
+                    } catch (error) {
+                        console.error("Announcement publish failed:", error);
+                        alert(error.message || "Announcement could not be published.");
+                    }
                 });
             }
 

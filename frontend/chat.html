@@ -222,6 +222,21 @@
 
         /* MESSAGES AREA */
 
+        .chat-conversation-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .chat-conversation-controls select {
+            max-width: 190px;
+            padding: 8px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: white;
+        }
+
         .messages-area {
             flex: 1;
             padding: 24px;
@@ -390,6 +405,7 @@
                 }
         }
     </style>
+    <link rel="stylesheet" href="css/polish.css">
 </head>
 <body>
 
@@ -440,7 +456,16 @@
                             <h3>Campus Community Study Chat</h3>
                             <p>Unified peer-to-peer chat across DS, SE, BDA, and APC &bull; 24-hour message history</p>
                         </div>
-                        <span id="socketStatus" class="connection-badge">Connecting...</span>
+                        <div class="chat-conversation-controls">
+                            <select id="conversationSelect" aria-label="Choose conversation">
+                                <option value="">No conversations</option>
+                            </select>
+                            <select id="studentSelect" aria-label="Choose a student to message">
+                                <option value="">Loading students...</option>
+                            </select>
+                            <button type="button" id="startConversationBtn" class="btn-send">New chat</button>
+                            <span id="socketStatus" class="connection-badge">Connecting...</span>
+                        </div>
                     </div>
 
                     <!-- MESSAGES CONTAINER -->
@@ -471,7 +496,6 @@
         </div>
     </footer>
 
-    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
     <script src="js/api-config.js"></script>
     <script src="js/config.js"></script>
     <script src="js/main.js"></script>
@@ -481,41 +505,20 @@
             const MAIN_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.MAIN_API_URL)
                 ? API_CONFIG.MAIN_API_URL
                 : "http://localhost:5195";
-            const SOCKET_SERVER_URL = "http://localhost:3001";
+            const authToken = localStorage.getItem("cb_token");
+            if (!authToken) {
+                window.location.href = "login.html";
+                return;
+            }
 
-            const userData = JSON.parse(localStorage.getItem("cb_user") || "null") ||
-                             JSON.parse(localStorage.getItem("registeredStudent") || "null") ||
-                             JSON.parse(localStorage.getItem("currentUser") || "null");
-
-            const myRegNo = (userData && (userData.registrationNumber || userData.regNo))
-                ? (userData.registrationNumber || userData.regNo)
-                : "2025-DS-04";
-            const myName = (userData && (userData.fullName || userData.name))
-                ? (userData.fullName || userData.name)
-                : myRegNo;
-            const myDept = (userData && userData.department) ? userData.department : "DS";
+            const userData = JSON.parse(localStorage.getItem("cb_user") || "null");
+            const myRegNo = userData ? (userData.registrationNumber || userData.regNo || "Student") : "Student";
+            const myName = userData ? (userData.fullName || userData.name || myRegNo) : myRegNo;
+            const myDept = userData ? (userData.departmentCode || userData.department || "") : "";
             const myAvatar = (userData && userData.avatar) ? userData.avatar : "assets/male.jpg";
 
-            const defaultMessages = [
-                {
-                    senderRegNo: "2025-DS-11",
-                    senderName: "Ayesha Khan",
-                    department: "DS",
-                    avatar: "assets/female.jpg",
-                    messageText: "Has anyone solved Question 4 in the DS-302 SQL normalization lab?",
-                    sentAt: "2:14 PM"
-                },
-                {
-                    senderRegNo: "2024-SE-19",
-                    senderName: "Hamza Ahmed",
-                    department: "SE",
-                    avatar: "assets/male.jpg",
-                    messageText: "Yes! Split the composite key first for 2NF, then remove transitive dependencies for 3NF.",
-                    sentAt: "2:18 PM"
-                }
-            ];
-
-            let chatMessages = JSON.parse(localStorage.getItem("cb_unified_chat") || "null") || defaultMessages;
+            let chatMessages = [];
+            let activeConversationId = null;
 
             // Mobile navigation toggle
             const menuToggle = document.getElementById("menuToggle");
@@ -573,7 +576,8 @@
                 if (isOutbound) {
                     senderDiv.textContent = "You";
                 } else {
-                    senderDiv.textContent = (msg.senderName || "Student") + " (" + (msg.senderRegNo || "") + " • " + (msg.department || "IDS") + ")";
+                    const senderDetails = [msg.senderRegNo, msg.department].filter(Boolean).join(" • ");
+                    senderDiv.textContent = (msg.senderName || "Student") + (senderDetails ? " (" + senderDetails + ")" : "");
                 }
 
                 const textDiv = document.createElement("div");
@@ -605,65 +609,155 @@
                 }
             }
 
-            // Initialize Socket.IO client
             const socketStatus = document.getElementById("socketStatus");
-            let socket = null;
-
-            if (typeof io !== "undefined") {
-                socket = io(SOCKET_SERVER_URL);
-
-                socket.on("connect", function () {
-                    if (socketStatus) {
-                        socketStatus.textContent = "Live Socket Connected";
-                        socketStatus.style.background = "#dcfce7";
-                        socketStatus.style.color = "#166534";
-                    }
-                });
-
-                socket.on("disconnect", function () {
-                    if (socketStatus) {
-                        socketStatus.textContent = "Local Fallback Mode";
-                        socketStatus.style.background = "#fef3c7";
-                        socketStatus.style.color = "#92400e";
-                    }
-                });
-
-                socket.on("connect_error", function () {
-                    if (socketStatus) {
-                        socketStatus.textContent = "Local Fallback Mode";
-                        socketStatus.style.background = "#fef3c7";
-                        socketStatus.style.color = "#92400e";
-                    }
-                });
-
-                socket.on("receive_message", function (incomingMsg) {
-                    if (incomingMsg.senderSocketId && incomingMsg.senderSocketId === socket.id) {
-                        return;
-                    }
-                    chatMessages.push(incomingMsg);
-                    localStorage.setItem("cb_unified_chat", JSON.stringify(chatMessages));
-                    appendMessageToDom(incomingMsg);
-                });
+            if (socketStatus) {
+                socketStatus.textContent = "Database Chat";
             }
 
-            // Load 24-hour message history from backend/database
-            async function loadChatHistory() {
+            function toDisplayMessage(message) {
+                const senderId = String(message.senderId || "");
+                const currentUserId = String(userData && (userData.userId || userData.id) || "");
+                return {
+                    senderRegNo: senderId && senderId === currentUserId ? myRegNo : "",
+                    senderName: message.senderName || "Student",
+                    department: "",
+                    messageText: message.content || "",
+                    sentAt: message.sentAt ? new Date(message.sentAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""
+                };
+            }
+
+            async function loadConversation(conversationId) {
+                const headers = { Authorization: "Bearer " + authToken };
+                const status = document.getElementById("socketStatus");
+                const messagesArea = document.getElementById("messagesArea");
+                const id = Number(conversationId);
+                if (!Number.isInteger(id) || id <= 0) return;
+
                 try {
-                    const token = localStorage.getItem("cb_token") || sessionStorage.getItem("campus_bazaar_token");
-                    const headers = token ? { Authorization: "Bearer " + token } : {};
-                    const res = await fetch(MAIN_API_BASE + "/api/chat", { headers: headers });
-                    if (res.ok) {
-                        const payload = await res.json();
-                        const msgs = Array.isArray(payload) ? payload : (payload.data || payload.messages || []);
-                        if (Array.isArray(msgs) && msgs.length > 0) {
-                            chatMessages = msgs;
-                            localStorage.setItem("cb_unified_chat", JSON.stringify(chatMessages));
-                        }
-                    }
-                } catch (e) {
-                    // Use local cache when API is offline
+                    const response = await fetch(`${MAIN_API_BASE}/api/chat/conversations/${id}/messages`, { headers });
+                    const payload = await response.json();
+                    if (!response.ok) throw new Error(payload.message || "Could not load messages.");
+                    activeConversationId = id;
+                    chatMessages = (payload.data || []).map(toDisplayMessage);
+                    renderAllMessages();
+                    if (status) status.textContent = "Database Chat";
+                } catch (error) {
+                    console.error("Conversation messages could not be loaded:", error);
+                    activeConversationId = null;
+                    chatMessages = [];
+                    renderAllMessages();
+                    if (messagesArea) messagesArea.textContent = "This conversation could not be loaded.";
+                    if (status) status.textContent = "Chat unavailable";
+                    alert(String(error) || "Chat service is unavailable. Please try again later.");
                 }
-                renderAllMessages();
+            }
+
+            async function loadChatHistory() {
+                const headers = { Authorization: "Bearer " + authToken };
+                const status = document.getElementById("socketStatus");
+                const selector = document.getElementById("conversationSelect");
+                try {
+                    const response = await fetch(MAIN_API_BASE + "/api/chat/conversations", { headers });
+                    const payload = await response.json();
+                    if (!response.ok) throw new Error(payload.message || "Could not load conversations.");
+                    const conversations = payload.data || [];
+                    if (!Array.isArray(conversations)) throw new Error("Conversation response was invalid.");
+                    selector.replaceChildren();
+
+                    if (conversations.length === 0) {
+                        activeConversationId = null;
+                        chatMessages = [];
+                        renderAllMessages();
+                        selector['add'](new Option("No conversations", ""));
+                        if (status) status.textContent = "No conversations yet";
+                        return;
+                    }
+
+                    conversations.forEach(conversation => {
+                        const id = Number(conversation.conversationId);
+                        if (Number.isInteger(id) && id > 0) {
+                            const label = conversation.title || `Conversation ${id}`;
+                            selector['add'](new Option(label, String(id)));
+                        }
+                    });
+                    const chosenId = selector['value'] || selector['options'][0]?.value;
+                    if (chosenId) {
+                        selector['value'] = chosenId;
+                        await loadConversation(chosenId);
+                    }
+                } catch (error) {
+                    console.error("Chat history could not be loaded:", error);
+                    chatMessages = [];
+                    renderAllMessages();
+                    if (status) status.textContent = "Chat unavailable";
+                    alert(String(error) || "Chat service is unavailable. Please try again later.");
+                }
+            }
+
+            async function loadStudents() {
+                const selector = document.getElementById("studentSelect");
+                try {
+                    const response = await fetch(MAIN_API_BASE + "/api/chat/students", {
+                        headers: { Authorization: "Bearer " + authToken }
+                    });
+                    const payload = await response.json();
+                    if (!response.ok) throw new Error(payload.message || "Could not load students.");
+                    selector.replaceChildren(new Option("Choose a student...", ""));
+                    (payload.data || []).forEach(student => {
+                        selector['add'](new Option(`${student.fullName} (${student.departmentCode || 'Student'})`, String(student.userId)));
+                    });
+                    if (selector['options'].length === 1) selector['options'][0].textContent = "No active students available";
+                } catch (error) {
+                    console.error("Student directory could not be loaded:", error);
+                    selector.replaceChildren(new Option("Student directory unavailable", ""));
+                }
+            }
+
+            const conversationSelect = document.getElementById("conversationSelect");
+            if (conversationSelect) {
+                conversationSelect.addEventListener("change", () => loadConversation(conversationSelect['value']));
+            }
+
+            const startConversationBtn = document.getElementById("startConversationBtn");
+            if (startConversationBtn) {
+                startConversationBtn.addEventListener("click", async function () {
+                    const studentSelect = document.getElementById("studentSelect");
+                    const userId = Number(studentSelect && studentSelect['value']);
+                    if (!Number.isInteger(userId) || userId <= 0) {
+                        alert("Choose a student before starting a chat.");
+                        return;
+                    }
+
+                    startConversationBtn['disabled'] = true;
+                    try {
+                        const response = await fetch(MAIN_API_BASE + "/api/chat/conversations", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json", Authorization: "Bearer " + authToken },
+                            body: JSON.stringify({
+                                conversationType: "Direct",
+                                title: studentSelect['options'][studentSelect['selectedIndex']].text,
+                                participantUserIds: [userId]
+                            })
+                        });
+                        const payload = await response.json();
+                        if (!response.ok) throw new Error(payload.message || "Could not start conversation.");
+                        await loadChatHistory();
+                        const newConversationId = Number(payload.data && payload.data.conversationId);
+                        if (Number.isInteger(newConversationId) && newConversationId > 0) {
+                            const selector = document.getElementById("conversationSelect");
+                            if (selector && !Array.from(selector['options']).some(option => option['value'] === String(newConversationId))) {
+                                selector['add'](new Option(studentSelect['options'][studentSelect['selectedIndex']].text, String(newConversationId)));
+                            }
+                            if (selector) selector['value'] = String(newConversationId);
+                            await loadConversation(newConversationId);
+                        }
+                    } catch (error) {
+                        console.error("Conversation could not be created:", error);
+                        alert(String(error) || "Could not start conversation.");
+                    } finally {
+                        startConversationBtn['disabled'] = false;
+                    }
+                });
             }
 
             // Send Message Handler
@@ -674,50 +768,40 @@
                     const input = document.getElementById("chatInput");
                     if (!input) return;
 
-                    const messageText = String(input.value || "").trim();
+                    const messageText = String(input['value'] || "").trim();
                     if (!messageText) return;
 
-                    const now = new Date();
-                    const timeString = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-
-                    const newMsg = {
-                        senderSocketId: socket ? socket.id : null,
-                        senderRegNo: myRegNo,
-                        senderName: myName,
-                        department: myDept,
-                        avatar: myAvatar,
-                        messageText: messageText,
-                        sentAt: timeString
-                    };
-
-                    chatMessages.push(newMsg);
-                    localStorage.setItem("cb_unified_chat", JSON.stringify(chatMessages));
-                    appendMessageToDom(newMsg);
-                    input.value = "";
-
-                    // 1. Broadcast live via Socket.IO
-                    if (socket && socket.connected) {
-                        socket.emit("send_message", newMsg);
+                    if (!activeConversationId) {
+                        alert("There are no conversations available for this account yet.");
+                        return;
                     }
 
-                    // 2. Persist in Member 3's Database via API
                     try {
-                        const token = localStorage.getItem("cb_token") || sessionStorage.getItem("campus_bazaar_token");
-                        const headers = { "Content-Type": "application/json" };
-                        if (token) headers["Authorization"] = "Bearer " + token;
-
-                        await fetch(MAIN_API_BASE + "/api/chat", {
+                        const response = await fetch(MAIN_API_BASE + "/api/chat/messages", {
                             method: "POST",
-                            headers: headers,
-                            body: JSON.stringify(newMsg)
+                            headers: {
+                                "Content-Type": "application/json",
+                                Authorization: "Bearer " + authToken
+                            },
+                            body: JSON.stringify({ conversationId: activeConversationId, content: messageText })
                         });
-                    } catch (err) {
-                        // Already saved locally
+                        const payload = await response.json();
+                        if (!response.ok) throw new Error(payload.message || "Message could not be sent.");
+
+                        const displayMessage = toDisplayMessage(payload.data);
+                        displayMessage.senderRegNo = myRegNo;
+                        chatMessages.push(displayMessage);
+                        appendMessageToDom(displayMessage);
+                        input['value'] = "";
+                    } catch (error) {
+                        console.error("Chat message could not be sent:", error);
+                        alert(String(error) || "Message could not be sent. Please try again.");
                     }
                 });
             }
 
             loadChatHistory();
+            loadStudents();
         })();
     </script>
 </body>

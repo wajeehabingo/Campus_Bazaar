@@ -76,6 +76,21 @@ public class AnnouncementDto
     public DateTime CreatedAt { get; set; }
 }
 
+public class CreateAnnouncementRequestDto
+{
+    [System.ComponentModel.DataAnnotations.Required]
+    [System.ComponentModel.DataAnnotations.StringLength(200, MinimumLength = 1)]
+    public string Title { get; set; } = string.Empty;
+
+    [System.ComponentModel.DataAnnotations.Required]
+    [System.ComponentModel.DataAnnotations.StringLength(4000, MinimumLength = 1)]
+    public string Body { get; set; } = string.Empty;
+
+    [System.ComponentModel.DataAnnotations.Required]
+    [System.ComponentModel.DataAnnotations.StringLength(10)]
+    public string Department { get; set; } = "ALL";
+}
+
 public class RecentResourceSummaryDto
 {
     public int ResourceId { get; set; }
@@ -113,7 +128,7 @@ public class DashboardSummaryDto
     public int FlaggedUploadsCount { get; set; }
     public long ViewsCount { get; set; }
     public long DownloadsCount { get; set; }
-    public int QuizCount { get; set; }
+    public int? QuizCount { get; set; }
     public int DepartmentResourcesCount { get; set; }
     public int ActiveMentorsCount { get; set; }
     public List<RecentResourceSummaryDto> RecentResources { get; set; } = new();

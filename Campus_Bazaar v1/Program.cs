@@ -13,6 +13,26 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
+if (args.Contains("--provision-admin", StringComparer.OrdinalIgnoreCase))
+{
+    Environment.ExitCode = await AdminProvisioningCommand.RunAsync(builder.Configuration);
+    return;
+}
+if (args.Contains("--update-admin-credentials", StringComparer.OrdinalIgnoreCase))
+{
+    Environment.ExitCode = await AdminProvisioningCommand.UpdateCredentialsAsync(builder.Configuration);
+    return;
+}
+
+var jwtKey = builder.Configuration["Jwt:Key"];
+if (!builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(jwtKey))
+{
+    throw new InvalidOperationException("Jwt:Key must be configured outside Development using a secure environment variable such as Jwt__Key.");
+}
+if (!string.IsNullOrWhiteSpace(jwtKey) && System.Text.Encoding.UTF8.GetByteCount(jwtKey) < 32)
+{
+    throw new InvalidOperationException("Jwt:Key must contain at least 32 bytes.");
+}
 
 // Register EF Core Database Context
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
@@ -118,6 +138,51 @@ app.UseRouting();
 app.UseCors("FrontendCorsPolicy");
 
 app.UseAuthentication();
+app.Use(async (context, next) =>
+{
+    var endpoint = context.GetEndpoint();
+    if (context.User.Identity?.IsAuthenticated != true ||
+        endpoint?.Metadata.GetMetadata<Microsoft.AspNetCore.Authorization.IAllowAnonymous>() is not null)
+    {
+        await next();
+        return;
+    }
+
+    var rawUserId = context.User.FindFirstValue(ClaimTypes.NameIdentifier)
+        ?? context.User.FindFirstValue("userId")
+        ?? context.User.FindFirstValue("sub");
+    if (!int.TryParse(rawUserId, out var userId) || userId <= 0)
+    {
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        await context.Response.WriteAsJsonAsync(new { success = false, message = "A valid account is required." });
+        return;
+    }
+
+    try
+    {
+        var db = context.RequestServices.GetRequiredService<ApplicationDbContext>();
+        var accountStatus = await db.Users.AsNoTracking()
+            .Where(user => user.UserId == userId)
+            .Select(user => user.AccountStatus)
+            .SingleOrDefaultAsync(context.RequestAborted);
+
+        if (!string.Equals(accountStatus, "Active", StringComparison.OrdinalIgnoreCase))
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            await context.Response.WriteAsJsonAsync(new { success = false, message = "This account is inactive. Please contact an administrator." });
+            return;
+        }
+    }
+    catch (Microsoft.Data.SqlClient.SqlException ex)
+    {
+        app.Logger.LogError(ex, "Could not verify the authenticated account status.");
+        context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+        await context.Response.WriteAsJsonAsync(new { success = false, message = "Account status could not be verified because the database is unavailable." });
+        return;
+    }
+
+    await next();
+});
 app.UseAuthorization();
 
 app.MapControllers();

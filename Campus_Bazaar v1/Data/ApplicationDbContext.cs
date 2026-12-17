@@ -14,6 +14,7 @@ namespace Campus_Bazaar_v1.Data
         public DbSet<User> Users => Set<User>();
         public DbSet<Course> Courses => Set<Course>();
         public DbSet<Resource> Resources => Set<Resource>();
+        public DbSet<ResourceRating> ResourceRatings => Set<ResourceRating>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -62,6 +63,23 @@ namespace Campus_Bazaar_v1.Data
                     .WithMany(d => d.Courses)
                     .HasForeignKey(c => c.DepartmentId)
                     .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<ResourceRating>(entity =>
+            {
+                entity.ToTable("ResourceRatings");
+                entity.HasKey(rating => rating.RatingId);
+                entity.Property(rating => rating.ReviewerName).HasMaxLength(120).IsRequired();
+                entity.Property(rating => rating.Comment).HasMaxLength(1000).IsRequired();
+                entity.HasIndex(rating => new { rating.ResourceId, rating.UserId }).IsUnique();
+                entity.HasOne(rating => rating.Resource)
+                    .WithMany()
+                    .HasForeignKey(rating => rating.ResourceId)
+                    .OnDelete(DeleteBehavior.Cascade);
+                entity.HasOne(rating => rating.User)
+                    .WithMany()
+                    .HasForeignKey(rating => rating.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
 
             modelBuilder.Entity<Resource>(entity =>

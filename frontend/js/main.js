@@ -43,7 +43,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             setTimeout(() => {
                 window.location.href = href;
-            }, 5000);
+            }, 250);
         });
     });
 
@@ -54,6 +54,35 @@ document.addEventListener("DOMContentLoaded", function () {
         currentPage === "home page.html" ||
         currentPage === "login.html";
     const isFullAiPage = currentPage === "ai-assistant.html";
+
+    if (currentPage === "" || currentPage === "index.html" || currentPage === "home page.html") {
+        const token = localStorage.getItem("cb_token");
+        const apiBase = (typeof APP_CONFIG !== "undefined" && APP_CONFIG.API_BASE_URL)
+            ? APP_CONFIG.API_BASE_URL
+            : "http://localhost:5195";
+
+        if (token) {
+            fetch(`${apiBase}/api/auth/me`, {
+                headers: { Authorization: `Bearer ${token}` }
+            }).then(async (response) => {
+                if (response.status === 401 || response.status === 403) {
+                    localStorage.removeItem("cb_token");
+                    localStorage.removeItem("cb_user");
+                    localStorage.removeItem("currentUser");
+                    return;
+                }
+                if (!response.ok) return;
+
+                const result = await response.json();
+                const profile = result.data || result;
+                localStorage.setItem("cb_user", JSON.stringify(profile));
+                localStorage.setItem("currentUser", JSON.stringify(profile));
+                window.location.replace(new URL("dashboard.html", window.location.href).href);
+            }).catch((error) => {
+                console.error("Could not restore the student session:", error);
+            });
+        }
+    }
 
     const globalWidgetStyles = document.createElement("style");
     globalWidgetStyles.textContent = `
@@ -329,20 +358,6 @@ document.addEventListener("DOMContentLoaded", function () {
             return bubble;
         }
 
-        function generateLocalStudyReply(promptText) {
-            const q = promptText.toLowerCase();
-            if (q.includes("upload") || q.includes("size") || q.includes("mb")) {
-                return "Campus Bazaar accepts text-based .pdf, .docx, and .pptx documents strictly under 1 MB. Transcribe handwritten notes into a text PDF before uploading.";
-            }
-            if (q.includes("sql") || q.includes("database") || q.includes("normal")) {
-                return "Quick tip: 1NF removes repeating groups, 2NF removes partial dependencies on composite keys, and 3NF removes transitive dependencies.";
-            }
-            if (q.includes("tree") || q.includes("stack") || q.includes("queue") || q.includes("dsa")) {
-                return "Stacks follow LIFO (O(1) push/pop), Queues follow FIFO, and balanced BSTs support O(log n) search, insert, and delete.";
-            }
-            return "ML AI service on port 8000 is currently offline. Start Uvicorn on port 8000 for full Hybrid RAG + LLM answers!";
-        }
-
         if (aiForm && aiInput) {
             aiForm.addEventListener("submit", async function (e) {
                 e.preventDefault();
@@ -351,51 +366,57 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 appendBotMessage(question, true);
                 aiInput.value = "";
+                const token = localStorage.getItem("cb_token");
+                if (!token) {
+                    appendBotMessage("Please sign in to use the AI assistant.", false);
+                    return;
+                }
                 const thinkingBubble = appendBotMessage("Thinking...", false);
-
-                const mlServiceUrl = (typeof API_CONFIG !== "undefined" && API_CONFIG.ML_SERVICE_URL)
-                    ? API_CONFIG.ML_SERVICE_URL
-                    : "http://localhost:8000";
 
                 const mainApiUrl = (typeof API_CONFIG !== "undefined" && API_CONFIG.MAIN_API_URL)
                     ? API_CONFIG.MAIN_API_URL
                     : ((typeof APP_CONFIG !== "undefined" && APP_CONFIG.API_BASE_URL) ? APP_CONFIG.API_BASE_URL : "http://localhost:5195");
 
                 try {
-                    const response = await fetch(`${mlServiceUrl}/ask-ai`, {
+                    const response = await fetch(`${mainApiUrl}/api/ai/ask`, {
                         method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                            question: question,
-                            department: "ALL",
-                            top_k: 4
-                        })
+                        headers: {
+                            "Content-Type": "application/json",
+                            Authorization: "Bearer " + token
+                        },
+                        body: JSON.stringify({ question: question, departmentCode: "ALL" })
                     });
 
-                    if (!response.ok) throw new Error("ML service returned error");
+                    if (!response.ok) throw new Error(`AI request failed (${response.status}).`);
 
-                    const data = await response.json();
-                    const reply = data.answer || data.reply || data.response || generateLocalStudyReply(question);
-                    if (thinkingBubble) thinkingBubble.textContent = reply;
+                    const payload = await response.json();
+                    if (!payload.success || !payload.data || !payload.data.answer) {
+                        throw new Error(payload.message || "The AI service returned no answer.");
+                    }
+                    if (thinkingBubble) {
+                        thinkingBubble.textContent = payload.data.answer + (payload.data.disclaimer ? `\n\n${payload.data.disclaimer}` : "");
+                    }
                 } catch (mlErr) {
                     try {
-                        const token = localStorage.getItem("cb_token") || sessionStorage.getItem("campus_bazaar_token");
+                        const token = localStorage.getItem("cb_token");
                         const headers = { "Content-Type": "application/json" };
                         if (token) headers["Authorization"] = `Bearer ${token}`;
 
                         const fallbackRes = await fetch(`${mainApiUrl}/api/ai/ask`, {
                             method: "POST",
                             headers: headers,
-                            body: JSON.stringify({ question: question, prompt: question })
+                            body: JSON.stringify({ question: question })
                         });
 
-                        if (!fallbackRes.ok) throw new Error("Main API AI unavailable");
-
-                        const fallbackData = await fallbackRes.json();
-                        const reply = fallbackData.answer || fallbackData.reply || fallbackData.response || generateLocalStudyReply(question);
-                        if (thinkingBubble) thinkingBubble.textContent = reply;
+                        const fallbackPayload = await fallbackRes.json();
+                        if (!fallbackRes.ok || !fallbackPayload.success || !fallbackPayload.data || !fallbackPayload.data.answer) {
+                            throw new Error(fallbackPayload.message || `AI request failed (${fallbackRes.status}).`);
+                        }
+                        if (thinkingBubble) {
+                            thinkingBubble.textContent = fallbackPayload.data.answer + (fallbackPayload.data.disclaimer ? `\n\n${fallbackPayload.data.disclaimer}` : "");
+                        }
                     } catch (apiErr) {
-                        if (thinkingBubble) thinkingBubble.textContent = generateLocalStudyReply(question);
+                        if (thinkingBubble) thinkingBubble.textContent = `AI service unavailable. ${apiErr.message}`;
                     }
                 }
             });

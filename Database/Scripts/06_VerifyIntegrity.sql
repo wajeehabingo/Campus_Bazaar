@@ -26,15 +26,10 @@ DECLARE @DeptCount INT = (
 );
 PRINT 'Matched target academic departments (DS, SE, BDA, APC): ' + CAST(@DeptCount AS NVARCHAR(10));
 
--- Ensure all 4 target departments exist so downstream FK tests have a clean baseline
-IF NOT EXISTS (SELECT 1 FROM dbo.Departments WHERE [DepartmentCode] = N'DS')
-    INSERT INTO dbo.Departments ([DepartmentCode], [DepartmentName]) VALUES (N'DS', N'Data Science');
-IF NOT EXISTS (SELECT 1 FROM dbo.Departments WHERE [DepartmentCode] = N'SE')
-    INSERT INTO dbo.Departments ([DepartmentCode], [DepartmentName]) VALUES (N'SE', N'Software Engineering');
-IF NOT EXISTS (SELECT 1 FROM dbo.Departments WHERE [DepartmentCode] = N'BDA')
-    INSERT INTO dbo.Departments ([DepartmentCode], [DepartmentName]) VALUES (N'BDA', N'Business Data Analytics');
-IF NOT EXISTS (SELECT 1 FROM dbo.Departments WHERE [DepartmentCode] = N'APC')
-    INSERT INTO dbo.Departments ([DepartmentCode], [DepartmentName]) VALUES (N'APC', N'Applied Computing');
+IF @DeptCount <> 4
+    THROW 50006, 'Integrity checks require DS, SE, BDA, and APC department rows. Apply seed data first.', 1;
+
+BEGIN TRANSACTION;
 
 -- -------------------------------------------------------------------------
 PRINT '=== 2. TESTING FOREIGN KEY CONSTRAINT ENFORCEMENT ===';
@@ -64,7 +59,7 @@ END CATCH;
 
 -- -------------------------------------------------------------------------
 PRINT '=== 4. TESTING CHECK & DEFAULT CONSTRAINTS ON dbo.Users + CLEANUP ===';
-DECLARE @ValidDeptId INT = (
+DECLARE @UserDeptId INT = (
     SELECT TOP 1 [DepartmentId]
     FROM dbo.Departments
     WHERE [DepartmentCode] IN (N'DS', N'SE', N'BDA', N'APC')
@@ -74,7 +69,7 @@ DECLARE @TestUserId INT;
 
 BEGIN TRY
     INSERT INTO dbo.Users ([FullName], [RegistrationNumber], [Email], [PasswordHash], [DepartmentId], [AccountStatus])
-    VALUES (N'Invalid Status User', N'TEST-STATUS-01', N'invalid.status.test@campusbazaar.edu', N'TEST_HASH', @ValidDeptId, N'OnVacation');
+    VALUES (N'Invalid Status User', N'TEST-STATUS-01', N'invalid.status.test@campusbazaar.edu', N'TEST_HASH', @UserDeptId, N'OnVacation');
 
     PRINT 'FAIL: Check constraint did not block invalid AccountStatus.';
 END TRY
@@ -83,9 +78,14 @@ BEGIN CATCH
 END CATCH;
 
 INSERT INTO dbo.Users ([FullName], [RegistrationNumber], [Email], [PasswordHash], [DepartmentId])
-VALUES (N'Integrity Test Student', N'TEST-INT-01', N'integrity.student.test@campusbazaar.edu', N'TEST_HASH', @ValidDeptId);
+VALUES (N'Integrity Test Student', N'TEST-INT-01', N'integrity.student.test@campusbazaar.edu', N'TEST_HASH', @UserDeptId);
 
 SET @TestUserId = SCOPE_IDENTITY();
+
+IF EXISTS (SELECT 1 FROM dbo.Users WHERE [UserId] = @TestUserId AND [AccountStatus] <> N'Pending')
+    PRINT 'FAIL: New accounts do not default to Pending.';
+ELSE
+    PRINT 'PASS: New accounts default to Pending until approved.';
 
 SELECT
     [UserId],
@@ -102,7 +102,7 @@ DECLARE @TestMentorId INT;
 
 BEGIN TRY
     INSERT INTO dbo.Mentors ([DepartmentId], [FullName], [Email], [AvailabilityStatus])
-    VALUES (@ValidDeptId, N'Invalid Status Mentor', N'invalid.status.test@campusbazaar.edu', N'OnVacation');
+    VALUES (@UserDeptId, N'Invalid Status Mentor', N'invalid.status.test@campusbazaar.edu', N'OnVacation');
 
     PRINT 'FAIL: Check constraint did not block invalid AvailabilityStatus.';
 END TRY
@@ -111,7 +111,7 @@ BEGIN CATCH
 END CATCH;
 
 INSERT INTO dbo.Mentors ([DepartmentId], [FullName], [Email])
-VALUES (@ValidDeptId, N'Integrity Test Mentor', N'integrity.mentor.test@campusbazaar.edu');
+VALUES (@UserDeptId, N'Integrity Test Mentor', N'integrity.mentor.test@campusbazaar.edu');
 
 SET @TestMentorId = SCOPE_IDENTITY();
 
@@ -136,4 +136,6 @@ SELECT
     fk.update_referential_action_desc AS [OnUpdateAction]
 FROM sys.foreign_keys AS fk
 ORDER BY [ChildTable], [ForeignKeyName];
+
+ROLLBACK TRANSACTION;
 GO

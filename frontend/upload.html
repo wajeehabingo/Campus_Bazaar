@@ -1,1197 +1,4725 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Upload Resource | Campus Bazaar</title>
-
-    <link rel="stylesheet" href="css/style.css">
-
-    <style>
-        :root {
-            --blue: #153e63;
-            --blue-dark: #0e2e4c;
-            --blue-light: #e8f1fa;
-            --yellow: #ffd84d;
-            --yellow-hover: #ffcd24;
-            --grey: #f1f3f5;
-            --white: #ffffff;
-            --text: #252a30;
-            --muted: #687582;
-            --border: #e0e5ea;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: Arial, Helvetica, sans-serif;
-            color: var(--text);
-            background: var(--grey);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        a {
-            text-decoration: none;
-            color: inherit;
-        }
-
-        button, input, select, textarea {
-            font: inherit;
-        }
-
-        .container {
-            width: min(1150px, 92%);
-            margin: auto;
-        }
-
-        /* NAVIGATION BAR */
-
-        .navbar {
-            background: var(--white);
-            border-bottom: 1px solid var(--border);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        .nav-content {
-            min-height: 78px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 24px;
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 22px;
-            font-weight: 800;
-            color: var(--blue);
-            white-space: nowrap;
-        }
-
-        .logo-mark {
-            width: 38px;
-            height: 38px;
-            display: grid;
-            place-items: center;
-            background: var(--yellow);
-            color: var(--blue);
-            border-radius: 10px;
-            font-size: 20px;
-            font-weight: 900;
-        }
-
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 24px;
-        }
-
-            .nav-links a {
-                font-size: 14px;
-                font-weight: 600;
-                color: #485563;
-                transition: color 0.2s;
-            }
-
-                .nav-links a:hover,
-                .nav-links a.active-link {
-                    color: var(--blue);
-                }
-
-        .user-nav-profile {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 4px 10px 4px 6px;
-            border-radius: 30px;
-            background: var(--grey);
-            border: 1px solid var(--border);
-        }
-
-        .nav-avatar {
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 2px solid var(--yellow);
-            background: var(--white);
-        }
-
-        .nav-user-name {
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--blue);
-        }
-
-        .btn-logout {
-            background: transparent;
-            border: none;
-            color: var(--muted);
-            font-weight: 700;
-            font-size: 12px;
-            cursor: pointer;
-            padding-left: 4px;
-        }
-
-            .btn-logout:hover {
-                color: #d93838;
-            }
-
-        .menu-toggle {
-            display: none;
-            border: 1px solid var(--border);
-            background: var(--white);
-            color: var(--blue);
-            padding: 8px 12px;
-            border-radius: 7px;
-            cursor: pointer;
-        }
-
-        /* UPLOAD SECTION LAYOUT */
-
-        .upload-layout {
-            padding: 40px 0 60px;
-            flex: 1;
-        }
-
-        .upload-card {
-            max-width: 740px;
-            margin: 0 auto;
-            background: var(--white);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 35px 40px;
-            box-shadow: 0 10px 30px rgba(21, 62, 99, 0.05);
-        }
-
-        .upload-header {
-            margin-bottom: 22px;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 18px;
-        }
-
-            .upload-header h1 {
-                color: var(--blue);
-                font-size: 26px;
-                font-weight: 800;
-                margin-bottom: 6px;
-                display: flex;
-                align-items: center;
-                gap: 10px;
-            }
-
-                .upload-header h1::before {
-                    content: "";
-                    display: inline-block;
-                    width: 5px;
-                    height: 22px;
-                    background: var(--yellow);
-                    border-radius: 2px;
-                }
-
-            .upload-header p {
-                color: var(--muted);
-                font-size: 14px;
-            }
-
-        /* STRICT POLICY & TRANSCRIPTION NOTICE */
-
-        /* STRICT POLICY & TRANSCRIPTION NOTICE */
-
-        .policy-box {
-            background: #fff9db;
-            border: 1px solid var(--yellow);
-            border-left: 5px solid var(--yellow);
-            border-radius: 10px;
-            padding: 15px 18px;
-            margin-bottom: 22px;
-            font-size: 13px;
-            color: var(--blue);
-            line-height: 1.55;
-        }
-
-        .policy-box-title {
-            display: block;
-            font-size: 14px;
-            font-weight: 800;
-            color: var(--blue);
-            margin-bottom: 8px;
-        }
-
-        .policy-list {
-            margin: 0;
-            padding-left: 18px;
-        }
-
-            .policy-list li {
-                margin-bottom: 4px;
-            }
-
-                .policy-list li:last-child {
-                    margin-bottom: 0;
-                }
-
-        /* VALIDATION & MODERATION BANNERS */
-
-        .alert-banner {
-            display: none;
-            padding: 13px 16px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 600;
-            margin-bottom: 20px;
-            line-height: 1.5;
-        }
-
-            .alert-banner.error {
-                display: block;
-                background: #fdecea;
-                color: #b71c1c;
-                border: 1px solid #f5c6cb;
-            }
-
-            .alert-banner.moderation {
-                display: block;
-                background: #fff3cd;
-                color: #856404;
-                border: 1px solid #ffeeba;
-                border-left: 5px solid #d97706;
-            }
-
-        /* DRAG & DROP FILE ZONE */
-
-        .drop-zone {
-            border: 2px dashed var(--blue);
-            background: var(--blue-light);
-            border-radius: 12px;
-            padding: 32px 20px;
-            text-align: center;
-            cursor: pointer;
-            transition: background 0.2s, border-color 0.2s;
-            margin-bottom: 20px;
-            position: relative;
-        }
-
-            .drop-zone:hover, .drop-zone.dragover {
-                background: #dbe8f5;
-                border-color: var(--blue-dark);
-            }
-
-        .drop-zone-icon {
-            width: 52px;
-            height: 52px;
-            background: var(--yellow);
-            border: 2px solid var(--blue);
-            border-radius: 12px;
-            display: grid;
-            place-items: center;
-            margin: 0 auto 12px;
-            font-weight: 900;
-            color: var(--blue);
-            font-size: 20px;
-        }
-
-        .drop-zone-text h3 {
-            font-size: 15px;
-            color: var(--blue);
-            margin-bottom: 4px;
-        }
-
-        .drop-zone-text p {
-            font-size: 12px;
-            color: var(--muted);
-        }
-
-        #fileInput {
-            display: none;
-        }
-
-        .file-selected-info {
-            display: none;
-            align-items: center;
-            justify-content: space-between;
-            background: var(--yellow);
-            color: var(--blue);
-            padding: 12px 16px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 700;
-            margin-top: 10px;
-            margin-bottom: 22px;
-        }
-
-        /* FORM CONTROLS */
-
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 18px;
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-            .form-group label {
-                display: block;
-                font-size: 13px;
-                font-weight: 700;
-                color: var(--blue);
-                margin-bottom: 7px;
-            }
-
-        .field-hint {
-            display: block;
-            font-size: 11px;
-            color: var(--muted);
-            margin-top: 5px;
-        }
-
-        .form-control {
-            width: 100%;
-            height: 46px;
-            padding: 0 14px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            background: var(--white);
-            color: var(--text);
-            outline: none;
-            transition: border-color 0.2s, box-shadow 0.2s;
-        }
-
-        textarea.form-control {
-            height: 95px;
-            padding: 12px 14px;
-            resize: vertical;
-        }
-
-        .form-control:focus {
-            border-color: var(--blue);
-            box-shadow: 0 0 0 3px rgba(21, 62, 99, 0.1);
-        }
-
-        .btn-submit-upload {
-            width: 100%;
-            height: 48px;
-            background: var(--yellow);
-            color: var(--blue);
-            border: none;
-            border-radius: 8px;
-            font-weight: 800;
-            font-size: 15px;
-            cursor: pointer;
-            transition: background 0.2s, transform 0.2s;
-            margin-top: 8px;
-        }
-
-            .btn-submit-upload:hover {
-                background: var(--yellow-hover);
-                transform: translateY(-2px);
-            }
-
-            .btn-submit-upload:disabled {
-                opacity: 0.65;
-                cursor: not-allowed;
-                transform: none;
-            }
-
-        /* FOOTER */
-
-        .footer {
-            background: #202a34;
-            color: var(--white);
-            padding: 20px 0;
-            margin-top: auto;
-        }
-
-        .footer-bottom {
-            color: #bdc7d0;
-            font-size: 12px;
-            text-align: center;
-        }
-
-        /* RESPONSIVE */
-
-        @media (max-width: 760px) {
-            .nav-content {
-                min-height: 70px;
-                flex-wrap: wrap;
-                padding: 14px 0;
-            }
-
-            .menu-toggle {
-                display: block;
-            }
-
-            .nav-links {
-                display: none;
-                order: 3;
-                width: 100%;
-                flex-direction: column;
-                align-items: stretch;
-                gap: 0;
-                padding: 10px 0;
-            }
-
-                .nav-links.active {
-                    display: flex;
-                }
-
-                .nav-links a {
-                    padding: 10px 0;
-                    border-top: 1px solid var(--border);
-                }
-
-            .form-row {
-                grid-template-columns: 1fr;
-                gap: 0;
-            }
-
-            .upload-card {
-                padding: 25px 20px;
-            }
-        }
-    </style>
-</head>
-<body>
-
-    <!-- NAVIGATION BAR -->
-
-    <header class="navbar">
-        <div class="container nav-content">
-
-            <a href="dashboard.html" class="logo" aria-label="Campus Bazaar homepage">
-                <span class="logo-mark">CB</span>
-                <span>Campus Bazaar</span>
-            </a>
-
-            <button class="menu-toggle" id="menuToggle" aria-label="Open navigation menu" aria-expanded="false">
-                Menu
-            </button>
-
-            <nav class="nav-links" id="navLinks">
-                <a href="dashboard.html">Dashboard</a>
-                <a href="resources.html">Resources</a>
-                <a href="upload.html" class="active-link">Upload</a>
-                <a href="mentorship.html">Mentorship</a>
-                <a href="chat.html">Messages</a>
-                <a href="ai-assistant.html">AI Assistant</a>
-            </nav>
-
-            <div class="user-nav-profile">
-                <img id="navAvatar" src="assets/male.jpg" alt="Profile Avatar" class="nav-avatar">
-                <span id="navName" class="nav-user-name">Student</span>
-                <button class="btn-logout" id="logoutBtn" type="button">Log out</button>
-            </div>
-
-        </div>
-    </header>
-
-    <!-- UPLOAD FORM CONTAINER -->
-
-    <main class="upload-layout">
-        <div class="container">
-
-            <div class="upload-card">
-
-                <div class="upload-header">
-                    <h1>Share Study Material</h1>
-                    <p>Contribute text-based notes, manuals, past papers, or slide decks to the repository.</p>
-                </div>
-
-                <!-- STRICT UPLOAD POLICY REMINDER -->
-                <!-- STRICT UPLOAD POLICY REMINDER -->
-                <div class="policy-box">
-                    <span class="policy-box-title">Strict Upload Guidelines (Text-Based Documents Only)</span>
-                    <ul class="policy-list">
-                        <li><strong>Allowed Formats:</strong> Text-based <strong>.pdf</strong>, <strong>.docx</strong>, and <strong>.pptx</strong> only (image-heavy or scanned files are rejected).</li>
-                        <li><strong>Maximum File Size:</strong> Strictly <strong>below 1 MB</strong> per file.</li>
-                        <li><strong>Handwritten Notes:</strong> Must be transcribed into a text-based PDF prior to upload.</li>
-                    </ul>
-                </div>
-
-                <!-- VALIDATION / MODERATION ALERT -->
-                <div id="uploadAlert" class="alert-banner" role="alert"></div>
-
-                <form id="uploadForm">
-
-                    <!-- FILE DROP ZONE -->
-
-                    <div class="drop-zone" id="dropZone">
-                        <div class="drop-zone-icon">↑</div>
-                        <div class="drop-zone-text">
-                            <h3>Click or Drag &amp; Drop Text-Based Document Here</h3>
-                            <p>Allowed: .pdf (text-based), .docx, .pptx &bull; Maximum size: Strictly &lt; 1 MB</p>
-                        </div>
-                        <input type="file" id="fileInput" accept=".pdf,.docx,.pptx">
-                    </div>
-
-                    <div class="file-selected-info" id="fileSelectedInfo">
-                        <span id="fileNameDisplay">Selected: notes.pdf</span>
-                        <span id="removeFileBtn" style="cursor: pointer;">Å“"¢ Remove</span>
-                    </div>
-
-                    <!-- METADATA FORM FIELDS -->
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="courseCodeInput">Course Code *</label>
-                            <input type="text" id="courseCodeInput" class="form-control" placeholder="e.g. CS-201" pattern="[A-Za-z]{2,5}-?[0-9]{3,4}" title="Format like CS-201 or MATH204" required>
-                            <span class="field-hint">Required for automatic course grouping (e.g. CS-201).</span>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="categorySelect">Resource Category *</label>
-                            <select id="categorySelect" class="form-control" required>
-                                <option value="">Select Category</option>
-                                <option value="Past Papers">Past Papers</option>
-                                <option value="Books">Books</option>
-                                <option value="PDFs">PDFs</option>
-                                <option value="Manuals">Manuals</option>
-                                <option value="Projects">Projects</option>
-                                <option value="Quizzes">Quizzes</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="titleInput">Document Title *</label>
-                            <input type="text" id="titleInput" class="form-control" placeholder="e.g. CS-201 Linked Lists Lecture Notes" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="deptSelect">Target Department *</label>
-                            <select id="deptSelect" class="form-control" required>
-                                <option value="DS">DS — Data Science</option>
-                                <option value="SE">SE — Software Engineering</option>
-                                <option value="BDA">BDA — Business Data Analytics</option>
-                                <option value="AC">AC — Applied Computing</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="keywordsInput">Search Keywords *</label>
-                        <input type="text" id="keywordsInput" class="form-control" placeholder="e.g. linked list, pointers, time complexity, midterm" required>
-                        <span class="field-hint">Comma-separated topic keywords for search indexing &amp; auto-categorization.</span>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="descInput">Brief Description *</label>
-                        <textarea id="descInput" class="form-control" placeholder="Summarize what concepts this transcribed document covers..." required></textarea>
-                    </div>
-
-                    <button type="submit" id="uploadSubmitBtn" class="btn-submit-upload">Validate &amp; Publish to Repository</button>
-
-                </form>
-
-            </div>
-
-        </div>
-    </main>
-
-    <!-- FOOTER -->
-
-    <footer class="footer">
-        <div class="container footer-bottom">
-            &copy; 2026 Campus Bazaar. Built for students, by students.
-        </div>
-    </footer>
-
-    <script src="js/config.js"></script>
-    <script src="js/main.js"></script>
-
-    <script>
-                (function () {
-                    const MAX_FILE_BYTES = 1024 * 1024; // Strictly below 1 MB (1,048,576 bytes)
-                    const ALLOWED_EXTENSIONS = ['.pdf', '.docx', '.pptx'];
-                    let validatedFile = null;
-
-                    // Mobile navigation toggle
-                    const menuToggle = document.getElementById("menuToggle");
-                    const navLinks = document.getElementById("navLinks");
-
-                    if (menuToggle && navLinks) {
-                        menuToggle.addEventListener("click", function () {
-                            navLinks.classList.toggle("active");
-                            const isOpen = navLinks.classList.contains("active");
-                            menuToggle.setAttribute("aria-expanded", String(isOpen));
-                            menuToggle.textContent = isOpen ? "Close" : "Menu";
-                        });
-                    }
-
-                    const dropZone = document.getElementById('dropZone');
-                    const fileInput = document.getElementById('fileInput');
-                    const fileSelectedInfo = document.getElementById('fileSelectedInfo');
-                    const fileNameDisplay = document.getElementById('fileNameDisplay');
-                    const removeFileBtn = document.getElementById('removeFileBtn');
-                    const uploadAlert = document.getElementById('uploadAlert');
-
-                    function showAlert(message, type) {
-                        if (!uploadAlert) return;
-                        uploadAlert.className = `alert-banner ${type}`;
-                        uploadAlert.innerHTML = message;
-                    }
-
-                    function clearAlert() {
-                        if (!uploadAlert) return;
-                        uploadAlert.className = 'alert-banner';
-                        uploadAlert.innerHTML = '';
-                    }
-
-                    function clearSelectedFile() {
-                        validatedFile = null;
-                        if (fileInput) fileInput['value'] = '';
-                        if (fileSelectedInfo) fileSelectedInfo.style.display = 'none';
-                    }
-
-                    function validateAndSelectFile(files) {
-                        clearAlert();
-                        if (!files || files.length === 0) return;
-
-                        const file = files[0];
-                        const fileNameLower = file.name.toLowerCase();
-                        const hasValidExt = ALLOWED_EXTENSIONS.some(ext => fileNameLower.endsWith(ext));
-
-                        if (!hasValidExt) {
-                            clearSelectedFile();
-                            showAlert(
-                                '<strong>Invalid File Type:</strong> Only text-based <code>.pdf</code>, <code>.docx</code>, and <code>.pptx</code> documents are allowed. Scanned images and other formats are blocked.',
-                                'error'
-                            );
-                            return;
-                        }
-
-                        if (file.size >= MAX_FILE_BYTES) {
-                            clearSelectedFile();
-                            const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
-                            showAlert(
-                                `<strong>File Too Large (${sizeMb} MB):</strong> Strict limit is <strong>below 1 MB</strong> per file. Please compress or transcribe text-only notes into a smaller PDF.`,
-                                'error'
-                            );
-                            return;
-                        }
-
-                        if (file.size === 0) {
-                            clearSelectedFile();
-                            showAlert('<strong>Empty File:</strong> The selected file contains 0 bytes.', 'error');
-                            return;
-                        }
-
-                        validatedFile = file;
-                        const sizeKb = (file.size / 1024).toFixed(1);
-                        if (fileNameDisplay) {
-                            fileNameDisplay.textContent = `Selected: ${file.name} (${sizeKb} KB — Validated)`;
-                        }
-                        if (fileSelectedInfo) {
-                            fileSelectedInfo.style.display = 'flex';
-                        }
-                    }
-
-                    if (dropZone && fileInput) {
-                        dropZone.addEventListener('click', function () {
-                            fileInput.click();
-                        });
-
-                        fileInput.addEventListener('change', function () {
-                            validateAndSelectFile(fileInput['files']);
-                        });
-
-                        ['dragenter', 'dragover'].forEach(eventName => {
-                            dropZone.addEventListener(eventName, function (e) {
-                                e.preventDefault();
-                                dropZone.classList.add('dragover');
-                            });
-                        });
-
-                        ['dragleave', 'drop'].forEach(eventName => {
-                            dropZone.addEventListener(eventName, function (e) {
-                                e.preventDefault();
-                                dropZone.classList.remove('dragover');
-                            });
-                        });
-
-                        dropZone.addEventListener('drop', function (e) {
-                            const dt = e['dataTransfer'];
-                            const files = dt ? dt.files : null;
-                            validateAndSelectFile(files);
-                        });
-                    }
-
-                    if (removeFileBtn) {
-                        removeFileBtn.addEventListener('click', function (e) {
-                            e.stopPropagation();
-                            clearSelectedFile();
-                            clearAlert();
-                        });
-                    }
-
-                    // Handle Form Submission to POST /api/resources/upload
-                    const uploadForm = document.getElementById('uploadForm');
-                    const submitBtn = document.getElementById('uploadSubmitBtn');
-
-                    if (uploadForm) {
-                        uploadForm.addEventListener('submit', async function (event) {
-                            event.preventDefault();
-                            clearAlert();
-
-                            if (!validatedFile) {
-                                showAlert('<strong>Missing File:</strong> Please select a valid <code>.pdf</code>, <code>.docx</code>, or <code>.pptx</code> file under 1 MB.', 'error');
-                                return;
-                            }
-
-                            const courseCode = String(document.getElementById('courseCodeInput')['value'] || '').trim().toUpperCase();
-                            const category = String(document.getElementById('categorySelect')['value'] || '').trim();
-                            const title = String(document.getElementById('titleInput')['value'] || '').trim();
-                            const department = String(document.getElementById('deptSelect')['value'] || '').trim();
-                            const keywords = String(document.getElementById('keywordsInput')['value'] || '').trim();
-                            const description = String(document.getElementById('descInput')['value'] || '').trim();
-
-                            const formData = new FormData();
-                            formData.append('file', validatedFile);
-                            formData.append('courseCode', courseCode);
-                            formData.append('category', category);
-                            formData.append('title', title);
-                            formData.append('department', department);
-                            formData.append('keywords', keywords);
-                            formData.append('description', description);
-
-                            if (submitBtn) {
-                                submitBtn['disabled'] = true;
-                                submitBtn.textContent = 'Validating & Uploading...';
-                            }
-
-                            try {
-                                const baseUrl = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.API_BASE_URL)
-                                    ? APP_CONFIG.API_BASE_URL
-                                    : 'https://localhost:7195';
-
-                                const token = sessionStorage.getItem('campus_bazaar_token') || sessionStorage.getItem('learnhub_token');
-                                const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
-
-                                const response = await fetch(`${baseUrl}/api/resources/upload`, {
-                                    method: 'POST',
-                                    headers: headers,
-                                    body: formData
-                                });
-
-                                const moderationHeader = response.headers.get('X-Moderation-Warning');
-                                const result = await response.json().catch(() => ({}));
-
-                                // Handle Content Moderation Flag (Day 12 requirement)
-                                if (moderationHeader || result.isFlagged || result.moderationWarning) {
-                                    const warningText = moderationHeader || result.moderationWarning || 'Your submission was flagged by automated content moderation. Please review your title and description.';
-                                    showAlert(`<strong>Content Moderation Warning:</strong> ${warningText}`, 'moderation');
-                                    return;
-                                }
-
-                                if (!response.ok) {
-                                    throw new Error(result.message || `Upload rejected by server (${response.status})`);
-                                }
-
-                                alert(`Success! "${title}" (${courseCode}) has been uploaded to the Campus Bazaar repository.`);
-                                window.location.href = 'resources.html';
-                            } catch (err) {
-                                // Offline UI fallback when backend isn't running locally yet
-                                console.warn('Backend upload endpoint unreachable, recording locally for UI test:', err.message);
-                                alert(`Validated locally! "${title}" (${courseCode} â‚¬¢ ${(validatedFile.size / 1024).toFixed(1)} KB) passed all client rules.`);
-                                window.location.href = 'resources.html';
-                            } finally {
-                                if (submitBtn) {
-                                    submitBtn['disabled'] = false;
-                                    submitBtn.textContent = 'Validate & Publish to Repository';
-                                }
-                            }
-                        });
-                    }
-
-                    // Load user profile
-                    const userData = JSON.parse(localStorage.getItem('registeredStudent') || 'null') ||
-                                     JSON.parse(localStorage.getItem('currentUser') || 'null');
-
-                    const navName = document.getElementById('navName');
-                    const navAvatar = document.getElementById('navAvatar');
-
-                    if (userData) {
-                        if (navName) {
-                            navName.textContent = userData.name || userData.regNo || 'User';
-                        }
-                        if (navAvatar && userData.avatar) {
-                            navAvatar.setAttribute('src', userData.avatar);
-                        }
-                        if (userData.department) {
-                            const deptSelect = document.getElementById('deptSelect');
-                            if (deptSelect) deptSelect['value'] = userData.department;
-                        }
-                    }
-
-                    // Logout button handler
-                    const logoutBtn = document.getElementById('logoutBtn');
-                    if (logoutBtn) {
-                        logoutBtn.addEventListener('click', function () {
-                            localStorage.removeItem('currentUser');
-                            sessionStorage.removeItem('campus_bazaar_token');
-                            alert('You have logged out.');
-                            window.location.href = 'login.html';
-                        });
-                    }
-                })();
-        (function () {
-            const MAX_FILE_BYTES = 1024 * 1024; // Strictly below 1 MB (1,048,576 bytes)
-            const ALLOWED_EXTENSIONS = [".pdf", ".docx", ".pptx"];
-            const ML_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.ML_API_URL)
-                ? API_CONFIG.ML_API_URL
-                : "http://127.0.0.1:8000";
-            const MAIN_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.MAIN_API_URL)
-                ? API_CONFIG.MAIN_API_URL
-                : ((typeof APP_CONFIG !== "undefined" && APP_CONFIG.API_BASE_URL) ? APP_CONFIG.API_BASE_URL : "http://localhost:5000");
-
-            let validatedFile = null;
-
-            // Mobile navigation toggle
-            const menuToggle = document.getElementById("menuToggle");
-            const navLinks = document.getElementById("navLinks");
-
-            if (menuToggle && navLinks) {
-                menuToggle.addEventListener("click", function () {
-                    navLinks.classList.toggle("active");
-                    const isOpen = navLinks.classList.contains("active");
-                    menuToggle.setAttribute("aria-expanded", String(isOpen));
-                    menuToggle.textContent = isOpen ? "Close" : "Menu";
-                });
-            }
-
-            const dropZone = document.getElementById("dropZone");
-            const fileInput = document.getElementById("fileInput");
-            const fileSelectedInfo = document.getElementById("fileSelectedInfo");
-            const fileNameDisplay = document.getElementById("fileNameDisplay");
-            const removeFileBtn = document.getElementById("removeFileBtn");
-            const uploadAlert = document.getElementById("uploadAlert");
-
-            function showAlert(message, type) {
-                if (!uploadAlert) return;
-                uploadAlert.className = `alert-banner ${type}`;
-                uploadAlert.innerHTML = message;
-            }
-
-            function clearAlert() {
-                if (!uploadAlert) return;
-                uploadAlert.className = "alert-banner";
-                uploadAlert.innerHTML = "";
-            }
-
-            function clearSelectedFile() {
-                validatedFile = null;
-                if (fileInput) fileInput.value = "";
-                if (fileSelectedInfo) fileSelectedInfo.style.display = "none";
-            }
-
-            async function runSemanticDuplicateCheck(file) {
-                try {
-                    const response = await fetch(`${ML_API_BASE}/check-duplicate`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                            filename: file.name,
-                            text: file.name,
-                            threshold: 0.88
-                        })
-                    });
-                    if (!response.ok) return;
-                    const dupData = await response.json();
-                    if (dupData.is_duplicate) {
-                        const pct = Math.round((dupData.similarity_score || 0) * 100);
-                        showAlert(
-                            `<strong>Semantic Duplicate Notice (${pct}% match):</strong> A similar file (<code>${dupData.matched_filename}</code> in <strong>${dupData.matched_department || "APC"}</strong>) is already indexed. You can still proceed if this is a distinct edition.`,
-                            "moderation"
-                        );
-                    }
-                } catch (e) {
-                    // Silent skip if ML service is offline during file selection
-                }
-            }
-
-            function validateAndSelectFile(files) {
-                clearAlert();
-                if (!files || files.length === 0) return;
-
-                const file = files[0];
-                const fileNameLower = file.name.toLowerCase();
-                const hasValidExt = ALLOWED_EXTENSIONS.some(ext => fileNameLower.endsWith(ext));
-
-                if (!hasValidExt) {
-                    clearSelectedFile();
-                    showAlert(
-                        "<strong>Invalid File Type:</strong> Only text-based <code>.pdf</code>, <code>.docx</code>, and <code>.pptx</code> documents are allowed. Scanned images and other formats are blocked.",
-                        "error"
-                    );
-                    return;
-                }
-
-                if (file.size >= MAX_FILE_BYTES) {
-                    clearSelectedFile();
-                    const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
-                    showAlert(
-                        `<strong>File Too Large (${sizeMb} MB):</strong> Strict limit is <strong>below 1 MB</strong> per file. Please compress or transcribe text-only notes into a smaller PDF.`,
-                        "error"
-                    );
-                    return;
-                }
-
-                if (file.size === 0) {
-                    clearSelectedFile();
-                    showAlert("<strong>Empty File:</strong> The selected file contains 0 bytes.", "error");
-                    return;
-                }
-
-                validatedFile = file;
-                const sizeKb = (file.size / 1024).toFixed(1);
-                if (fileNameDisplay) {
-                    fileNameDisplay.textContent = `Selected: ${file.name} (${sizeKb} KB — Validated)`;
-                }
-                if (fileSelectedInfo) {
-                    fileSelectedInfo.style.display = "flex";
-                }
-
-                runSemanticDuplicateCheck(file);
-            }
-
-            if (dropZone && fileInput) {
-                dropZone.addEventListener("click", function () {
-                    fileInput.click();
-                });
-
-                fileInput.addEventListener("change", function () {
-                    validateAndSelectFile(fileInput.files);
-                });
-
-                ["dragenter", "dragover"].forEach(eventName => {
-                    dropZone.addEventListener(eventName, function (e) {
-                        e.preventDefault();
-                        dropZone.classList.add("dragover");
-                    });
-                });
-
-                ["dragleave", "drop"].forEach(eventName => {
-                    dropZone.addEventListener(eventName, function (e) {
-                        e.preventDefault();
-                        dropZone.classList.remove("dragover");
-                    });
-                });
-
-                dropZone.addEventListener("drop", function (e) {
-                    const dt = e.dataTransfer;
-                    const files = dt ? dt.files : null;
-                    validateAndSelectFile(files);
-                });
-            }
-
-            if (removeFileBtn) {
-                removeFileBtn.addEventListener("click", function (e) {
-                    e.stopPropagation();
-                    clearSelectedFile();
-                    clearAlert();
-                });
-            }
-
-            // Load user profile
-            const userData = JSON.parse(localStorage.getItem("cb_user") || "null") ||
-                             JSON.parse(localStorage.getItem("registeredStudent") || "null") ||
-                             JSON.parse(localStorage.getItem("currentUser") || "null");
-
-            function cacheUploadedResourceLocally(meta, mlAnalysis) {
-                const existing = JSON.parse(localStorage.getItem("cb_uploaded_resources") || "[]");
-                const ext = (validatedFile.name.split(".").pop() || "pdf").toLowerCase();
-                const uploaderName = userData
-                    ? `${userData.fullName || userData.name || "Student"} (${userData.registrationNumber || userData.regNo || "UET"})`
-                    : "Student (UET)";
-
-                const record = {
-                    id: Date.now(),
-                    title: meta.title,
-                    courseCode: meta.courseCode,
-                    department: meta.department,
-                    category: (mlAnalysis && mlAnalysis.predicted_category) || meta.category,
-                    fileType: ext,
-                    sizeKb: Math.max(1, Math.round(validatedFile.size / 1024)),
-                    uploader: uploaderName,
-                    description: meta.description,
-                    keywords: meta.keywords,
-                    createdAt: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
-                };
-
-                existing.unshift(record);
-                localStorage.setItem("cb_uploaded_resources", JSON.stringify(existing));
-            }
-
-            // Handle Form Submission:
-            // 1) Analyze & Index in Python ML/FAISS Service (POST /analyze-upload)
-            // 2) Submit to C# Backend Repository (POST /api/resources/upload)
-            const uploadForm = document.getElementById("uploadForm");
-            const submitBtn = document.getElementById("uploadSubmitBtn");
-
-            if (uploadForm) {
-                uploadForm.addEventListener("submit", async function (event) {
-                    event.preventDefault();
-                    clearAlert();
-
-                    if (!validatedFile) {
-                        showAlert("<strong>Missing File:</strong> Please select a valid <code>.pdf</code>, <code>.docx</code>, or <code>.pptx</code> file under 1 MB.", "error");
-                        return;
-                    }
-
-                    const courseCode = String(document.getElementById("courseCodeInput").value || "").trim().toUpperCase();
-                    const category = String(document.getElementById("categorySelect").value || "").trim();
-                    const title = String(document.getElementById("titleInput").value || "").trim();
-                    const department = String(document.getElementById("deptSelect").value || "").trim().toUpperCase();
-                    const keywords = String(document.getElementById("keywordsInput").value || "").trim();
-                    const description = String(document.getElementById("descInput").value || "").trim();
-
-                    if (submitBtn) {
-                        submitBtn.disabled = true;
-                        submitBtn.textContent = "Indexing in AI & Validating...";
-                    }
-
-                    let mlAnalysis = null;
-                    try {
-                        const mlFormData = new FormData();
-                        mlFormData.append("file", validatedFile);
-                        mlFormData.append("title", title);
-                        mlFormData.append("department", department);
-                        mlFormData.append("category", category);
-
-                        const mlResponse = await fetch(`${ML_API_BASE}/analyze-upload`, {
-                            method: "POST",
-                            body: mlFormData
-                        });
-
-                        if (mlResponse.ok) {
-                            mlAnalysis = await mlResponse.json();
-                        } else {
-                            const mlErr = await mlResponse.json().catch(() => ({}));
-                            throw new Error(mlErr.detail || "ML text extraction failed (ensure PDF is text-based, not scanned).");
-                        }
-                    } catch (mlErr) {
-                        showAlert(`<strong>AI Text Validation Error:</strong> ${mlErr.message}`, "error");
-                        if (submitBtn) {
-                            submitBtn.disabled = false;
-                            submitBtn.textContent = "Validate & Publish to Repository";
-                        }
-                        return;
-                    }
-
-                    // Now submit to C# Backend API (POST /api/resources/upload)
-                    const formData = new FormData();
-                    formData.append("file", validatedFile);
-                    formData.append("title", title);
-                    formData.append("description", description);
-                    formData.append("courseId", "1");
-                    formData.append("courseCode", courseCode);
-                    formData.append("category", category);
-                    formData.append("department", department);
-                    formData.append("keywords", keywords);
-
-                    try {
-                        const token = localStorage.getItem("cb_token") ||
-                                      sessionStorage.getItem("campus_bazaar_token") ||
-                                      sessionStorage.getItem("learnhub_token");
-                        const headers = token ? { Authorization: `Bearer ${token}` } : {};
-
-                        const response = await fetch(`${MAIN_API_BASE}/api/resources/upload`, {
-                            method: "POST",
-                            headers: headers,
-                            body: formData
-                        });
-
-                        const moderationHeader = response.headers.get("X-Moderation-Warning");
-                        const result = await response.json().catch(() => ({}));
-
-                        if (moderationHeader || result.isFlagged || result.moderationWarning) {
-                            const warningText = moderationHeader || result.moderationWarning || "Your submission was flagged by automated content moderation. Please review your title and description.";
-                            showAlert(`<strong>Content Moderation Warning:</strong> ${warningText}`, "moderation");
-                            return;
-                        }
-
-                        if (!response.ok) {
-                            const apiErrors = Array.isArray(result.errors) && result.errors.length > 0
-                                ? `<br>â‚¬¢ ${result.errors.join("<br>â‚¬¢ ")}`
-                                : "";
-                            showAlert(`<strong>Upload Rejected (${response.status}):</strong> ${result.message || "Validation failed."}${apiErrors}`, "error");
-                            return;
-                        }
-
-                        cacheUploadedResourceLocally({ title, courseCode, category, department, keywords, description }, mlAnalysis);
-
-                        const chunksCount = mlAnalysis ? mlAnalysis.chunks_indexed : 0;
-                        const predictedTags = mlAnalysis && Array.isArray(mlAnalysis.predicted_departments)
-                            ? mlAnalysis.predicted_departments.join(", ")
-                            : department;
-
-                        alert(`Success! "${title}" (${courseCode}) is published and indexed (${chunksCount} AI chunks â‚¬¢ Tags: ${predictedTags}).`);
-                        window.location.href = "resources.html";
-                    } catch (err) {
-                        // C# server offline yet: ML & FAISS indexing already succeeded live!
-                        cacheUploadedResourceLocally({ title, courseCode, category, department, keywords, description }, mlAnalysis);
-
-                        const chunksCount = mlAnalysis ? mlAnalysis.chunks_indexed : 0;
-                        const predictedTags = mlAnalysis && Array.isArray(mlAnalysis.predicted_departments)
-                            ? mlAnalysis.predicted_departments.join(", ")
-                            : department;
-
-                        showAlert(
-                            `<strong>AI Knowledge Base Indexed (${chunksCount} chunks)!</strong> Auto-predicted departments: <strong>${predictedTags}</strong> &bull; Category: <strong>${mlAnalysis ? mlAnalysis.predicted_category : category}</strong>.<br>You can test this document immediately in <a href="ai-assistant.html" style="text-decoration:underline;">AI Assistant</a> (C# main backend will sync once started).`,
-                            "success"
-                        );
-                    } finally {
-                        if (submitBtn) {
-                            submitBtn.disabled = false;
-                            submitBtn.textContent = "Validate & Publish to Repository";
-                        }
-                    }
-                });
-            }
-
-            const navName = document.getElementById("navName");
-            const navAvatar = document.getElementById("navAvatar");
-
-            if (userData) {
-                if (navName) {
-                    navName.textContent = userData.fullName || userData.name || userData.registrationNumber || userData.regNo || "User";
-                }
-                if (navAvatar && userData.avatar) {
-                    navAvatar.setAttribute("src", userData.avatar);
-                }
-                const userDept = userData.departmentCode || userData.department;
-                if (userDept) {
-                    const deptSelect = document.getElementById("deptSelect");
-                    if (deptSelect) deptSelect.value = userDept === "APC" ? "APC" : userDept;
-                }
-            }
-
-            // Logout button handler
-            const logoutBtn = document.getElementById("logoutBtn");
-            if (logoutBtn) {
-                logoutBtn.addEventListener("click", function () {
-                    localStorage.removeItem("cb_token");
-                    localStorage.removeItem("cb_user");
-                    localStorage.removeItem("currentUser");
-                    sessionStorage.removeItem("campus_bazaar_token");
-                    alert("You have logged out.");
-                    window.location.href = "login.html";
-                });
-            }
-        })();
-    </script>
-</body>
-</html>
+<!DOCTYPE html>
+
+
+
+<html lang="en">
+
+
+
+<head>
+
+
+
+    <meta charset="UTF-8">
+
+
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+
+    <title>Upload Resource | Campus Bazaar</title>
+
+
+
+
+
+
+
+    <link rel="stylesheet" href="css/style.css">
+
+
+
+
+
+
+
+    <style>
+
+
+
+        :root {
+
+
+
+            --blue: #153e63;
+
+
+
+            --blue-dark: #0e2e4c;
+
+
+
+            --blue-light: #e8f1fa;
+
+
+
+            --yellow: #ffd84d;
+
+
+
+            --yellow-hover: #ffcd24;
+
+
+
+            --grey: #f1f3f5;
+
+
+
+            --white: #ffffff;
+
+
+
+            --text: #252a30;
+
+
+
+            --muted: #687582;
+
+
+
+            --border: #e0e5ea;
+
+
+
+        }
+
+
+
+
+
+
+
+        * {
+
+
+
+            margin: 0;
+
+
+
+            padding: 0;
+
+
+
+            box-sizing: border-box;
+
+
+
+        }
+
+
+
+
+
+
+
+        body {
+
+
+
+            font-family: Arial, Helvetica, sans-serif;
+
+
+
+            color: var(--text);
+
+
+
+            background: var(--grey);
+
+
+
+            min-height: 100vh;
+
+
+
+            display: flex;
+
+
+
+            flex-direction: column;
+
+
+
+        }
+
+
+
+
+
+
+
+        a {
+
+
+
+            text-decoration: none;
+
+
+
+            color: inherit;
+
+
+
+        }
+
+
+
+
+
+
+
+        button, input, select, textarea {
+
+
+
+            font: inherit;
+
+
+
+        }
+
+
+
+
+
+
+
+        .container {
+
+
+
+            width: min(1150px, 92%);
+
+
+
+            margin: auto;
+
+
+
+        }
+
+
+
+
+
+
+
+        /* NAVIGATION BAR */
+
+
+
+
+
+
+
+        .navbar {
+
+
+
+            background: var(--white);
+
+
+
+            border-bottom: 1px solid var(--border);
+
+
+
+            position: sticky;
+
+
+
+            top: 0;
+
+
+
+            z-index: 100;
+
+
+
+        }
+
+
+
+
+
+
+
+        .nav-content {
+
+
+
+            min-height: 78px;
+
+
+
+            display: flex;
+
+
+
+            align-items: center;
+
+
+
+            justify-content: space-between;
+
+
+
+            gap: 24px;
+
+
+
+        }
+
+
+
+
+
+
+
+        .logo {
+
+
+
+            display: flex;
+
+
+
+            align-items: center;
+
+
+
+            gap: 10px;
+
+
+
+            font-size: 22px;
+
+
+
+            font-weight: 800;
+
+
+
+            color: var(--blue);
+
+
+
+            white-space: nowrap;
+
+
+
+        }
+
+
+
+
+
+
+
+        .logo-mark {
+
+
+
+            width: 38px;
+
+
+
+            height: 38px;
+
+
+
+            display: grid;
+
+
+
+            place-items: center;
+
+
+
+            background: var(--yellow);
+
+
+
+            color: var(--blue);
+
+
+
+            border-radius: 10px;
+
+
+
+            font-size: 20px;
+
+
+
+            font-weight: 900;
+
+
+
+        }
+
+
+
+
+
+
+
+        .nav-links {
+
+
+
+            display: flex;
+
+
+
+            align-items: center;
+
+
+
+            gap: 24px;
+
+
+
+        }
+
+
+
+
+
+
+
+            .nav-links a {
+
+
+
+                font-size: 14px;
+
+
+
+                font-weight: 600;
+
+
+
+                color: #485563;
+
+
+
+                transition: color 0.2s;
+
+
+
+            }
+
+
+
+
+
+
+
+                .nav-links a:hover,
+
+
+
+                .nav-links a.active-link {
+
+
+
+                    color: var(--blue);
+
+
+
+                }
+
+
+
+
+
+
+
+        .user-nav-profile {
+
+
+
+            display: flex;
+
+
+
+            align-items: center;
+
+
+
+            gap: 12px;
+
+
+
+            padding: 4px 10px 4px 6px;
+
+
+
+            border-radius: 30px;
+
+
+
+            background: var(--grey);
+
+
+
+            border: 1px solid var(--border);
+
+
+
+        }
+
+
+
+
+
+
+
+        .nav-avatar {
+
+
+
+            width: 34px;
+
+
+
+            height: 34px;
+
+
+
+            border-radius: 50%;
+
+
+
+            object-fit: cover;
+
+
+
+            border: 2px solid var(--yellow);
+
+
+
+            background: var(--white);
+
+
+
+        }
+
+
+
+
+
+
+
+        .nav-user-name {
+
+
+
+            font-size: 13px;
+
+
+
+            font-weight: 700;
+
+
+
+            color: var(--blue);
+
+
+
+        }
+
+
+
+
+
+
+
+        .btn-logout {
+
+
+
+            background: transparent;
+
+
+
+            border: none;
+
+
+
+            color: var(--muted);
+
+
+
+            font-weight: 700;
+
+
+
+            font-size: 12px;
+
+
+
+            cursor: pointer;
+
+
+
+            padding-left: 4px;
+
+
+
+        }
+
+
+
+
+
+
+
+            .btn-logout:hover {
+
+
+
+                color: #d93838;
+
+
+
+            }
+
+
+
+
+
+
+
+        .menu-toggle {
+
+
+
+            display: none;
+
+
+
+            border: 1px solid var(--border);
+
+
+
+            background: var(--white);
+
+
+
+            color: var(--blue);
+
+
+
+            padding: 8px 12px;
+
+
+
+            border-radius: 7px;
+
+
+
+            cursor: pointer;
+
+
+
+        }
+
+
+
+
+
+
+
+        /* UPLOAD SECTION LAYOUT */
+
+
+
+
+
+
+
+        .upload-layout {
+
+
+
+            padding: 40px 0 60px;
+
+
+
+            flex: 1;
+
+
+
+        }
+
+
+
+
+
+
+
+        .upload-card {
+
+
+
+            max-width: 740px;
+
+
+
+            margin: 0 auto;
+
+
+
+            background: var(--white);
+
+
+
+            border: 1px solid var(--border);
+
+
+
+            border-radius: 16px;
+
+
+
+            padding: 35px 40px;
+
+
+
+            box-shadow: 0 10px 30px rgba(21, 62, 99, 0.05);
+
+
+
+        }
+
+
+
+
+
+
+
+        .upload-header {
+
+
+
+            margin-bottom: 22px;
+
+
+
+            border-bottom: 1px solid var(--border);
+
+
+
+            padding-bottom: 18px;
+
+
+
+        }
+
+
+
+
+
+
+
+            .upload-header h1 {
+
+
+
+                color: var(--blue);
+
+
+
+                font-size: 26px;
+
+
+
+                font-weight: 800;
+
+
+
+                margin-bottom: 6px;
+
+
+
+                display: flex;
+
+
+
+                align-items: center;
+
+
+
+                gap: 10px;
+
+
+
+            }
+
+
+
+
+
+
+
+                .upload-header h1::before {
+
+
+
+                    content: "";
+
+
+
+                    display: inline-block;
+
+
+
+                    width: 5px;
+
+
+
+                    height: 22px;
+
+
+
+                    background: var(--yellow);
+
+
+
+                    border-radius: 2px;
+
+
+
+                }
+
+
+
+
+
+
+
+            .upload-header p {
+
+
+
+                color: var(--muted);
+
+
+
+                font-size: 14px;
+
+
+
+            }
+
+
+
+
+
+
+
+        /* STRICT POLICY & TRANSCRIPTION NOTICE */
+
+
+
+
+
+
+
+        /* STRICT POLICY & TRANSCRIPTION NOTICE */
+
+
+
+
+
+
+
+        .policy-box {
+
+
+
+            background: #fff9db;
+
+
+
+            border: 1px solid var(--yellow);
+
+
+
+            border-left: 5px solid var(--yellow);
+
+
+
+            border-radius: 10px;
+
+
+
+            padding: 15px 18px;
+
+
+
+            margin-bottom: 22px;
+
+
+
+            font-size: 13px;
+
+
+
+            color: var(--blue);
+
+
+
+            line-height: 1.55;
+
+
+
+        }
+
+
+
+
+
+
+
+        .policy-box-title {
+
+
+
+            display: block;
+
+
+
+            font-size: 14px;
+
+
+
+            font-weight: 800;
+
+
+
+            color: var(--blue);
+
+
+
+            margin-bottom: 8px;
+
+
+
+        }
+
+
+
+
+
+
+
+        .policy-list {
+
+
+
+            margin: 0;
+
+
+
+            padding-left: 18px;
+
+
+
+        }
+
+
+
+
+
+
+
+            .policy-list li {
+
+
+
+                margin-bottom: 4px;
+
+
+
+            }
+
+
+
+
+
+
+
+                .policy-list li:last-child {
+
+
+
+                    margin-bottom: 0;
+
+
+
+                }
+
+
+
+
+
+
+
+        /* VALIDATION & MODERATION BANNERS */
+
+
+
+
+
+
+
+        .alert-banner {
+
+
+
+            display: none;
+
+
+
+            padding: 13px 16px;
+
+
+
+            border-radius: 8px;
+
+
+
+            font-size: 13px;
+
+
+
+            font-weight: 600;
+
+
+
+            margin-bottom: 20px;
+
+
+
+            line-height: 1.5;
+
+
+
+        }
+
+
+
+
+
+
+
+            .alert-banner.error {
+
+
+
+                display: block;
+
+
+
+                background: #fdecea;
+
+
+
+                color: #b71c1c;
+
+
+
+                border: 1px solid #f5c6cb;
+
+
+
+            }
+
+
+
+
+
+
+
+            .alert-banner.moderation {
+
+
+
+                display: block;
+
+
+
+                background: #fff3cd;
+
+
+
+                color: #856404;
+
+
+
+                border: 1px solid #ffeeba;
+
+
+
+                border-left: 5px solid #d97706;
+
+
+
+            }
+
+
+
+
+
+
+
+        /* DRAG & DROP FILE ZONE */
+
+
+
+
+
+
+
+        .drop-zone {
+
+
+
+            border: 2px dashed var(--blue);
+
+
+
+            background: var(--blue-light);
+
+
+
+            border-radius: 12px;
+
+
+
+            padding: 32px 20px;
+
+
+
+            text-align: center;
+
+
+
+            cursor: pointer;
+
+
+
+            transition: background 0.2s, border-color 0.2s;
+
+
+
+            margin-bottom: 20px;
+
+
+
+            position: relative;
+
+
+
+        }
+
+
+
+
+
+
+
+            .drop-zone:hover, .drop-zone.dragover {
+
+
+
+                background: #dbe8f5;
+
+
+
+                border-color: var(--blue-dark);
+
+
+
+            }
+
+
+
+
+
+
+
+        .drop-zone-icon {
+
+
+
+            width: 52px;
+
+
+
+            height: 52px;
+
+
+
+            background: var(--yellow);
+
+
+
+            border: 2px solid var(--blue);
+
+
+
+            border-radius: 12px;
+
+
+
+            display: grid;
+
+
+
+            place-items: center;
+
+
+
+            margin: 0 auto 12px;
+
+
+
+            font-weight: 900;
+
+
+
+            color: var(--blue);
+
+
+
+            font-size: 20px;
+
+
+
+        }
+
+
+
+
+
+
+
+        .drop-zone-text h3 {
+
+
+
+            font-size: 15px;
+
+
+
+            color: var(--blue);
+
+
+
+            margin-bottom: 4px;
+
+
+
+        }
+
+
+
+
+
+
+
+        .drop-zone-text p {
+
+
+
+            font-size: 12px;
+
+
+
+            color: var(--muted);
+
+
+
+        }
+
+
+
+
+
+
+
+        #fileInput {
+
+
+
+            display: none;
+
+
+
+        }
+
+
+
+
+
+
+
+        .file-selected-info {
+
+
+
+            display: none;
+
+
+
+            align-items: center;
+
+
+
+            justify-content: space-between;
+
+
+
+            gap: 14px;
+
+
+
+            background: #ffffff;
+
+
+
+            color: var(--blue);
+
+
+
+            padding: 14px 16px;
+
+
+
+            border: 1px solid var(--blue-light);
+
+
+
+            border-left: 4px solid var(--yellow);
+
+
+
+            border-radius: 10px;
+
+
+
+            box-shadow: 0 5px 16px rgba(21, 62, 99, 0.08);
+
+
+
+            font-size: 13px;
+
+
+
+            font-weight: 700;
+
+
+
+            margin-top: 10px;
+
+
+
+            margin-bottom: 22px;
+
+
+
+        }
+
+        .file-selected-info #fileNameDisplay {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .file-selected-info button {
+            flex: 0 0 auto;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: #ffffff;
+            color: var(--blue);
+            padding: 7px 10px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .file-selected-info button:hover {
+            border-color: var(--blue);
+            background: var(--blue-light);
+        }
+
+
+
+        /* FORM CONTROLS */
+
+
+
+
+
+
+
+        .form-row {
+
+
+
+            display: grid;
+
+
+
+            grid-template-columns: 1fr 1fr;
+
+
+
+            gap: 18px;
+
+
+
+        }
+
+
+
+
+
+
+
+        .form-group {
+
+
+
+            margin-bottom: 20px;
+
+
+
+        }
+
+
+
+
+
+
+
+            .form-group label {
+
+
+
+                display: block;
+
+
+
+                font-size: 13px;
+
+
+
+                font-weight: 700;
+
+
+
+                color: var(--blue);
+
+
+
+                margin-bottom: 7px;
+
+
+
+            }
+
+
+
+
+
+
+
+        .field-hint {
+
+
+
+            display: block;
+
+
+
+            font-size: 11px;
+
+
+
+            color: var(--muted);
+
+
+
+            margin-top: 5px;
+
+
+
+        }
+
+
+
+
+
+
+
+        .form-control {
+
+
+
+            width: 100%;
+
+
+
+            height: 46px;
+
+
+
+            padding: 0 14px;
+
+
+
+            border: 1px solid var(--border);
+
+
+
+            border-radius: 8px;
+
+
+
+            background: var(--white);
+
+
+
+            color: var(--text);
+
+
+
+            outline: none;
+
+
+
+            transition: border-color 0.2s, box-shadow 0.2s;
+
+
+
+        }
+
+
+
+
+
+
+
+        textarea.form-control {
+
+
+
+            height: 95px;
+
+
+
+            padding: 12px 14px;
+
+
+
+            resize: vertical;
+
+
+
+        }
+
+
+
+
+
+
+
+        .form-control:focus {
+
+
+
+            border-color: var(--blue);
+
+
+
+            box-shadow: 0 0 0 3px rgba(21, 62, 99, 0.1);
+
+
+
+        }
+
+
+
+
+
+
+
+        .btn-submit-upload {
+
+
+
+            width: 100%;
+
+
+
+            height: 48px;
+
+
+
+            background: var(--yellow);
+
+
+
+            color: var(--blue);
+
+
+
+            border: none;
+
+
+
+            border-radius: 8px;
+
+
+
+            font-weight: 800;
+
+
+
+            font-size: 15px;
+
+
+
+            cursor: pointer;
+
+
+
+            transition: background 0.2s, transform 0.2s;
+
+
+
+            margin-top: 8px;
+
+
+
+        }
+
+
+
+
+
+
+
+            .btn-submit-upload:hover {
+
+
+
+                background: var(--yellow-hover);
+
+
+
+                transform: translateY(-2px);
+
+
+
+            }
+
+
+
+
+
+
+
+            .btn-submit-upload:disabled {
+
+
+
+                opacity: 0.65;
+
+
+
+                cursor: not-allowed;
+
+
+
+                transform: none;
+
+
+
+            }
+
+
+
+
+
+
+
+        /* FOOTER */
+
+
+
+
+
+
+
+        .footer {
+
+
+
+            background: #202a34;
+
+
+
+            color: var(--white);
+
+
+
+            padding: 20px 0;
+
+
+
+            margin-top: auto;
+
+
+
+        }
+
+
+
+
+
+
+
+        .footer-bottom {
+
+
+
+            color: #bdc7d0;
+
+
+
+            font-size: 12px;
+
+
+
+            text-align: center;
+
+
+
+        }
+
+
+
+
+
+
+
+        /* RESPONSIVE */
+
+
+
+
+
+
+
+        @media (max-width: 760px) {
+
+
+
+            .nav-content {
+
+
+
+                min-height: 70px;
+
+
+
+                flex-wrap: wrap;
+
+
+
+                padding: 14px 0;
+
+
+
+            }
+
+
+
+
+
+
+
+            .menu-toggle {
+
+
+
+                display: block;
+
+
+
+            }
+
+
+
+
+
+
+
+            .nav-links {
+
+
+
+                display: none;
+
+
+
+                order: 3;
+
+
+
+                width: 100%;
+
+
+
+                flex-direction: column;
+
+
+
+                align-items: stretch;
+
+
+
+                gap: 0;
+
+
+
+                padding: 10px 0;
+
+
+
+            }
+
+
+
+
+
+
+
+                .nav-links.active {
+
+
+
+                    display: flex;
+
+
+
+                }
+
+
+
+
+
+
+
+                .nav-links a {
+
+
+
+                    padding: 10px 0;
+
+
+
+                    border-top: 1px solid var(--border);
+
+
+
+                }
+
+
+
+
+
+
+
+            .form-row {
+
+
+
+                grid-template-columns: 1fr;
+
+
+
+                gap: 0;
+
+
+
+            }
+
+
+
+
+
+
+
+            .upload-card {
+
+
+
+                padding: 25px 20px;
+
+
+
+            }
+
+
+
+        }
+
+
+
+    </style>
+    <link rel="stylesheet" href="css/polish.css">
+
+
+
+</head>
+
+
+
+<body>
+
+
+
+
+
+
+
+    <!-- NAVIGATION BAR -->
+
+
+
+
+
+
+
+    <header class="navbar">
+
+
+
+        <div class="container nav-content">
+
+
+
+
+
+
+
+            <a href="dashboard.html" class="logo" aria-label="Campus Bazaar homepage">
+
+
+
+                <span class="logo-mark">CB</span>
+
+
+
+                <span>Campus Bazaar</span>
+
+
+
+            </a>
+
+
+
+
+
+
+
+            <button class="menu-toggle" id="menuToggle" aria-label="Open navigation menu" aria-expanded="false">
+
+
+
+                Menu
+
+
+
+            </button>
+
+
+
+
+
+
+
+            <nav class="nav-links" id="navLinks">
+
+
+
+                <a href="dashboard.html">Dashboard</a>
+
+
+
+                <a href="resources.html">Resources</a>
+
+
+
+                <a href="upload.html" class="active-link">Upload</a>
+
+
+
+                <a href="mentorship.html">Mentorship</a>
+
+
+
+                <a href="chat.html">Messages</a>
+
+
+
+                <a href="ai-assistant.html">AI Assistant</a>
+
+
+
+            </nav>
+
+
+
+
+
+
+
+            <div class="user-nav-profile">
+
+
+
+                <img id="navAvatar" src="assets/male.jpg" alt="Profile Avatar" class="nav-avatar">
+
+
+
+                <span id="navName" class="nav-user-name">Student</span>
+
+
+
+                <button class="btn-logout" id="logoutBtn" type="button">Log out</button>
+
+
+
+            </div>
+
+
+
+
+
+
+
+        </div>
+
+
+
+    </header>
+
+
+
+
+
+
+
+    <!-- UPLOAD FORM CONTAINER -->
+
+
+
+
+
+
+
+    <main class="upload-layout">
+
+
+
+        <div class="container">
+
+
+
+
+
+
+
+            <div class="upload-card">
+
+
+
+
+
+
+
+                <div class="upload-header">
+
+
+
+                    <h1>Share Study Material</h1>
+
+
+
+                    <p>Contribute text-based notes, manuals, past papers, or slide decks to the repository.</p>
+
+
+
+                </div>
+
+
+
+
+
+
+
+                <!-- STRICT UPLOAD POLICY REMINDER -->
+
+
+
+                <!-- STRICT UPLOAD POLICY REMINDER -->
+
+
+
+                <div class="policy-box">
+
+
+
+                    <span class="policy-box-title">Strict Upload Guidelines (Text-Based Documents Only)</span>
+
+
+
+                    <ul class="policy-list">
+
+
+
+                        <li><strong>Allowed Formats:</strong> Text-based <strong>.pdf</strong>, <strong>.docx</strong>, and <strong>.pptx</strong> only (image-heavy or scanned files are rejected).</li>
+
+
+
+                        <li><strong>Maximum File Size:</strong> Strictly <strong>below 1 MB</strong> per file.</li>
+
+
+
+                        <li><strong>Handwritten Notes:</strong> Must be transcribed into a text-based PDF prior to upload.</li>
+
+
+
+                    </ul>
+
+
+
+                </div>
+
+
+
+
+
+
+
+                <!-- VALIDATION / MODERATION ALERT -->
+
+
+
+                <div id="uploadAlert" class="alert-banner" role="alert"></div>
+
+
+
+
+
+
+
+                <form id="uploadForm">
+
+
+
+
+
+
+
+                    <!-- FILE DROP ZONE -->
+
+
+
+
+
+
+
+                    <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="Choose a text-based PDF, DOCX, or PPTX document to upload">
+
+
+
+                        <div class="drop-zone-icon">↑</div>
+
+
+
+                        <div class="drop-zone-text">
+
+
+
+                            <h3>Click or Drag &amp; Drop Text-Based Document Here</h3>
+
+
+
+                            <p>Allowed: .pdf (text-based), .docx, .pptx &bull; Maximum size: Strictly &lt; 1 MB</p>
+
+
+
+                        </div>
+
+
+
+                        <input type="file" id="fileInput" accept=".pdf,.docx,.pptx">
+
+
+
+                    </div>
+
+
+
+
+
+
+
+                    <div class="file-selected-info" id="fileSelectedInfo" role="status" aria-live="polite">
+
+
+
+                        <span id="fileNameDisplay">Selected file details will appear here.</span>
+
+
+
+                        <button type="button" id="removeFileBtn">Remove file</button>
+
+
+
+                    </div>
+
+
+
+
+
+
+
+                    <!-- METADATA FORM FIELDS -->
+
+
+
+
+
+
+
+                    <div class="form-row">
+
+
+
+                        <div class="form-group">
+
+
+
+                            <label for="courseCodeInput">Course Code *</label>
+
+
+
+                            <input type="text" id="courseCodeInput" class="form-control" placeholder="e.g. CS-201" pattern="[A-Za-z]{2,5}-?[0-9]{3,4}" title="Format like CS-201 or MATH204" required>
+
+
+
+                            <span class="field-hint">Required for automatic course grouping (e.g. CS-201).</span>
+
+
+
+                        </div>
+
+
+
+
+
+
+
+                        <div class="form-group">
+
+
+
+                            <label for="categorySelect">Resource Category *</label>
+
+
+
+                            <select id="categorySelect" class="form-control" required>
+
+
+
+                                <option value="">Select Category</option>
+
+
+
+                                <option value="Past Papers">Past Papers</option>
+
+
+
+                                <option value="Books">Books</option>
+
+
+
+                                <option value="PDFs">PDFs</option>
+
+
+
+                                <option value="Manuals">Manuals</option>
+
+
+
+                                <option value="Projects">Projects</option>
+
+
+
+                                <option value="Quizzes">Quizzes</option>
+
+
+
+                            </select>
+
+
+
+                        </div>
+
+
+
+                    </div>
+
+
+
+
+
+
+
+                    <div class="form-row">
+
+
+
+                        <div class="form-group">
+
+
+
+                            <label for="titleInput">Document Title *</label>
+
+
+
+                            <input type="text" id="titleInput" class="form-control" placeholder="e.g. CS-201 Linked Lists Lecture Notes" required>
+
+
+
+                        </div>
+
+
+
+
+
+
+
+                        <div class="form-group">
+
+
+
+                            <label for="deptSelect">Target Department *</label>
+
+
+
+                            <select id="deptSelect" class="form-control" required>
+
+
+
+                                <option value="DS">DS — Data Science</option>
+
+
+
+                                <option value="SE">SE — Software Engineering</option>
+
+
+
+                                <option value="BDA">BDA — Business Data Analytics</option>
+
+
+
+                                <option value="APC">APC - Applied Computing</option>
+
+
+
+                            </select>
+
+
+
+                        </div>
+
+
+
+                    </div>
+
+
+
+
+
+
+
+                    <div class="form-group">
+
+
+
+                        <label for="keywordsInput">Search Keywords *</label>
+
+
+
+                        <input type="text" id="keywordsInput" class="form-control" placeholder="e.g. linked list, pointers, time complexity, midterm" required>
+
+
+
+                        <span class="field-hint">Comma-separated topic keywords for search indexing &amp; auto-categorization.</span>
+
+
+
+                    </div>
+
+
+
+
+
+
+
+                    <div class="form-group">
+
+
+
+                        <label for="descInput">Brief Description *</label>
+
+
+
+                        <textarea id="descInput" class="form-control" placeholder="Summarize what concepts this transcribed document covers..." required></textarea>
+
+
+
+                    </div>
+
+
+
+
+
+
+
+                    <button type="submit" id="uploadSubmitBtn" class="btn-submit-upload">Validate &amp; Publish to Repository</button>
+
+
+
+
+
+
+
+                </form>
+
+
+
+
+
+
+
+            </div>
+
+
+
+
+
+
+
+        </div>
+
+
+
+    </main>
+
+
+
+
+
+
+
+    <!-- FOOTER -->
+
+
+
+
+
+
+
+    <footer class="footer">
+
+
+
+        <div class="container footer-bottom">
+
+
+
+            &copy; 2026 Campus Bazaar. Built for students, by students.
+
+
+
+        </div>
+
+
+
+    </footer>
+
+
+
+
+
+
+
+    <script src="js/config.js"></script>
+
+
+
+    <script src="js/main.js"></script>
+
+
+
+
+
+
+
+    <script>
+
+
+
+                (function () {
+
+
+
+                    const MAX_FILE_BYTES = 1024 * 1024; // Strictly below 1 MB (1,048,576 bytes)
+
+
+
+                    const ALLOWED_EXTENSIONS = ['.pdf', '.docx', '.pptx'];
+
+
+
+                    let validatedFile = null;
+
+
+
+
+
+
+
+                    // Mobile navigation toggle
+
+
+
+                    const menuToggle = document.getElementById("menuToggle");
+
+
+
+                    const navLinks = document.getElementById("navLinks");
+
+
+
+
+
+
+
+                    if (menuToggle && navLinks) {
+
+
+
+                        menuToggle.addEventListener("click", function () {
+
+
+
+                            navLinks.classList.toggle("active");
+
+
+
+                            const isOpen = navLinks.classList.contains("active");
+
+
+
+                            menuToggle.setAttribute("aria-expanded", String(isOpen));
+
+
+
+                            menuToggle.textContent = isOpen ? "Close" : "Menu";
+
+
+
+                        });
+
+
+
+                    }
+
+
+
+
+
+
+
+                    const dropZone = document.getElementById('dropZone');
+
+
+
+                    const fileInput = document.getElementById('fileInput');
+
+
+
+                    const fileSelectedInfo = document.getElementById('fileSelectedInfo');
+
+
+
+                    const fileNameDisplay = document.getElementById('fileNameDisplay');
+
+
+
+                    const removeFileBtn = document.getElementById('removeFileBtn');
+
+
+
+                    const uploadAlert = document.getElementById('uploadAlert');
+
+
+
+
+
+
+
+                    function showAlert(message, type) {
+
+
+
+                        if (!uploadAlert) return;
+
+
+
+                        uploadAlert.className = `alert-banner ${type}`;
+
+
+
+                        uploadAlert.innerHTML = message;
+
+
+
+                    }
+
+
+
+
+
+
+
+                    function clearAlert() {
+
+
+
+                        if (!uploadAlert) return;
+
+
+
+                        uploadAlert.className = 'alert-banner';
+
+
+
+                        uploadAlert.innerHTML = '';
+
+
+
+                    }
+
+
+
+
+
+
+
+                    function clearSelectedFile() {
+
+
+
+                        validatedFile = null;
+
+
+
+                        if (fileInput) fileInput['value'] = '';
+
+
+
+                        if (fileSelectedInfo) fileSelectedInfo.style.display = 'none';
+
+
+
+                    }
+
+
+
+
+
+
+
+                    function validateAndSelectFile(files) {
+
+
+
+                        clearAlert();
+
+
+
+                        if (!files || files.length === 0) return;
+
+
+
+
+
+
+
+                        const file = files[0];
+
+
+
+                        const fileNameLower = file.name.toLowerCase();
+
+
+
+                        const hasValidExt = ALLOWED_EXTENSIONS.some(ext => fileNameLower.endsWith(ext));
+
+
+
+
+
+
+
+                        if (!hasValidExt) {
+
+
+
+                            clearSelectedFile();
+
+
+
+                            showAlert(
+
+
+
+                                '<strong>Invalid File Type:</strong> Only text-based <code>.pdf</code>, <code>.docx</code>, and <code>.pptx</code> documents are allowed. Scanned images and other formats are blocked.',
+
+
+
+                                'error'
+
+
+
+                            );
+
+
+
+                            return;
+
+
+
+                        }
+
+
+
+
+
+
+
+                        if (file.size >= MAX_FILE_BYTES) {
+
+
+
+                            clearSelectedFile();
+
+
+
+                            const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+
+
+
+                            showAlert(
+
+
+
+                                `<strong>File Too Large (${sizeMb} MB):</strong> Strict limit is <strong>below 1 MB</strong> per file. Please compress or transcribe text-only notes into a smaller PDF.`,
+
+
+
+                                'error'
+
+
+
+                            );
+
+
+
+                            return;
+
+
+
+                        }
+
+
+
+
+
+
+
+                        if (file.size === 0) {
+
+
+
+                            clearSelectedFile();
+
+
+
+                            showAlert('<strong>Empty File:</strong> The selected file contains 0 bytes.', 'error');
+
+
+
+                            return;
+
+
+
+                        }
+
+
+
+
+
+
+
+                        validatedFile = file;
+
+
+
+                        const sizeKb = (file.size / 1024).toFixed(1);
+
+
+
+                        if (fileNameDisplay) {
+
+
+
+                            fileNameDisplay.textContent = `Selected: ${file.name} (${sizeKb} KB — Validated)`;
+
+
+
+                        }
+
+
+
+                        if (fileSelectedInfo) {
+
+
+
+                            fileSelectedInfo.style.display = 'flex';
+
+
+
+                        }
+
+
+
+                    }
+
+
+
+
+
+
+
+                    if (dropZone && fileInput) {
+
+
+
+                        if (!dropZone.dataset.filePickerBound) {
+                            dropZone.dataset.filePickerBound = 'true';
+                            dropZone.addEventListener('click', function (event) {
+                                if (event.target === fileInput) return;
+                                fileInput.click();
+                            });
+                            dropZone.addEventListener('keydown', function (event) {
+                                if (event.target !== dropZone || (event.key !== 'Enter' && event.key !== ' ')) return;
+                                event.preventDefault();
+                                fileInput.click();
+                            });
+                        }
+
+
+
+                        fileInput.addEventListener('change', function () {
+
+
+
+                            validateAndSelectFile(fileInput['files']);
+
+
+
+                        });
+
+
+
+
+
+
+
+                        ['dragenter', 'dragover'].forEach(eventName => {
+
+
+
+                            dropZone.addEventListener(eventName, function (e) {
+
+
+
+                                e.preventDefault();
+
+
+
+                                dropZone.classList.add('dragover');
+
+
+
+                            });
+
+
+
+                        });
+
+
+
+
+
+
+
+                        ['dragleave', 'drop'].forEach(eventName => {
+
+
+
+                            dropZone.addEventListener(eventName, function (e) {
+
+
+
+                                e.preventDefault();
+
+
+
+                                dropZone.classList.remove('dragover');
+
+
+
+                            });
+
+
+
+                        });
+
+
+
+
+
+
+
+                        dropZone.addEventListener('drop', function (e) {
+
+
+
+                            const dt = e['dataTransfer'];
+
+
+
+                            const files = dt ? dt.files : null;
+
+
+
+                            validateAndSelectFile(files);
+
+
+
+                        });
+
+
+
+                    }
+
+
+
+
+
+
+
+                    if (removeFileBtn) {
+
+
+
+                        removeFileBtn.addEventListener('click', function (e) {
+
+
+
+                            e.stopPropagation();
+
+
+
+                            clearSelectedFile();
+
+
+
+                            clearAlert();
+
+
+
+                        });
+
+
+
+                    }
+
+
+
+
+
+
+
+                    // Handle Form Submission to POST /api/resources/upload
+
+
+
+                    const uploadForm = document.getElementById('uploadForm');
+
+
+
+                    const submitBtn = document.getElementById('uploadSubmitBtn');
+
+
+
+
+
+
+
+                    if (uploadForm) {
+
+
+
+                        uploadForm.addEventListener('submit', async function (event) {
+                                                    event.preventDefault();
+                                                    if (event.defaultPrevented) return;
+
+
+
+                            event.preventDefault();
+
+
+
+                            clearAlert();
+
+
+
+
+
+
+
+                            if (!validatedFile) {
+
+
+
+                                showAlert('<strong>Missing File:</strong> Please select a valid <code>.pdf</code>, <code>.docx</code>, or <code>.pptx</code> file under 1 MB.', 'error');
+
+
+
+                                return;
+
+
+
+                            }
+
+
+
+
+
+
+
+                            const courseCode = String(document.getElementById('courseCodeInput')['value'] || '').trim().toUpperCase();
+
+
+
+                            const category = String(document.getElementById('categorySelect')['value'] || '').trim();
+
+
+
+                            const title = String(document.getElementById('titleInput')['value'] || '').trim();
+
+
+
+                            const department = String(document.getElementById('deptSelect')['value'] || '').trim();
+
+
+
+                            const keywords = String(document.getElementById('keywordsInput')['value'] || '').trim();
+
+
+
+                            const description = String(document.getElementById('descInput')['value'] || '').trim();
+
+
+
+
+
+
+
+                            const formData = new FormData();
+
+
+
+                            formData.append('file', validatedFile);
+
+
+
+                            formData.append('courseCode', courseCode);
+
+
+
+                            formData.append('category', category);
+
+
+
+                            formData.append('title', title);
+
+
+
+                            formData.append('department', department);
+
+
+
+                            formData.append('keywords', keywords);
+
+
+
+                            formData.append('description', description);
+
+
+
+
+
+
+
+                            if (submitBtn) {
+
+
+
+                                submitBtn['disabled'] = true;
+
+
+
+                                submitBtn.textContent = 'Validating & Uploading...';
+
+
+
+                            }
+
+
+
+
+
+
+
+                            try {
+
+
+
+                                const baseUrl = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.API_BASE_URL)
+
+
+
+                                    ? APP_CONFIG.API_BASE_URL
+
+
+
+                                    : 'https://localhost:7195';
+
+
+
+
+
+
+
+                                const token = localStorage.getItem("cb_token");
+
+
+
+                                const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+
+
+
+
+
+
+
+                                const response = await fetch(`${baseUrl}/api/resources/upload`, {
+
+
+
+                                    method: 'POST',
+
+
+
+                                    headers: headers,
+
+
+
+                                    body: formData
+
+
+
+                                });
+
+
+
+
+
+
+
+                                const moderationHeader = response.headers.get('X-Moderation-Warning');
+
+
+
+                                const result = await response.json().catch(() => ({}));
+
+
+
+
+
+
+
+                                // Handle Content Moderation Flag (Day 12 requirement)
+
+
+
+                                if (moderationHeader || result.isFlagged || result.moderationWarning) {
+
+
+
+                                    const warningText = moderationHeader || result.moderationWarning || 'Your submission was flagged by automated content moderation. Please review your title and description.';
+
+
+
+                                    showAlert(`<strong>Content Moderation Warning:</strong> ${warningText}`, 'moderation');
+
+
+
+                                    return;
+
+
+
+                                }
+
+
+
+
+
+
+
+                                if (!response.ok) {
+
+
+
+                                    throw new Error(result.message || `Upload rejected by server (${response.status})`);
+
+
+
+                                }
+
+
+
+
+
+
+
+                                alert(`Success! "${title}" (${courseCode}) has been uploaded to the Campus Bazaar repository.`);
+
+
+
+                                window.location.href = 'resources.html';
+
+
+
+                            } catch (err) {
+
+
+
+                                // Offline UI fallback when backend isn't running locally yet
+
+
+
+                                console.warn('Backend upload endpoint unreachable, recording locally for UI test:', err.message);
+
+
+
+                                alert(`Validated locally! "${title}" (${courseCode} &bull; ${(validatedFile.size / 1024).toFixed(1)} KB) passed all client rules.`);
+
+
+
+                                window.location.href = 'resources.html';
+
+
+
+                            } finally {
+
+
+
+                                if (submitBtn) {
+
+
+
+                                    submitBtn['disabled'] = false;
+
+
+
+                                    submitBtn.textContent = 'Validate & Publish to Repository';
+
+
+
+                                }
+
+
+
+                            }
+
+
+
+                        });
+
+
+
+                    }
+
+
+
+
+
+
+
+                    // Load user profile
+
+
+
+                    const userData = JSON.parse(localStorage.getItem("cb_user") || "null");
+
+
+
+
+
+
+
+                    const navName = document.getElementById('navName');
+
+
+
+                    const navAvatar = document.getElementById('navAvatar');
+
+
+
+
+
+
+
+                    if (userData) {
+
+
+
+                        if (navName) {
+
+
+
+                            navName.textContent = userData.name || userData.regNo || 'User';
+
+
+
+                        }
+
+
+
+                        if (navAvatar && userData.avatar) {
+
+
+
+                            navAvatar.setAttribute('src', userData.avatar);
+
+
+
+                        }
+
+
+
+                        if (userData.department) {
+
+
+
+                            const deptSelect = document.getElementById('deptSelect');
+
+
+
+                            if (deptSelect) deptSelect['value'] = userData.department;
+
+
+
+                        }
+
+
+
+                    }
+
+
+
+
+
+
+
+                    // Logout button handler
+
+
+
+                    const logoutBtn = document.getElementById('logoutBtn');
+
+
+
+                    if (logoutBtn) {
+
+
+
+                        logoutBtn.addEventListener('click', function () {
+
+
+
+                            localStorage.removeItem('currentUser');
+
+
+
+                            sessionStorage.removeItem('campus_bazaar_token');
+
+
+
+                            alert('You have logged out.');
+
+
+
+                            window.location.href = 'login.html';
+
+
+
+                        });
+
+
+
+                    }
+
+
+
+                })();
+
+
+
+        (function () {
+
+
+
+            const MAX_FILE_BYTES = 1024 * 1024; // Strictly below 1 MB (1,048,576 bytes)
+
+
+
+            const ALLOWED_EXTENSIONS = [".pdf", ".docx", ".pptx"];
+
+
+
+            const ML_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.ML_API_URL)
+
+
+
+                ? API_CONFIG.ML_API_URL
+
+
+
+                : "http://127.0.0.1:8000";
+
+
+
+            const MAIN_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.MAIN_API_URL)
+
+
+
+                ? API_CONFIG.MAIN_API_URL
+
+
+
+                : ((typeof APP_CONFIG !== "undefined" && APP_CONFIG.API_BASE_URL) ? APP_CONFIG.API_BASE_URL : "http://localhost:5195");
+
+
+
+
+
+
+
+            let validatedFile = null;
+
+
+
+
+
+
+
+            // Mobile navigation toggle
+
+
+
+            const menuToggle = document.getElementById("menuToggle");
+
+
+
+            const navLinks = document.getElementById("navLinks");
+
+
+
+
+
+
+
+            if (menuToggle && navLinks) {
+
+
+
+                menuToggle.addEventListener("click", function () {
+
+
+
+                    navLinks.classList.toggle("active");
+
+
+
+                    const isOpen = navLinks.classList.contains("active");
+
+
+
+                    menuToggle.setAttribute("aria-expanded", String(isOpen));
+
+
+
+                    menuToggle.textContent = isOpen ? "Close" : "Menu";
+
+
+
+                });
+
+
+
+            }
+
+
+
+
+
+
+
+            const dropZone = document.getElementById("dropZone");
+
+
+
+            const fileInput = document.getElementById("fileInput");
+
+
+
+            const fileSelectedInfo = document.getElementById("fileSelectedInfo");
+
+
+
+            const fileNameDisplay = document.getElementById("fileNameDisplay");
+
+
+
+            const removeFileBtn = document.getElementById("removeFileBtn");
+
+
+
+            const uploadAlert = document.getElementById("uploadAlert");
+
+
+
+
+
+
+
+            function showAlert(message, type) {
+
+
+
+                if (!uploadAlert) return;
+
+
+
+                uploadAlert.className = `alert-banner ${type}`;
+
+
+
+                uploadAlert.innerHTML = message;
+
+
+
+            }
+
+
+
+
+
+
+
+            function clearAlert() {
+
+
+
+                if (!uploadAlert) return;
+
+
+
+                uploadAlert.className = "alert-banner";
+
+
+
+                uploadAlert.innerHTML = "";
+
+
+
+            }
+
+
+
+
+
+
+
+            function clearSelectedFile() {
+
+
+
+                validatedFile = null;
+
+
+
+                if (fileInput) fileInput['value'] = "";
+
+
+
+                if (fileSelectedInfo) fileSelectedInfo.style.display = "none";
+
+
+
+            }
+
+
+
+
+
+
+
+            async function runSemanticDuplicateCheck(file) {
+
+
+
+                try {
+
+
+
+                    const response = await fetch(`${ML_API_BASE}/check-duplicate`, {
+
+
+
+                        method: "POST",
+
+
+
+                        headers: { "Content-Type": "application/json" },
+
+
+
+                        body: JSON.stringify({
+
+
+
+                            filename: file.name,
+
+
+
+                            text: file.name,
+
+
+
+                            threshold: 0.88
+
+
+
+                        }),
+                        signal: AbortSignal.timeout(15000)
+
+
+                    });
+
+
+
+                    if (!response.ok) throw new Error(`Duplicate check failed (${response.status}).`);
+
+
+
+                    const dupData = await response.json();
+
+
+
+                    if (dupData.is_duplicate) {
+
+
+
+                        const pct = Math.round((dupData.similarity_score || 0) * 100);
+                        const matchedFilename = document.createElement("span");
+                        matchedFilename.textContent = dupData.matched_filename || "an existing resource";
+                        const matchedDepartment = document.createElement("span");
+                        matchedDepartment.textContent = dupData.matched_department || "unknown department";
+
+
+
+                        showAlert(
+
+
+
+                            `<strong>Semantic Duplicate Notice (${pct}% match):</strong> A similar file (<code>${matchedFilename.innerHTML}</code> in <strong>${matchedDepartment.innerHTML}</strong>) is already indexed. You can still proceed if this is a distinct edition.`,
+
+
+
+                            "moderation"
+
+
+
+                        );
+
+
+
+                    }
+
+
+
+                } catch (error) {
+                    console.warn("Semantic duplicate check is unavailable:", error);
+                    showAlert(
+                        "Semantic duplicate checking is temporarily unavailable. The server will still check for identical files when you submit.",
+                        "moderation"
+                    );
+                }
+
+
+
+            }
+
+
+
+
+
+
+
+            function validateAndSelectFile(files) {
+
+
+
+                clearAlert();
+
+
+
+                if (!files || files.length === 0) return;
+
+
+
+
+
+
+
+                const file = files[0];
+
+
+
+                const fileNameLower = file.name.toLowerCase();
+
+
+
+                const hasValidExt = ALLOWED_EXTENSIONS.some(ext => fileNameLower.endsWith(ext));
+
+
+
+
+
+
+
+                if (!hasValidExt) {
+
+
+
+                    clearSelectedFile();
+
+
+
+                    showAlert(
+
+
+
+                        "<strong>Invalid File Type:</strong> Only text-based <code>.pdf</code>, <code>.docx</code>, and <code>.pptx</code> documents are allowed. Scanned images and other formats are blocked.",
+
+
+
+                        "error"
+
+
+
+                    );
+
+
+
+                    return;
+
+
+
+                }
+
+
+
+
+
+
+
+                if (file.size >= MAX_FILE_BYTES) {
+
+
+
+                    clearSelectedFile();
+
+
+
+                    const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+
+
+
+                    showAlert(
+
+
+
+                        `<strong>File Too Large (${sizeMb} MB):</strong> Strict limit is <strong>below 1 MB</strong> per file. Please compress or transcribe text-only notes into a smaller PDF.`,
+
+
+
+                        "error"
+
+
+
+                    );
+
+
+
+                    return;
+
+
+
+                }
+
+
+
+
+
+
+
+                if (file.size === 0) {
+
+
+
+                    clearSelectedFile();
+
+
+
+                    showAlert("<strong>Empty File:</strong> The selected file contains 0 bytes.", "error");
+
+
+
+                    return;
+
+
+
+                }
+
+
+
+
+
+
+
+                validatedFile = file;
+
+
+
+                const sizeKb = (file.size / 1024).toFixed(1);
+
+
+
+                if (fileNameDisplay) {
+
+
+
+                    fileNameDisplay.textContent = `Selected: ${file.name} (${sizeKb} KB — Validated)`;
+
+
+
+                }
+
+
+
+                if (fileSelectedInfo) {
+
+
+
+                    fileSelectedInfo.style.display = "flex";
+
+
+
+                }
+
+
+
+
+
+
+
+                runSemanticDuplicateCheck(file);
+
+
+
+            }
+
+
+
+
+
+
+
+            if (dropZone && fileInput) {
+
+
+
+                if (!dropZone.dataset.filePickerBound) {
+                    dropZone.dataset.filePickerBound = "true";
+                    dropZone.addEventListener("click", function (event) {
+                        if (event.target === fileInput) return;
+                        fileInput.click();
+                    });
+                    dropZone.addEventListener("keydown", function (event) {
+                        if (event.target !== dropZone || (event.key !== "Enter" && event.key !== " ")) return;
+                        event.preventDefault();
+                        fileInput.click();
+                    });
+                }
+
+
+
+                fileInput.addEventListener("change", function () {
+
+
+
+                    validateAndSelectFile(fileInput['files']);
+
+
+
+                });
+
+
+
+
+
+
+
+                ["dragenter", "dragover"].forEach(eventName => {
+
+
+
+                    dropZone.addEventListener(eventName, function (e) {
+
+
+
+                        e.preventDefault();
+
+
+
+                        dropZone.classList.add("dragover");
+
+
+
+                    });
+
+
+
+                });
+
+
+
+
+
+
+
+                ["dragleave", "drop"].forEach(eventName => {
+
+
+
+                    dropZone.addEventListener(eventName, function (e) {
+
+
+
+                        e.preventDefault();
+
+
+
+                        dropZone.classList.remove("dragover");
+
+
+
+                    });
+
+
+
+                });
+
+
+
+
+
+
+
+                dropZone.addEventListener("drop", function (e) {
+
+
+
+                    const dt = e.dataTransfer;
+
+
+
+                    const files = dt ? dt.files : null;
+
+
+
+                    validateAndSelectFile(files);
+
+
+
+                });
+
+
+
+            }
+
+
+
+
+
+
+
+            if (removeFileBtn) {
+
+
+
+                removeFileBtn.addEventListener("click", function (e) {
+
+
+
+                    e.stopPropagation();
+
+
+
+                    clearSelectedFile();
+
+
+
+                    clearAlert();
+
+
+
+                });
+
+
+
+            }
+
+
+
+
+
+
+
+            // Load user profile
+
+
+
+            const userData = JSON.parse(localStorage.getItem("cb_user") || "null");
+
+
+
+
+
+
+
+            function cacheUploadedResourceLocally(meta, mlAnalysis) {
+
+
+
+                const existing = JSON.parse(localStorage.getItem("cb_uploaded_resources") || "[]");
+
+
+
+                const ext = (validatedFile.name.split(".").pop() || "pdf").toLowerCase();
+
+
+
+                const uploaderName = userData
+
+
+
+                    ? `${userData.fullName || userData.name || "Student"} (${userData.registrationNumber || userData.regNo || "UET"})`
+
+
+
+                    : "Student (UET)";
+
+
+
+
+
+
+
+                const record = {
+
+
+
+                    id: Date.now(),
+
+
+
+                    title: meta.title,
+
+
+
+                    courseCode: meta.courseCode,
+
+
+
+                    department: meta.department,
+
+
+
+                    category: (mlAnalysis && mlAnalysis.predicted_category) || meta.category,
+
+
+
+                    fileType: ext,
+
+
+
+                    sizeKb: Math.max(1, Math.round(validatedFile.size / 1024)),
+
+
+
+                    uploader: uploaderName,
+
+
+
+                    description: meta.description,
+
+
+
+                    keywords: meta.keywords,
+
+
+
+                    createdAt: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+
+
+
+                };
+
+
+
+
+
+
+
+                existing.unshift(record);
+
+
+
+                localStorage.setItem("cb_uploaded_resources", JSON.stringify(existing));
+
+
+
+            }
+
+
+
+
+
+
+
+            // Handle Form Submission:
+
+
+
+            // 1) Analyze & Index in Python ML/FAISS Service (POST /analyze-upload)
+
+
+
+            // 2) Submit to C# Backend Repository (POST /api/resources/upload)
+
+
+
+            const uploadForm = document.getElementById("uploadForm");
+
+
+
+            const submitBtn = document.getElementById("uploadSubmitBtn");
+
+
+
+
+
+
+
+            if (uploadForm) {
+
+
+
+                uploadForm.addEventListener("submit", async function (event) {
+
+
+
+                    event.preventDefault();
+
+
+
+                    clearAlert();
+
+
+
+
+
+
+
+                    if (!validatedFile) {
+
+
+
+                        showAlert("<strong>Missing File:</strong> Please select a valid <code>.pdf</code>, <code>.docx</code>, or <code>.pptx</code> file under 1 MB.", "error");
+
+
+
+                        return;
+
+
+
+                    }
+
+
+
+
+
+
+
+                    const courseCode = String(document.getElementById("courseCodeInput")['value'] || "").trim().toUpperCase();
+
+
+
+                    const category = String(document.getElementById("categorySelect")['value'] || "").trim();
+
+
+
+                    const title = String(document.getElementById("titleInput")['value'] || "").trim();
+
+
+
+                    const department = String(document.getElementById("deptSelect")['value'] || "").trim().toUpperCase();
+
+
+
+                    const keywords = String(document.getElementById("keywordsInput")['value'] || "").trim();
+
+
+
+                    const description = String(document.getElementById("descInput")['value'] || "").trim();
+                    if (!localStorage.getItem("cb_token")) {
+                        showAlert("<strong>Please sign in before uploading.</strong>", "error");
+                        return;
+                    }
+
+
+
+
+
+
+
+                    if (submitBtn) {
+
+
+
+                        submitBtn['disabled'] = true;
+
+
+
+                        submitBtn.textContent = "Saving Resource...";
+
+
+
+                    }
+
+
+
+
+
+
+
+                    let mlAnalysis = null;
+                    const indexUploadedResource = async () => {
+                        try {
+                            const mlFormData = new FormData();
+
+
+
+                        mlFormData.append("file", validatedFile);
+
+
+
+                        mlFormData.append("title", title);
+
+
+
+                        mlFormData.append("department", department);
+
+
+
+                        mlFormData.append("category", category);
+
+
+
+
+
+
+
+                        const mlResponse = await fetch(`${ML_API_BASE}/analyze-upload`, {
+
+
+
+                            method: "POST",
+
+
+
+                            body: mlFormData
+
+
+
+                        });
+
+
+
+
+
+
+
+                        if (mlResponse.ok) {
+
+
+
+                            mlAnalysis = await mlResponse.json();
+
+
+
+                        } else {
+
+
+
+                            const mlErr = await mlResponse.json().catch(() => ({}));
+
+
+
+                            throw new Error(mlErr.detail || "AI service is unavailable or the document could not be indexed.");
+
+
+
+                        }
+
+
+                        return mlAnalysis;
+                    } catch (mlErr) {
+                        console.warn('AI indexing failed after the resource was saved:', mlErr);
+                        showAlert(
+                            '<strong>Resource saved, but AI indexing failed or its outcome is unknown.</strong> It may not appear in AI search, and the current service has no safe retry mechanism.',
+                            'moderation'
+                        );
+                    }
+                    };
+
+
+                    // Submit to C# Backend API (POST /api/resources/upload)
+
+
+
+                    const formData = new FormData();
+
+
+
+                    formData.append("file", validatedFile);
+
+
+
+                    formData.append("title", title);
+
+
+
+                    formData.append("description", description);
+
+
+
+                    formData.append("courseCode", courseCode);
+
+
+
+                    formData.append("category", category);
+
+
+
+                    formData.append("department", department);
+
+
+
+                    formData.append("keywords", keywords);
+
+
+
+
+
+
+
+                    try {
+
+
+
+                        const token = localStorage.getItem("cb_token") ||
+
+
+
+                                      localStorage.getItem("cb_token");
+
+
+
+                        const headers = token ? { Authorization: `Bearer ${token}` } : {};
+
+
+
+
+
+
+
+                        const response = await fetch(`${MAIN_API_BASE}/api/resources/upload`, {
+
+
+
+                            method: "POST",
+
+
+
+                            headers: headers,
+
+
+
+                            body: formData
+
+
+
+                        });
+
+
+
+
+
+
+
+                        const moderationHeader = response.headers.get("X-Moderation-Warning");
+
+
+
+                        const result = await response.json().catch(() => ({}));
+
+
+
+
+
+
+
+                        if (moderationHeader || result.isFlagged || result.moderationWarning) {
+
+
+
+                            const warningText = moderationHeader || result.moderationWarning || "Your submission was flagged by automated content moderation. Please review your title and description.";
+
+
+
+                            showAlert(`<strong>Content Moderation Warning:</strong> ${warningText}`, "moderation");
+
+
+
+                            return;
+
+
+
+                        }
+
+
+
+
+
+
+
+                        if (!response.ok) {
+
+
+
+                            const apiErrors = Array.isArray(result.errors) && result.errors.length > 0
+
+
+
+                                ? `<br>&bull; ${result.errors.join("<br>&bull; ")}`
+
+
+
+                                : "";
+
+
+
+                            showAlert(`<strong>Upload Rejected (${response.status}):</strong> ${result.message || "Validation failed."}${apiErrors}`, "error");
+
+
+
+                            return;
+
+
+
+                        }
+
+
+
+                        mlAnalysis = await indexUploadedResource();
+
+
+                        const chunksCount = mlAnalysis ? mlAnalysis.chunks_indexed : 0;
+
+
+
+                        const predictedTags = mlAnalysis && Array.isArray(mlAnalysis.predicted_departments)
+
+
+
+                            ? mlAnalysis.predicted_departments.join(", ")
+
+
+
+                            : department;
+
+
+
+
+
+
+
+                        alert(mlAnalysis
+                                                    ? `Success! "${title}" (${courseCode}) is published and indexed (${chunksCount} AI chunks &bull; Tags: ${predictedTags}).`
+                                                    : `Resource "${title}" (${courseCode}) is published, but AI indexing failed or its outcome is unknown. It may not appear in AI search, and the current service has no safe retry mechanism.`);
+
+
+
+                        window.location.href = "resources.html";
+
+
+
+                    } catch (err) {
+
+
+
+                        console.error('Resource upload failed:', err);
+                        showAlert(
+                            '<strong>Upload failed.</strong> The resource could not be saved. Check your connection and try again.',
+                            'error'
+                        );
+
+
+
+                    } finally {
+
+
+
+                        if (submitBtn) {
+
+
+
+                            submitBtn['disabled'] = false;
+
+
+
+                            submitBtn.textContent = "Validate & Publish to Repository";
+
+
+
+                        }
+
+
+
+                    }
+
+
+
+                });
+
+
+
+            }
+
+
+
+
+
+
+
+            const navName = document.getElementById("navName");
+
+
+
+            const navAvatar = document.getElementById("navAvatar");
+
+
+
+
+
+
+
+            if (userData) {
+
+
+
+                if (navName) {
+
+
+
+                    navName.textContent = userData.fullName || userData.name || userData.registrationNumber || userData.regNo || "User";
+
+
+
+                }
+
+
+
+                if (navAvatar && userData.avatar) {
+
+
+
+                    navAvatar.setAttribute("src", userData.avatar);
+
+
+
+                }
+
+
+
+                const userDept = userData.departmentCode || userData.department;
+
+
+
+                if (userDept) {
+
+
+
+                    const deptSelect = document.getElementById("deptSelect");
+
+
+
+                    if (deptSelect) deptSelect['value'] = userDept === "APC" ? "APC" : userDept;
+
+
+
+                }
+
+
+
+            }
+
+
+
+
+
+
+
+            // Logout button handler
+
+
+
+            const logoutBtn = document.getElementById("logoutBtn");
+
+
+
+            if (logoutBtn) {
+
+
+
+                logoutBtn.addEventListener("click", function () {
+
+
+
+                    localStorage.removeItem("cb_token");
+
+
+
+                    localStorage.removeItem("cb_user");
+
+
+
+                    localStorage.removeItem("currentUser");
+
+
+
+                    sessionStorage.removeItem("campus_bazaar_token");
+
+
+
+                    alert("You have logged out.");
+
+
+
+                    window.location.href = "login.html";
+
+
+
+                });
+
+
+
+            }
+
+
+
+        })();
+
+
+
+    </script>
+
+
+
+</body>
+
+</html>

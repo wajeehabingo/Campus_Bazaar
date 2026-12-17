@@ -9,16 +9,34 @@ namespace Campus_Bazaar_v1.Services
     public class JwtTokenService
     {
         private readonly IConfiguration _configuration;
+        private readonly string _secret;
 
-        public JwtTokenService(IConfiguration configuration)
+        public JwtTokenService(IConfiguration configuration, IWebHostEnvironment environment, ILogger<JwtTokenService> logger)
         {
             _configuration = configuration;
+            var configuredKey = configuration["Jwt:Key"];
+            if (string.IsNullOrWhiteSpace(configuredKey))
+            {
+                if (!environment.IsDevelopment())
+                {
+                    throw new InvalidOperationException("Jwt:Key must be configured outside Development. Set it using a secure environment variable such as Jwt__Key.");
+                }
+
+                configuredKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+                logger.LogWarning("Jwt:Key is not configured. Using a process-local development key; tokens will expire when the application restarts.");
+            }
+
+            if (Encoding.UTF8.GetByteCount(configuredKey) < 32)
+            {
+                throw new InvalidOperationException("Jwt:Key must contain at least 32 bytes.");
+            }
+
+            _secret = configuredKey;
         }
 
         public (string Token, DateTime ExpiresAtUtc) GenerateToken(User user)
         {
             var jwtSection = _configuration.GetSection("Jwt");
-            var secret = jwtSection["Key"] ?? "CampusBazaar_Dev_Signing_Key_Change_In_Production_2026!";
             var issuer = jwtSection["Issuer"] ?? "CampusBazaarApi";
             var audience = jwtSection["Audience"] ?? "CampusBazaarClient";
             var expiryMinutes = int.TryParse(jwtSection["ExpiryMinutes"], out var mins) && mins > 0 ? mins : 1440;
@@ -57,7 +75,7 @@ namespace Campus_Bazaar_v1.Services
             var encodedPayload = Base64UrlEncode(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(payload)));
             var signingInput = $"{encodedHeader}.{encodedPayload}";
 
-            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret));
+            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(_secret));
             var signatureBytes = hmac.ComputeHash(Encoding.UTF8.GetBytes(signingInput));
             var encodedSignature = Base64UrlEncode(signatureBytes);
 
@@ -77,11 +95,28 @@ namespace Campus_Bazaar_v1.Services
                 return null;
             }
 
-            var jwtSection = _configuration.GetSection("Jwt");
-            var secret = jwtSection["Key"] ?? "CampusBazaar_Dev_Signing_Key_Change_In_Production_2026!";
+            try
+            {
+                using var headerDocument = JsonDocument.Parse(Base64UrlDecode(parts[0]));
+                if (headerDocument.RootElement.ValueKind != JsonValueKind.Object ||
+                    !headerDocument.RootElement.TryGetProperty("alg", out var algorithm) ||
+                    algorithm.ValueKind != JsonValueKind.String ||
+                    algorithm.GetString() != "HS256")
+                {
+                    return null;
+                }
+            }
+            catch (JsonException)
+            {
+                return null;
+            }
+            catch (FormatException)
+            {
+                return null;
+            }
 
             var signingInput = $"{parts[0]}.{parts[1]}";
-            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret));
+            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(_secret));
             var expectedSignature = hmac.ComputeHash(Encoding.UTF8.GetBytes(signingInput));
 
             byte[] providedSignature;
@@ -111,27 +146,42 @@ namespace Campus_Bazaar_v1.Services
                 return null;
             }
 
-            if (payloadMap == null)
+            if (payloadMap == null ||
+                !payloadMap.TryGetValue("exp", out var expElement) ||
+                !payloadMap.TryGetValue("iss", out var issuerElement) ||
+                issuerElement.ValueKind != JsonValueKind.String ||
+                issuerElement.GetString() != (_configuration["Jwt:Issuer"] ?? "CampusBazaarApi") ||
+                !payloadMap.TryGetValue("aud", out var audienceElement) ||
+                audienceElement.ValueKind != JsonValueKind.String ||
+                audienceElement.GetString() != (_configuration["Jwt:Audience"] ?? "CampusBazaarClient"))
             {
                 return null;
             }
 
-            if (payloadMap.TryGetValue("exp", out var expElement))
+            long expUnix;
+            if (expElement.ValueKind == JsonValueKind.Number && expElement.TryGetInt64(out var numericExpiry))
             {
-                long expUnix = 0;
-                if (expElement.ValueKind == JsonValueKind.Number && expElement.TryGetInt64(out var numExp))
-                {
-                    expUnix = numExp;
-                }
-                else if (expElement.ValueKind == JsonValueKind.String && long.TryParse(expElement.GetString(), out var strExp))
-                {
-                    expUnix = strExp;
-                }
+                expUnix = numericExpiry;
+            }
+            else if (expElement.ValueKind == JsonValueKind.String && long.TryParse(expElement.GetString(), out var stringExpiry))
+            {
+                expUnix = stringExpiry;
+            }
+            else
+            {
+                return null;
+            }
 
-                if (expUnix > 0 && expUnix <= DateTimeOffset.UtcNow.ToUnixTimeSeconds())
-                {
-                    return null;
-                }
+            if (expUnix <= DateTimeOffset.UtcNow.ToUnixTimeSeconds() ||
+                string.IsNullOrWhiteSpace(ExtractUserIdFromMap(payloadMap)) ||
+                !payloadMap.TryGetValue("role", out var roleElement) ||
+                roleElement.ValueKind != JsonValueKind.String ||
+                string.IsNullOrWhiteSpace(roleElement.GetString()) ||
+                !payloadMap.TryGetValue("status", out var statusElement) ||
+                statusElement.ValueKind != JsonValueKind.String ||
+                statusElement.GetString() != "Active")
+            {
+                return null;
             }
 
             var claims = new List<Claim>();

@@ -15,14 +15,19 @@ public class ChatController : ControllerBase
 {
     private readonly string _connectionString;
     private readonly PythonAnalyticsService _analyticsService;
+    private readonly ILogger<ChatController> _logger;
 
-    public ChatController(IConfiguration configuration, PythonAnalyticsService analyticsService)
+    public ChatController(
+        IConfiguration configuration,
+        PythonAnalyticsService analyticsService,
+        ILogger<ChatController> logger)
     {
         _connectionString =
             configuration.GetConnectionString("DefaultConnection")
             ?? configuration.GetConnectionString("CampusBazaarDb")
             ?? throw new InvalidOperationException("Database connection string is not configured.");
         _analyticsService = analyticsService;
+        _logger = logger;
     }
 
     [HttpGet("conversations")]
@@ -102,8 +107,42 @@ public class ChatController : ControllerBase
         });
     }
 
+    [HttpGet("students")]
+    public async Task<IActionResult> GetStudents(CancellationToken cancellationToken)
+    {
+        var currentUserId = GetAuthenticatedUserId();
+        if (!currentUserId.HasValue || currentUserId.Value <= 0)
+        {
+            return Unauthorized(new { success = false, message = "Valid authentication token is required.", data = (object?)null });
+        }
+
+        var students = new List<object>();
+        await using var conn = new SqlConnection(_connectionString);
+        await conn.OpenAsync(cancellationToken);
+        const string sql = @"
+            SELECT u.UserId, u.FullName, d.DepartmentCode
+            FROM dbo.Users u
+            LEFT JOIN dbo.Departments d ON d.DepartmentId = u.DepartmentId
+            WHERE u.AccountStatus = N'Active' AND u.[Role] = N'Student' AND u.UserId <> @CurrentUserId
+            ORDER BY u.FullName;";
+        await using var cmd = new SqlCommand(sql, conn);
+        cmd.Parameters.Add("@CurrentUserId", SqlDbType.Int).Value = currentUserId.Value;
+        await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            students.Add(new
+            {
+                userId = reader.GetInt32(0),
+                fullName = reader.GetString(1),
+                departmentCode = reader.IsDBNull(2) ? null : DepartmentCodeHelper.NormalizeCode(reader.GetString(2))
+            });
+        }
+
+        return Ok(new { success = true, message = "Students retrieved successfully.", data = students });
+    }
+
     [HttpPost("conversations")]
-    public async Task<IActionResult> CreateConversation([FromBody] CreateChatConversationDto request)
+    public async Task<IActionResult> CreateConversation([FromBody] CreateChatConversationDto request, CancellationToken cancellationToken)
     {
         var creatorId = GetAuthenticatedUserId();
         if (!creatorId.HasValue || creatorId.Value <= 0)
@@ -132,18 +171,55 @@ public class ChatController : ControllerBase
             });
         }
 
-        var participants = new HashSet<int> { creatorId.Value };
-        if (request.ParticipantUserIds != null)
+        var requestedParticipants = request.ParticipantUserIds ?? new List<int>();
+        if (request.UserId.HasValue)
         {
-            foreach (var id in request.ParticipantUserIds)
+            requestedParticipants.Add(request.UserId.Value);
+        }
+
+        if (requestedParticipants.Any(id => id <= 0) || requestedParticipants.Distinct().Count() != requestedParticipants.Count)
+        {
+            return BadRequest(new { success = false, message = "Participant list is invalid.", data = (object?)null });
+        }
+
+        if (requestedParticipants.Count > 9 || request.Title?.Length > 150)
+        {
+            return BadRequest(new
             {
-                if (id > 0) participants.Add(id);
-            }
+                success = false,
+                message = "Conversation details exceed the allowed limits.",
+                data = (object?)null,
+                errors = new[] { "A conversation can include at most 10 students, and its title cannot exceed 150 characters." }
+            });
+        }
+
+        var participants = new HashSet<int>(requestedParticipants) { creatorId.Value };
+        if ((convType == "Direct" && participants.Count != 2)
+            || (convType == "Group" && participants.Count < 2)
+            || (convType == "Assistant" && participants.Count != 1))
+        {
+            return BadRequest(new { success = false, message = "The selected conversation type requires a different number of participants.", data = (object?)null });
         }
 
         await using var conn = new SqlConnection(_connectionString);
-        await conn.OpenAsync();
-        await using var tx = (SqlTransaction)await conn.BeginTransactionAsync();
+        await conn.OpenAsync(cancellationToken);
+        var participantIds = participants.ToArray();
+        var participantParameters = string.Join(",", participantIds.Select((_, index) => $"@Participant{index}"));
+        var activeCountSql = $@"SELECT COUNT(1) FROM dbo.Users WHERE AccountStatus = N'Active' AND [Role] = N'Student' AND UserId IN ({participantParameters});";
+        await using (var validationCmd = new SqlCommand(activeCountSql, conn))
+        {
+            for (var index = 0; index < participantIds.Length; index++)
+            {
+                validationCmd.Parameters.Add($"@Participant{index}", SqlDbType.Int).Value = participantIds[index];
+            }
+
+            var activeCount = Convert.ToInt32(await validationCmd.ExecuteScalarAsync(cancellationToken) ?? 0);
+            if (activeCount != participantIds.Length)
+            {
+                return BadRequest(new { success = false, message = "One or more selected participants are not active students.", data = (object?)null });
+            }
+        }
+        await using var tx = (SqlTransaction)await conn.BeginTransactionAsync(cancellationToken);
 
         try
         {
@@ -203,13 +279,14 @@ public class ChatController : ControllerBase
         }
         catch (SqlException ex)
         {
-            await tx.RollbackAsync();
-            return BadRequest(new
+            await tx.RollbackAsync(cancellationToken);
+            _logger.LogError(ex, "Failed to create chat conversation for user {UserId}.", creatorId.Value);
+            return StatusCode(StatusCodes.Status500InternalServerError, new
             {
                 success = false,
-                message = "Failed to create conversation.",
+                message = "Failed to create conversation. Please try again later.",
                 data = (object?)null,
-                errors = new[] { ex.Message }
+                errors = Array.Empty<string>()
             });
         }
     }
@@ -370,9 +447,29 @@ public class ChatController : ControllerBase
             });
         }
 
-        // Hook ML moderation before persisting message
         var mod = await _analyticsService.ModerateMessageAsync(content, cancellationToken);
+        if (!mod.ServiceAvailable)
+        {
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+            {
+                success = false,
+                message = "Message moderation is unavailable. Please try again later.",
+                data = (object?)null,
+                errors = new[] { "The message was not saved because moderation could not be completed." }
+            });
+        }
+
         var flagged = !mod.IsAppropriate || mod.IsSpam;
+        if (flagged && mod.Confidence >= 0.85)
+        {
+            return UnprocessableEntity(new
+            {
+                success = false,
+                message = "This message was blocked by the moderation service.",
+                data = (object?)null,
+                errors = new[] { mod.FlagReason ?? "Please revise the message and try again." }
+            });
+        }
         var modStatus = flagged
             ? (mod.Confidence >= 0.85 ? "Blocked" : "Flagged")
             : "Clean";
@@ -408,7 +505,7 @@ public class ChatController : ControllerBase
         string? warningMessage = null;
         if (flagged)
         {
-            warningMessage = $"Warning: Your message was flagged ({mod.ClassificationLabel}) and logged for review.";
+            warningMessage = $"Your message was sent for moderator review ({mod.ClassificationLabel}).";
             await TryInsertModerationLogAsync(
                 conn,
                 messageId,

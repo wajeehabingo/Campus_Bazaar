@@ -1,4 +1,5 @@
 ﻿using System.Net.Http.Json;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace Campus_Bazaar_v1.Services;
@@ -56,18 +57,22 @@ public class ModerationRequestDto
 
 public class ModerationResponseDto
 {
+    [JsonRequired]
     [JsonPropertyName("isAppropriate")]
     public bool IsAppropriate { get; set; } = true;
 
     [JsonPropertyName("flagReason")]
     public string? FlagReason { get; set; }
 
+    [JsonRequired]
     [JsonPropertyName("confidence")]
     public double Confidence { get; set; }
 
+    [JsonRequired]
     [JsonPropertyName("isSpam")]
     public bool IsSpam { get; set; }
 
+    [JsonRequired]
     [JsonPropertyName("classificationLabel")]
     public string ClassificationLabel { get; set; } = "Clean";
 
@@ -106,40 +111,25 @@ public class PythonAnalyticsService
 
             if (!response.IsSuccessStatusCode)
             {
-                _logger.LogWarning(
-                    "Python duplicate-check returned HTTP {StatusCode}; falling back to SHA-256 only.",
-                    (int)response.StatusCode);
-
-                return new DuplicateCheckResultDto
-                {
-                    IsDuplicate = false,
-                    SimilarityScore = 0,
-                    Reason = $"Python service returned {(int)response.StatusCode} (fallback used).",
-                    ServiceAvailable = false
-                };
+                throw new HttpRequestException(
+                    $"Python duplicate-check returned HTTP {(int)response.StatusCode}.",
+                    null,
+                    response.StatusCode);
             }
 
-            var result = await response.Content.ReadFromJsonAsync<DuplicateCheckResultDto>(
-                cancellationToken: cancellationToken);
-
-            return result ?? new DuplicateCheckResultDto
-            {
-                IsDuplicate = false,
-                SimilarityScore = 0,
-                Reason = "Empty response from Python service (fallback used).",
-                ServiceAvailable = false
-            };
+            return await response.Content.ReadFromJsonAsync<DuplicateCheckResultDto>(
+                cancellationToken: cancellationToken)
+                ?? throw new HttpRequestException("Python duplicate-check returned an empty response.");
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException)
+        catch (HttpRequestException ex)
         {
-            _logger.LogWarning(ex, "Python duplicate-check service unavailable; continuing with SHA-256 check only.");
-            return new DuplicateCheckResultDto
-            {
-                IsDuplicate = false,
-                SimilarityScore = 0,
-                Reason = "Python service offline; fallback to SHA-256 duplicate check.",
-                ServiceAvailable = false
-            };
+            _logger.LogWarning(ex, "Python duplicate-check service returned an error.");
+            throw;
+        }
+        catch (TaskCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            _logger.LogWarning(ex, "Python duplicate-check service timed out.");
+            throw new HttpRequestException("Python duplicate-check service timed out.", ex);
         }
     }
 
@@ -174,30 +164,38 @@ public class PythonAnalyticsService
             var result = await response.Content.ReadFromJsonAsync<ModerationResponseDto>(
                 cancellationToken: cancellationToken);
 
-            if (result == null)
+            if (result == null ||
+                result.Confidence is <= 0 or > 1 ||
+                string.IsNullOrWhiteSpace(result.ClassificationLabel))
             {
+                _logger.LogWarning("Python moderation service returned an invalid response.");
                 return new ModerationResponseDto
                 {
                     IsAppropriate = false,
                     IsSpam = false,
                     Confidence = 0,
                     ClassificationLabel = "ModerationUnavailable",
-                    FlagReason = "Empty response from moderation service.",
+                    FlagReason = "The moderation service returned an invalid response.",
                     ServiceAvailable = false
                 };
             }
 
-            if (string.IsNullOrWhiteSpace(result.ClassificationLabel))
-            {
-                if (result.IsSpam) result.ClassificationLabel = "Spam";
-                else if (!result.IsAppropriate) result.ClassificationLabel = "Inappropriate";
-                else result.ClassificationLabel = "Clean";
-            }
-
-            result.ServiceAvailable = true;
             return result;
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException)
+        catch (JsonException ex)
+        {
+            _logger.LogWarning(ex, "Python moderation service returned malformed JSON.");
+            return new ModerationResponseDto
+            {
+                IsAppropriate = false,
+                IsSpam = false,
+                Confidence = 0,
+                ClassificationLabel = "ModerationUnavailable",
+                FlagReason = "The moderation service returned an invalid response.",
+                ServiceAvailable = false
+            };
+        }
+        catch (Exception ex) when (ex is HttpRequestException || (ex is TaskCanceledException && !cancellationToken.IsCancellationRequested))
         {
             _logger.LogWarning(ex, "Python moderation service offline at /moderate; marking moderation unavailable.");
             return new ModerationResponseDto

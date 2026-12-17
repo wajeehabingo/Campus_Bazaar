@@ -5,10 +5,12 @@ using System.Text.Json;
 using Campus_Bazaar_v1.Data;
 using Campus_Bazaar_v1.DTOs;
 using Campus_Bazaar_v1.Models;
+using Campus_Bazaar_v1.Services;
 using CampusBazaar.DSA.Algorithms;
 using CampusBazaar.DSA.DataStructures;
 using CampusBazaar.DSA.Models;
 using CampusBazaar.DSA.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
@@ -36,6 +38,7 @@ namespace Campus_Bazaar_v1.Controllers
         private readonly ILogger<ResourcesController> _logger;
         private readonly ResourceDiscoveryService _discoveryService;
         private readonly ActivityTracker _activityTracker;
+        private readonly PythonAnalyticsService _analyticsService;
 
         public ResourcesController(
             ApplicationDbContext context,
@@ -43,7 +46,8 @@ namespace Campus_Bazaar_v1.Controllers
             IConfiguration configuration,
             ILogger<ResourcesController> logger,
             ResourceDiscoveryService discoveryService,
-            ActivityTracker activityTracker)
+            ActivityTracker activityTracker,
+            PythonAnalyticsService analyticsService)
         {
             _context = context;
             _environment = environment;
@@ -51,6 +55,7 @@ namespace Campus_Bazaar_v1.Controllers
             _logger = logger;
             _discoveryService = discoveryService;
             _activityTracker = activityTracker;
+            _analyticsService = analyticsService;
         }
 
         [HttpGet]
@@ -59,7 +64,9 @@ namespace Campus_Bazaar_v1.Controllers
             [FromQuery] string? keyword = null,
             [FromQuery] int? courseId = null,
             [FromQuery] string? departmentCode = null,
+            [FromQuery] string? department = null,
             [FromQuery] string? fileType = null,
+            [FromQuery] string? category = null,
             [FromQuery] string? sortBy = "newest",
             CancellationToken cancellationToken = default)
         {
@@ -67,8 +74,9 @@ namespace Campus_Bazaar_v1.Controllers
             var items = await QueryPublishedResourcesAsync(
                 searchTerm,
                 courseId,
-                departmentCode,
+                departmentCode ?? department,
                 fileType,
+                category,
                 sortBy,
                 cancellationToken);
 
@@ -84,7 +92,9 @@ namespace Campus_Bazaar_v1.Controllers
             [FromQuery] string? keyword = null,
             [FromQuery] int? courseId = null,
             [FromQuery] string? departmentCode = null,
+            [FromQuery] string? department = null,
             [FromQuery] string? fileType = null,
+            [FromQuery] string? category = null,
             [FromQuery] string? sortBy = "newest",
             CancellationToken cancellationToken = default)
         {
@@ -92,8 +102,9 @@ namespace Campus_Bazaar_v1.Controllers
             var items = await QueryPublishedResourcesAsync(
                 searchTerm,
                 courseId,
-                departmentCode,
+                departmentCode ?? department,
                 fileType,
+                category,
                 sortBy,
                 cancellationToken);
 
@@ -158,20 +169,34 @@ namespace Campus_Bazaar_v1.Controllers
         }
 
         [HttpGet("dsa/recent-views")]
+        [Authorize]
         public ActionResult<ApiResponse<List<ResourceItem>>> GetRecentViews()
         {
+            var caller = GetCallerIdentity();
+            if (caller.UserId is not > 0)
+            {
+                return Unauthorized(ApiResponse<object>.FailureResult("A valid user identity is required."));
+            }
+
             return Ok(ApiResponse<List<ResourceItem>>.SuccessResult(
-                _activityTracker.GetRecentViews(),
+                _activityTracker.GetRecentViewsForUser(caller.UserId.Value),
                 "Recent views retrieved."
             ));
         }
 
         [HttpPost("dsa/undo-action")]
+        [Authorize]
         public ActionResult<ApiResponse<object>> UndoLastAction()
         {
-            var undone = _activityTracker.UndoLastAction();
+            var caller = GetCallerIdentity();
+            if (caller.UserId is not > 0)
+            {
+                return Unauthorized(ApiResponse<object>.FailureResult("A valid user identity is required."));
+            }
+
+            var undone = _activityTracker.UndoLastActionForUser(caller.UserId.Value);
             return Ok(ApiResponse<object>.SuccessResult(
-                new { undoneAction = undone, remainingActions = _activityTracker.ActionCount },
+                new { undoneAction = undone, remainingActions = _activityTracker.GetActionCountForUser(caller.UserId.Value) },
                 undone != null ? "Last action undone." : "No actions to undo."
             ));
         }
@@ -207,8 +232,12 @@ namespace Campus_Bazaar_v1.Controllers
             var dsaItem = existingDsa ?? ToDsaResourceItem(resource, downloadCount: effectiveDownloads);
             dsaItem.DownloadCount = effectiveDownloads;
             _discoveryService.AddResource(dsaItem);
-            _activityTracker.RecordView(dsaItem);
-            _activityTracker.RecordAction($"Viewed #{id}: {resource.Title}");
+            var caller = GetCallerIdentity();
+            if (caller.UserId is > 0)
+            {
+                _activityTracker.RecordViewForUser(caller.UserId.Value, dsaItem);
+                _activityTracker.RecordActionForUser(caller.UserId.Value, $"Viewed #{id}: {resource.Title}");
+            }
 
             var resolvedDepartmentCode = !string.IsNullOrWhiteSpace(resource.Course?.Department?.DepartmentCode)
                 ? resource.Course.Department.DepartmentCode.Trim()
@@ -257,23 +286,25 @@ namespace Campus_Bazaar_v1.Controllers
             var fullPath = ResolvePhysicalFilePath(resource.StorageKey);
             if (string.IsNullOrWhiteSpace(fullPath) || !System.IO.File.Exists(fullPath))
             {
-                fullPath = EnsureSeedFallbackFile(resource);
-            }
-
-            if (string.IsNullOrWhiteSpace(fullPath) || !System.IO.File.Exists(fullPath))
-            {
-                return NotFound(ApiResponse<object>.FailureResult(
-                    "The requested resource file could not be located on the server."
+                _logger.LogError("Stored file is missing for resource {ResourceId}.", id);
+                return StatusCode(StatusCodes.Status500InternalServerError, ApiResponse<object>.FailureResult(
+                    "The stored file for this resource is unavailable. Please contact support."
                 ));
             }
 
             await EnsureDiscoveryIndexAsync(cancellationToken);
 
+            var caller = GetCallerIdentity();
+            await RecordDownloadActivityAsync(id, caller.UserId, cancellationToken);
+
             var persistedCount = IncrementPersistedDownloadCount(id);
             var dsaItem = _discoveryService.GetById(id) ?? ToDsaResourceItem(resource);
             dsaItem.DownloadCount = persistedCount > 0 ? persistedCount : dsaItem.DownloadCount + 1;
             _discoveryService.AddResource(dsaItem);
-            _activityTracker.RecordAction($"Downloaded #{id}: {resource.Title}");
+            if (caller.UserId is > 0)
+            {
+                _activityTracker.RecordActionForUser(caller.UserId.Value, $"Downloaded #{id}: {resource.Title}");
+            }
 
             var downloadFileName = BuildSafeDownloadFileName(resource.Title, resource.FileType, fullPath);
             var contentType = ResolveContentType(downloadFileName, resource.FileType);
@@ -282,6 +313,7 @@ namespace Campus_Bazaar_v1.Controllers
         }
 
         [HttpPost("upload")]
+        [Authorize]
         [Consumes("multipart/form-data")]
         [RequestSizeLimit(MaxFileSizeBytes)]
         public async Task<ActionResult<ApiResponse<ResourceDetailDto>>> UploadResource(
@@ -302,6 +334,10 @@ namespace Campus_Bazaar_v1.Controllers
             if (string.IsNullOrWhiteSpace(request.Title))
             {
                 errors.Add("Title is required.");
+            }
+            else if (request.Title.Trim().Length > 200)
+            {
+                errors.Add("Title cannot exceed 200 characters.");
             }
 
             var formCourseCode = Request.HasFormContentType
@@ -327,16 +363,16 @@ namespace Campus_Bazaar_v1.Controllers
                 ));
             }
 
-            var upperCourseCode = formCourseCode.ToUpperInvariant();
-            var allCourses = await _context.Courses
+            var courseQuery = _context.Courses
                 .AsNoTracking()
-                .Include(c => c.Department)
-                .ToListAsync(cancellationToken);
-
-            var course = allCourses.FirstOrDefault(c =>
-                (!string.IsNullOrWhiteSpace(upperCourseCode) &&
-                 string.Equals(c.CourseCode?.ToString()?.Trim(), upperCourseCode, StringComparison.OrdinalIgnoreCase))
-                || (request.CourseId > 0 && c.CourseId == request.CourseId));
+                .Include(c => c.Department);
+            var course = !string.IsNullOrWhiteSpace(formCourseCode)
+                ? await courseQuery.FirstOrDefaultAsync(
+                    c => c.CourseCode == formCourseCode.Trim(),
+                    cancellationToken)
+                : await courseQuery.FirstOrDefaultAsync(
+                    c => c.CourseId == request.CourseId,
+                    cancellationToken);
 
             if (course == null)
             {
@@ -345,24 +381,42 @@ namespace Campus_Bazaar_v1.Controllers
                     new List<string> { $"Invalid course '{formCourseCode}' (CourseId: {request.CourseId}). The specified course does not exist." }
                 ));
             }
-
-            var (callerUserId, _) = GetCallerIdentity();
-            var uploaderId = callerUserId ?? request.UploadedByUserId;
-
-            if (!uploaderId.HasValue || uploaderId.Value <= 0)
-            {
-                uploaderId = await _context.Users
-                    .AsNoTracking()
-                    .OrderBy(u => u.UserId)
-                    .Select(u => (int?)u.UserId)
-                    .FirstOrDefaultAsync(cancellationToken);
-            }
-
-            if (!uploaderId.HasValue || !await _context.Users.AsNoTracking().AnyAsync(u => u.UserId == uploaderId.Value, cancellationToken))
+            if (!string.IsNullOrWhiteSpace(formCourseCode) && request.CourseId > 0 && request.CourseId != course.CourseId)
             {
                 return BadRequest(ApiResponse<ResourceDetailDto>.FailureResult(
                     "Resource upload validation failed.",
-                    new List<string> { "No valid uploader user exists in the database." }
+                    new List<string> { "The submitted course code and course ID refer to different courses." }
+                ));
+            }
+
+            var (callerUserId, _) = GetCallerIdentity();
+            if (!callerUserId.HasValue)
+            {
+                return Unauthorized(ApiResponse<ResourceDetailDto>.FailureResult(
+                    "A valid student login is required to upload resources."
+                ));
+            }
+
+            var uploaderId = callerUserId.Value;
+            var uploader = await _context.Users
+                .AsNoTracking()
+                .Where(u => u.UserId == uploaderId)
+                .Select(u => new { u.AccountStatus, u.Role, u.FullName })
+                .FirstOrDefaultAsync(cancellationToken);
+            if (uploader == null || uploader.AccountStatus != "Active" || uploader.Role != "Student")
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, ApiResponse<ResourceDetailDto>.FailureResult(
+                    "Only active student accounts can upload resources."
+                ));
+            }
+
+            var actualDepartmentCode = course.Department?.DepartmentCode?.Trim();
+            if (!string.IsNullOrWhiteSpace(request.Department) &&
+                !string.Equals(request.Department.Trim(), actualDepartmentCode, StringComparison.OrdinalIgnoreCase))
+            {
+                return BadRequest(ApiResponse<ResourceDetailDto>.FailureResult(
+                    "Resource upload validation failed.",
+                    new List<string> { "The selected department does not match the selected course." }
                 ));
             }
 
@@ -404,6 +458,32 @@ namespace Campus_Bazaar_v1.Controllers
                 ));
             }
 
+            var moderationText = string.Join("\n", new[] { request.Title, request.Description, request.Keywords }
+                .Where(value => !string.IsNullOrWhiteSpace(value)));
+            if (moderationText.Length > 5000)
+            {
+                return BadRequest(ApiResponse<ResourceDetailDto>.FailureResult(
+                    "Resource upload validation failed.",
+                    new List<string> { "The combined title, description, and keywords cannot exceed 5000 characters." }
+                ));
+            }
+
+            var moderation = await _analyticsService.ModerateMessageAsync(moderationText, cancellationToken);
+            if (!moderation.ServiceAvailable)
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, ApiResponse<ResourceDetailDto>.FailureResult(
+                    "Resource moderation is temporarily unavailable. The resource was not saved. Please try again later."
+                ));
+            }
+
+            if (!moderation.IsAppropriate || moderation.IsSpam)
+            {
+                return UnprocessableEntity(ApiResponse<ResourceDetailDto>.FailureResult(
+                    "The resource was blocked by content moderation.",
+                    new List<string> { moderation.FlagReason ?? moderation.ClassificationLabel }
+                ));
+            }
+
             var normalizedExt = rawExtension.ToLowerInvariant();
             var relativeStorageKey = $"uploads/resources/{Guid.NewGuid():N}{normalizedExt}";
             var physicalFilePath = ResolvePhysicalFilePath(relativeStorageKey);
@@ -415,13 +495,30 @@ namespace Campus_Bazaar_v1.Controllers
                 ));
             }
 
-            var directoryPath = Path.GetDirectoryName(physicalFilePath);
-            if (!string.IsNullOrWhiteSpace(directoryPath))
+            try
             {
-                Directory.CreateDirectory(directoryPath);
-            }
+                var directoryPath = Path.GetDirectoryName(physicalFilePath);
+                if (!string.IsNullOrWhiteSpace(directoryPath))
+                {
+                    Directory.CreateDirectory(directoryPath);
+                }
 
-            await System.IO.File.WriteAllBytesAsync(physicalFilePath, fileBytes, cancellationToken);
+                await System.IO.File.WriteAllBytesAsync(physicalFilePath, fileBytes, cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                TryDeleteUploadedFile(physicalFilePath);
+                throw;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                var fileRemoved = TryDeleteUploadedFile(physicalFilePath);
+                _logger.LogError(ex, "Failed to store uploaded resource file.");
+                var message = fileRemoved
+                    ? "The uploaded file could not be stored. Please try again."
+                    : "The uploaded file could not be stored, and its partial file could not be removed. Contact support.";
+                return StatusCode(StatusCodes.Status500InternalServerError, ApiResponse<ResourceDetailDto>.FailureResult(message));
+            }
 
             var combinedDescription = BuildCombinedDescription(
                 request.Description,
@@ -439,7 +536,7 @@ namespace Campus_Bazaar_v1.Controllers
                 FileSize = fileBytes.LongLength,
                 FileHash = sha256Hash,
                 CourseId = course.CourseId,
-                UploadedByUserId = uploaderId.Value,
+                UploadedByUserId = uploaderId,
                 Status = "Published",
                 CreatedAt = DateTime.UtcNow
             };
@@ -449,31 +546,24 @@ namespace Campus_Bazaar_v1.Controllers
                 _context.Resources.Add(entity);
                 await _context.SaveChangesAsync(cancellationToken);
             }
-            catch (Exception ex)
+            catch (DbUpdateException ex)
             {
-                if (System.IO.File.Exists(physicalFilePath))
-                {
-                    try { System.IO.File.Delete(physicalFilePath); } catch { }
-                }
-
+                var fileRemoved = TryDeleteUploadedFile(physicalFilePath);
                 _logger.LogError(ex, "Failed to save uploaded resource metadata to database.");
-                return StatusCode(StatusCodes.Status500InternalServerError, ApiResponse<ResourceDetailDto>.FailureResult(
-                    "Failed to save resource metadata to database."
-                ));
+                var message = fileRemoved
+                    ? "Failed to save resource metadata to the database. Please try again."
+                    : "Failed to save resource metadata, and the uploaded file could not be removed. Contact support.";
+                return StatusCode(StatusCodes.Status500InternalServerError, ApiResponse<ResourceDetailDto>.FailureResult(message));
             }
 
-            var uploaderName = await _context.Users
-                .AsNoTracking()
-                .Where(u => u.UserId == uploaderId.Value)
-                .Select(u => u.FullName)
-                .FirstOrDefaultAsync(cancellationToken) ?? "Unknown";
+            var uploaderName = uploader.FullName;
 
             _discoveryService.AddResource(ToDsaResourceItem(
                 entity,
                 courseCode: course.CourseCode,
                 uploaderName: uploaderName,
                 downloadCount: 0));
-            _activityTracker.RecordAction($"Uploaded #{entity.ResourceId}: {entity.Title}");
+            _activityTracker.RecordActionForUser(uploaderId, $"Uploaded #{entity.ResourceId}: {entity.Title}");
 
             var dto = new ResourceDetailDto
             {
@@ -482,9 +572,7 @@ namespace Campus_Bazaar_v1.Controllers
                 Description = entity.Description,
                 Course = course.CourseName,
                 CourseCode = course.CourseCode,
-                DepartmentCode = !string.IsNullOrWhiteSpace(request.Department)
-                    ? request.Department.Trim()
-                    : (course.Department?.DepartmentCode ?? string.Empty),
+                DepartmentCode = actualDepartmentCode ?? string.Empty,
                 FileType = entity.FileType,
                 FileSize = entity.FileSize,
                 UploaderName = uploaderName,
@@ -567,7 +655,10 @@ namespace Campus_Bazaar_v1.Controllers
 
             _discoveryService.RemoveResource(id);
             RemovePersistedDownloadCount(id);
-            _activityTracker.RecordAction($"Deleted #{id}: {resource.Title}");
+            if (currentUserId is > 0)
+            {
+                _activityTracker.RecordActionForUser(currentUserId.Value, $"Deleted #{id}: {resource.Title}");
+            }
 
             return Ok(ApiResponse<object>.SuccessResult(
                 new { ResourceId = id },
@@ -580,6 +671,7 @@ namespace Campus_Bazaar_v1.Controllers
             int? courseId,
             string? departmentCode,
             string? fileType,
+            string? category,
             string? sortBy,
             CancellationToken cancellationToken)
         {
@@ -619,6 +711,16 @@ namespace Campus_Bazaar_v1.Controllers
             }
 
             var resources = await query.ToListAsync(cancellationToken);
+            if (!string.IsNullOrWhiteSpace(category))
+            {
+                resources = resources
+                    .Where(r => string.Equals(
+                        ExtractFieldFromDescription(r.Description, "Category:"),
+                        category.Trim(),
+                        StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
+
             var downloadCounts = LoadPersistedDownloadCounts();
 
             var ordered = (sortBy?.Trim().ToLowerInvariant()) switch
@@ -637,6 +739,14 @@ namespace Campus_Bazaar_v1.Controllers
                 ResourceId = r.ResourceId,
                 Title = r.Title,
                 Course = r.Course != null ? r.Course.CourseName : "Unassigned",
+                CourseCode = r.Course?.CourseCode ?? string.Empty,
+                DepartmentCode = r.Course?.Department?.DepartmentCode
+                    ?? ExtractFieldFromDescription(r.Description, "Department:"),
+                Category = ExtractFieldFromDescription(r.Description, "Category:"),
+                Description = r.Description ?? string.Empty,
+                Keywords = ExtractFieldFromDescription(r.Description, "Keywords:"),
+                FileSize = r.FileSize,
+                UploaderName = r.Uploader?.FullName ?? "Unknown",
                 FileType = r.FileType,
                 UploadDate = r.CreatedAt
             }).ToList();
@@ -792,6 +902,23 @@ namespace Campus_Bazaar_v1.Controllers
                     return 1;
                 }
             }
+        }
+
+        private async Task RecordDownloadActivityAsync(int resourceId, int? userId, CancellationToken cancellationToken)
+        {
+            const string schemaCheckSql = "SELECT CASE WHEN OBJECT_ID(N'dbo.ResourceActivities', N'U') IS NULL THEN 0 ELSE 1 END AS [Value];";
+            var activityTableExists = await _context.Database.SqlQueryRaw<int>(schemaCheckSql)
+                .SingleAsync(cancellationToken) == 1;
+
+            if (!activityTableExists)
+            {
+                _logger.LogWarning("Resource download activity was not recorded because dbo.ResourceActivities is not installed.");
+                return;
+            }
+
+            await _context.Database.ExecuteSqlInterpolatedAsync(
+                $"INSERT INTO dbo.ResourceActivities (ResourceId, UserId, ActivityType) VALUES ({resourceId}, {userId}, N'Download');",
+                cancellationToken);
         }
 
         private (int? UserId, string? Role) GetCallerIdentity()
@@ -990,56 +1117,23 @@ namespace Campus_Bazaar_v1.Controllers
             return candidatePaths[0];
         }
 
-        private string? EnsureSeedFallbackFile(Resource resource)
+        private bool TryDeleteUploadedFile(string filePath)
         {
+            if (!System.IO.File.Exists(filePath))
+                return true;
+
             try
             {
-                var targetPath = ResolvePhysicalFilePath(resource.StorageKey);
-                if (string.IsNullOrWhiteSpace(targetPath))
-                {
-                    var ext = string.IsNullOrWhiteSpace(resource.FileType)
-                        ? ".pdf"
-                        : "." + resource.FileType.Trim().TrimStart('.').ToLowerInvariant();
-                    targetPath = Path.GetFullPath(Path.Combine(
-                        _environment.ContentRootPath,
-                        "uploads",
-                        "resources",
-                        $"resource_{resource.ResourceId}{ext}"));
-                }
-
-                var dir = Path.GetDirectoryName(targetPath);
-                if (!string.IsNullOrWhiteSpace(dir))
-                {
-                    Directory.CreateDirectory(dir);
-                }
-
-                var extLower = Path.GetExtension(targetPath).ToLowerInvariant();
-                if (extLower == ".pdf" || string.IsNullOrWhiteSpace(extLower))
-                {
-                    var minimalPdf = Encoding.ASCII.GetBytes(
-                        "%PDF-1.4\n" +
-                        "1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n" +
-                        "2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n" +
-                        "3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R >> endobj\n" +
-                        "4 0 obj << /Length 44 >> stream\nBT /F1 12 Tf 72 720 Td (Campus Bazaar Resource) Tj ET\nendstream endobj\n" +
-                        "xref\n0 5\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \n0000000115 00000 n \n0000000206 00000 n \n" +
-                        "trailer << /Size 5 /Root 1 0 R >>\nstartxref\n300\n%%EOF\n");
-                    System.IO.File.WriteAllBytes(targetPath, minimalPdf);
-                }
-                else
-                {
-                    var fallbackBytes = Encoding.UTF8.GetBytes($"Campus Bazaar Resource: {resource.Title}");
-                    System.IO.File.WriteAllBytes(targetPath, fallbackBytes);
-                }
-
-                return targetPath;
+                System.IO.File.Delete(filePath);
+                return true;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                _logger.LogWarning(ex, "Failed to create seed fallback file for ResourceId {ResourceId}.", resource.ResourceId);
-                return null;
+                _logger.LogError(ex, "Failed to clean up a partially stored resource file.");
+                return false;
             }
         }
+
     }
 }
 

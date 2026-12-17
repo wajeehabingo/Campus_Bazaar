@@ -14,8 +14,8 @@ HYBRID_SCORE_THRESHOLD = 0.42
 def get_groq_client():
     api_key = os.getenv("GROQ_API_KEY")
     if not api_key:
-        raise ValueError("GROQ_API_KEY is missing. Add it to ml-service/.env")
-    return Groq(api_key=api_key)
+        raise ValueError("GROQ_API_KEY is not configured.")
+    return Groq(api_key=api_key, timeout=20.0)
 
 
 def generate_rag_answer(user_question, department_filter=None, top_k=4):
@@ -41,7 +41,9 @@ def generate_rag_answer(user_question, department_filter=None, top_k=4):
         general_system_prompt = (
             "You are the Campus Bazaar Academic AI Assistant for students at the UET Institute of Data Science (IDS), "
             "supporting Data Science (DS), Software Engineering (SE), Business Data Analytics (BDA), and Applied Computing (APC)."
-            f"{dept_note} Answer the student's question clearly, accurately, and concisely using your academic knowledge."
+            f"{dept_note} Answer academic questions clearly and concisely using your general knowledge. "
+            "No verified campus-policy or administrative source was retrieved. For current UET/IDS schedules, rules, contacts, "
+            "or other campus-specific facts, state that you cannot verify the information and direct the student to official notices; do not guess."
         )
 
         completion = client.chat.completions.create(

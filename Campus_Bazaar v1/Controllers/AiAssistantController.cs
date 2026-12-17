@@ -1,5 +1,4 @@
 ﻿using Campus_Bazaar_v1.Services;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Campus_Bazaar_v1.DTOs;
@@ -10,17 +9,12 @@ namespace Campus_Bazaar_v1.Controllers;
 
 [ApiController]
 [Route("api/ai")]
-[AllowAnonymous]
+[Authorize]
 public class AiAssistantController : ControllerBase
 {
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IConfiguration _configuration;
     private readonly ILogger<AiAssistantController> _logger;
-
-    private const string SystemPrompt =
-        "You are the Campus Bazaar academic study assistant for students across DS, SE, BDA, and APC departments. " +
-        "Provide clear, structured, accurate academic explanations and study help. " +
-        "If campus-specific schedules, exam dates, or unverified facts are unknown or missing from context, explicitly state your uncertainty rather than guessing.";
 
     public AiAssistantController(
         IHttpClientFactory httpClientFactory,
@@ -35,137 +29,135 @@ public class AiAssistantController : ControllerBase
     [HttpPost("ask")]
     public async Task<IActionResult> Ask([FromBody] AiAskRequestDto request, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(request.Question))
+        if (string.IsNullOrWhiteSpace(request.Question) || request.Question.Length > 5000)
         {
             return BadRequest(new
             {
                 success = false,
-                message = "Question cannot be empty.",
+                message = "Question must contain between 1 and 5000 characters.",
                 data = (object?)null,
-                errors = new[] { "Provide a non-empty question in 'question'." }
+                errors = new[] { "Provide a valid question." }
             });
         }
 
         var question = request.Question.Trim();
-        var contextPrefix = string.Join(" | ", new[]
-        {
-            string.IsNullOrWhiteSpace(request.DepartmentCode) ? null : $"Dept: {DepartmentCodeHelper.NormalizeCode(request.DepartmentCode)}",
-            string.IsNullOrWhiteSpace(request.CourseContext) ? null : $"Course: {request.CourseContext.Trim()}"
-        }.Where(s => s != null));
-
-        var userPrompt = string.IsNullOrWhiteSpace(contextPrefix)
+        var courseContext = string.IsNullOrWhiteSpace(request.CourseContext)
             ? question
-            : $"[{contextPrefix}] {question}";
+            : $"Course: {request.CourseContext.Trim()}\n{question}";
+        if (courseContext.Length > 5000)
+        {
+            return BadRequest(new
+            {
+                success = false,
+                message = "Question and course context exceed the maximum length.",
+                data = (object?)null,
+                errors = Array.Empty<string>()
+            });
+        }
 
-        // Check environment / configuration keys safely (never hardcoded)
-        var groqKey = _configuration["Groq:ApiKey"] ?? Environment.GetEnvironmentVariable("GROQ_API_KEY");
-        var openAiKey = _configuration["OpenAI:ApiKey"]
-            ?? _configuration["AiAssistant:ApiKey"]
-            ?? Environment.GetEnvironmentVariable("OPENAI_API_KEY")
-            ?? Environment.GetEnvironmentVariable("AI_ASSISTANT_API_KEY");
+        var baseUrl = _configuration["PythonAnalytics:BaseUrl"] ?? "http://localhost:8000";
+        var endpoint = new Uri(new Uri(baseUrl.EndsWith("/") ? baseUrl : baseUrl + "/"), "ask-ai");
+        var department = string.IsNullOrWhiteSpace(request.DepartmentCode)
+            ? "ALL"
+            : DepartmentCodeHelper.NormalizeCode(request.DepartmentCode);
 
         try
         {
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            cts.CancelAfter(TimeSpan.FromSeconds(8));
-
-            if (!string.IsNullOrWhiteSpace(groqKey))
+            cts.CancelAfter(TimeSpan.FromSeconds(25));
+            var client = _httpClientFactory.CreateClient();
+            using var response = await client.PostAsJsonAsync(endpoint, new
             {
-                var endpoint = _configuration["Groq:Endpoint"] ?? "https://api.groq.com/openai/v1/chat/completions";
-                var model = _configuration["Groq:Model"] ?? "llama-3.1-8b-instant";
-                var answer = await CallOpenAiCompatibleChatAsync(endpoint, groqKey, model, userPrompt, cts.Token);
-                return Ok(new
+                question = courseContext,
+                department,
+                top_k = 4
+            }, cts.Token);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("ML AI service returned HTTP {StatusCode}.", (int)response.StatusCode);
+                var statusCode = (int)response.StatusCode >= 500
+                    ? StatusCodes.Status503ServiceUnavailable
+                    : StatusCodes.Status400BadRequest;
+                return StatusCode(statusCode, new
                 {
-                    success = true,
-                    message = "AI response generated.",
-                    data = new AiAskResponseDto
-                    {
-                        Answer = answer,
-                        Provider = "Groq",
-                        UsedFallback = false,
-                        Disclaimer = "Verify specific exam or policy details against official department notices."
-                    },
+                    success = false,
+                    message = "The AI service could not answer this question.",
+                    data = (object?)null,
+                    errors = new[] { "Please check the question and try again later." }
+                });
+            }
+
+            using var document = await JsonDocument.ParseAsync(
+                await response.Content.ReadAsStreamAsync(cancellationToken),
+                cancellationToken: cancellationToken);
+            var root = document.RootElement;
+            if (!root.TryGetProperty("answer", out var answerElement) ||
+                answerElement.ValueKind != JsonValueKind.String ||
+                string.IsNullOrWhiteSpace(answerElement.GetString()))
+            {
+                _logger.LogWarning("ML AI service returned an empty answer.");
+                return StatusCode(StatusCodes.Status502BadGateway, new
+                {
+                    success = false,
+                    message = "The AI service returned an empty answer.",
+                    data = (object?)null,
                     errors = Array.Empty<string>()
                 });
             }
 
-            if (!string.IsNullOrWhiteSpace(openAiKey))
+            var provider = root.TryGetProperty("mode", out var modeElement) && modeElement.ValueKind == JsonValueKind.String
+                ? modeElement.GetString() ?? "ML/RAG"
+                : "ML/RAG";
+            return Ok(new
             {
-                var endpoint = _configuration["AiAssistant:Endpoint"] ?? "https://api.openai.com/v1/chat/completions";
-                var model = _configuration["AiAssistant:Model"] ?? "gpt-4o-mini";
-                var answer = await CallOpenAiCompatibleChatAsync(endpoint, openAiKey, model, userPrompt, cts.Token);
-                return Ok(new
+                success = true,
+                message = "AI response generated.",
+                data = new
                 {
-                    success = true,
-                    message = "AI response generated.",
-                    data = new AiAskResponseDto
-                    {
-                        Answer = answer,
-                        Provider = "OpenAICompatible",
-                        UsedFallback = false,
-                        Disclaimer = "Verify specific exam or policy details against official department notices."
-                    },
-                    errors = Array.Empty<string>()
-                });
-            }
+                    answer = answerElement.GetString(),
+                    provider,
+                    usedFallback = false,
+                    disclaimer = "Verify specific exam or policy details against official department notices.",
+                    sources = root.TryGetProperty("sources", out var sourcesElement)
+                        ? sourcesElement.Clone()
+                        : JsonSerializer.SerializeToElement(Array.Empty<string>())
+                },
+                errors = Array.Empty<string>()
+            });
         }
-        catch (Exception ex)
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            _logger.LogWarning(ex, "AI assistant external call timed out or failed; returning safe fallback.");
+            _logger.LogWarning("ML AI service timed out.");
+            return StatusCode(StatusCodes.Status504GatewayTimeout, new
+            {
+                success = false,
+                message = "The AI service timed out. Please try again.",
+                data = (object?)null,
+                errors = Array.Empty<string>()
+            });
         }
-
-        var fallbackAnswer =
-            $"I don't have access to a live external LLM right now to verify every specific detail for \"{question}\". " +
-            "For general study guidance: break the topic into core definitions, key steps/formulas, and a worked example, and check your course notes or faculty mentor for official academic specifics.";
-
-        return Ok(new
+        catch (HttpRequestException ex)
         {
-            success = true,
-            message = "Fallback study response returned.",
-            data = new AiAskResponseDto
+            _logger.LogWarning(ex, "Could not reach the ML AI service.");
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
             {
-                Answer = fallbackAnswer,
-                Provider = "SafeFallback",
-                UsedFallback = true,
-                Disclaimer = "External LLM key/service unavailable; general academic fallback provided."
-            },
-            errors = Array.Empty<string>()
-        });
-    }
-
-    private async Task<string> CallOpenAiCompatibleChatAsync(
-        string endpoint,
-        string apiKey,
-        string model,
-        string prompt,
-        CancellationToken ct)
-    {
-        var client = _httpClientFactory.CreateClient();
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
-
-        var payload = new
+                success = false,
+                message = "The AI service is unavailable. Please try again later.",
+                data = (object?)null,
+                errors = Array.Empty<string>()
+            });
+        }
+        catch (JsonException ex)
         {
-            model,
-            messages = new[]
+            _logger.LogWarning(ex, "ML AI service returned invalid JSON.");
+            return StatusCode(StatusCodes.Status502BadGateway, new
             {
-                new { role = "system", content = SystemPrompt },
-                new { role = "user", content = prompt }
-            },
-            temperature = 0.3
-        };
-
-        using var resp = await client.PostAsJsonAsync(endpoint, payload, ct);
-        resp.EnsureSuccessStatusCode();
-
-        using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
-        var content = doc.RootElement
-            .GetProperty("choices")[0]
-            .GetProperty("message")
-            .GetProperty("content")
-            .GetString();
-
-        return string.IsNullOrWhiteSpace(content)
-            ? "No response content was returned by the model."
-            : content.Trim();
+                success = false,
+                message = "The AI service returned an invalid response.",
+                data = (object?)null,
+                errors = Array.Empty<string>()
+            });
+        }
     }
 }

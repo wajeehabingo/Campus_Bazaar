@@ -1,10 +1,14 @@
 USE [CampusBazaarDb];
 GO
 
-IF OBJECT_ID(N'dbo.Resources', N'U') IS NOT NULL DROP TABLE dbo.Resources;
-IF OBJECT_ID(N'dbo.Courses', N'U') IS NOT NULL DROP TABLE dbo.Courses;
-IF OBJECT_ID(N'dbo.Users', N'U') IS NOT NULL DROP TABLE dbo.Users;
-IF OBJECT_ID(N'dbo.Departments', N'U') IS NOT NULL DROP TABLE dbo.Departments;
+IF OBJECT_ID(N'dbo.Departments', N'U') IS NOT NULL
+    THROW 50001, 'dbo.Departments already exists; refusing to overwrite existing data.', 1;
+IF OBJECT_ID(N'dbo.Users', N'U') IS NOT NULL
+    THROW 50002, 'dbo.Users already exists; refusing to overwrite existing data.', 1;
+IF OBJECT_ID(N'dbo.Courses', N'U') IS NOT NULL
+    THROW 50003, 'dbo.Courses already exists; refusing to overwrite existing data.', 1;
+IF OBJECT_ID(N'dbo.Resources', N'U') IS NOT NULL
+    THROW 50004, 'dbo.Resources already exists; refusing to overwrite existing data.', 1;
 GO
 
 CREATE TABLE dbo.Departments (

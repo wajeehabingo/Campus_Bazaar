@@ -47,7 +47,6 @@ IF NOT EXISTS (SELECT 1 FROM dbo.Users WHERE RegistrationNumber = N'2025-BDA-01'
 -- Data Science (DS section A)
 IF NOT EXISTS (SELECT 1 FROM dbo.Users WHERE RegistrationNumber = N'2025-DS-1' OR Email = N'2025ds1@uet.edu.pk')
     INSERT INTO dbo.Users (FullName, RegistrationNumber, Email, PasswordHash, [Role], DepartmentId, AccountStatus)
-    VALUES (N'System Admin', N'ADMIN-01', N'admin@uet.edu.pk', N'SEED_HASH_ADMIN_PLACEHOLDER', N'Admin', @SeDeptId, N'Active');
     VALUES (N'Aqsa Mushtaq', N'2025-DS-1', N'2025ds1@uet.edu.pk', N'SEED_HASH_DS_1', N'Student', @DsDeptId, N'Active');
 
 IF NOT EXISTS (SELECT 1 FROM dbo.Users WHERE RegistrationNumber = N'2025-DS-2' OR Email = N'2025ds2@uet.edu.pk')

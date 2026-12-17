@@ -11,7 +11,7 @@
 
 const API = {
     async request(endpoint, options = {}) {
-        const token = sessionStorage.getItem("learnhub_token");
+        const token = localStorage.getItem("cb_token");
         const headers = options.headers || {};
 
         if (token) {

@@ -15,10 +15,9 @@ public class FacultyController : ControllerBase
 
     public FacultyController(IConfiguration configuration)
     {
-        _connectionString =
-            configuration.GetConnectionString("DefaultConnection")
+        _connectionString = configuration.GetConnectionString("DefaultConnection")
             ?? configuration.GetConnectionString("CampusBazaarDb")
-            ?? "Server=(localdb)\\MSSQLLocalDB;Database=CampusBazaarDb;Trusted_Connection=True;TrustServerCertificate=True;";
+            ?? throw new InvalidOperationException("Database connection string is not configured.");
     }
 
     [HttpGet]

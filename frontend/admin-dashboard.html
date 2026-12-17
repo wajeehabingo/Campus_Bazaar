@@ -344,6 +344,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="css/polish.css">
 </head>
 <body>
 
@@ -385,25 +386,25 @@
             <section class="kpi-grid">
                 <div class="kpi-card">
                     <span>Verified Documents</span>
-                    <strong id="kpiDocs">6</strong>
+                    <strong id="kpiDocs">—</strong>
                     <small>Text-based .pdf, .docx, .pptx</small>
                 </div>
 
                 <div class="kpi-card warn">
                     <span>Pending Reports</span>
-                    <strong id="kpiReports">3</strong>
+                    <strong id="kpiReports">—</strong>
                     <small>Flagged files awaiting review</small>
                 </div>
 
                 <div class="kpi-card">
                     <span>Registered Students</span>
-                    <strong id="kpiStudents">5</strong>
+                    <strong id="kpiStudents">—</strong>
                     <small>Across DS, SE, BDA &amp; APC</small>
                 </div>
 
                 <div class="kpi-card">
                     <span>Active Notices</span>
-                    <strong id="kpiNotices">3</strong>
+                    <strong id="kpiNotices">Unavailable</strong>
                     <small>Displayed on student dashboards</small>
                 </div>
             </section>
@@ -474,7 +475,7 @@
                 if (typeof getAuthHeaders === "function") {
                     return getAuthHeaders();
                 }
-                const token = localStorage.getItem("cb_admin_token") || localStorage.getItem("cb_token");
+                const token = localStorage.getItem("cb_admin_token");
                 return token ? { Authorization: `Bearer ${token}` } : {};
             }
 
@@ -482,24 +483,7 @@
                 if (Array.isArray(payload)) return payload;
                 if (payload && Array.isArray(payload.data)) return payload.data;
                 if (payload && key && Array.isArray(payload[key])) return payload[key];
-                return null;
-            }
-
-            // Hydrate KPIs from local cache first
-            const cachedNotices = JSON.parse(localStorage.getItem("cb_admin_announcements") || "null");
-            if (Array.isArray(cachedNotices)) {
-                document.getElementById("kpiNotices").textContent = String(cachedNotices.length);
-            }
-
-            const cachedReports = JSON.parse(localStorage.getItem("cb_admin_reports") || "null");
-            if (Array.isArray(cachedReports)) {
-                const pendingCount = cachedReports.filter(r => String(r.status || "Pending").toLowerCase() === "pending").length;
-                document.getElementById("kpiReports").textContent = String(pendingCount);
-            }
-
-            const cachedStudents = JSON.parse(localStorage.getItem("cb_admin_students") || "null");
-            if (Array.isArray(cachedStudents)) {
-                document.getElementById("kpiStudents").textContent = String(cachedStudents.length);
+                throw new Error("The API returned an invalid list response.");
             }
 
             // Check live C# backend connection & sync KPI counters
@@ -508,50 +492,41 @@
 
                 try {
                     const res = await fetch(`${MAIN_API_BASE}/api/resources`, { headers });
-                    if (res.ok) {
-                        dot.classList.add("online");
-                        statusLabel.textContent = `Connected: ${MAIN_API_BASE}`;
-                        const payload = await res.json();
-                        const docs = extractArray(payload, "resources");
-                        if (docs) {
-                            document.getElementById("kpiDocs").textContent = String(docs.length);
-                        }
-                    }
-                } catch (e) {}
+                    if (!res.ok) throw new Error(`Resources request failed (${res.status}).`);
+                    dot.classList.add("online");
+                    statusLabel.textContent = `Connected: ${MAIN_API_BASE}`;
+                    const payload = await res.json();
+                    const docs = extractArray(payload, "resources");
+                    document.getElementById("kpiDocs").textContent = String(docs.length);
+                } catch (error) {
+                    dot.classList.remove("online");
+                    statusLabel.textContent = "Backend unavailable";
+                    document.getElementById("kpiDocs").textContent = "Unavailable";
+                    console.error("Could not load resource count:", error);
+                }
 
                 try {
                     const res = await fetch(`${MAIN_API_BASE}/api/admin/reports`, { headers });
-                    if (res.ok) {
-                        const payload = await res.json();
-                        const reports = extractArray(payload, "reports");
-                        if (reports) {
-                            const pending = reports.filter(r => String(r.status || "Pending").toLowerCase() === "pending").length;
-                            document.getElementById("kpiReports").textContent = String(pending);
-                        }
-                    }
-                } catch (e) {}
+                    if (!res.ok) throw new Error(`Reports request failed (${res.status}).`);
+                    const payload = await res.json();
+                    const reports = extractArray(payload, "reports");
+                    const pending = reports.filter(r => String(r.status || "Pending").toLowerCase() === "pending").length;
+                    document.getElementById("kpiReports").textContent = String(pending);
+                } catch (error) {
+                    document.getElementById("kpiReports").textContent = "Unavailable";
+                    console.error("Could not load report count:", error);
+                }
 
                 try {
-                    const res = await fetch(`${MAIN_API_BASE}/api/admin/students`, { headers });
-                    if (res.ok) {
-                        const payload = await res.json();
-                        const students = extractArray(payload, "students");
-                        if (students) {
-                            document.getElementById("kpiStudents").textContent = String(students.length);
-                        }
-                    }
-                } catch (e) {}
-
-                try {
-                    const res = await fetch(`${MAIN_API_BASE}/api/admin/announcements`, { headers });
-                    if (res.ok) {
-                        const payload = await res.json();
-                        const notices = extractArray(payload, "announcements");
-                        if (notices) {
-                            document.getElementById("kpiNotices").textContent = String(notices.length);
-                        }
-                    }
-                } catch (e) {}
+                    const res = await fetch(`${MAIN_API_BASE}/api/admin/users`, { headers });
+                    if (!res.ok) throw new Error(`Students request failed (${res.status}).`);
+                    const payload = await res.json();
+                    const students = extractArray(payload, "users");
+                    document.getElementById("kpiStudents").textContent = String(students.filter(user => user.role === "Student").length);
+                } catch (error) {
+                    document.getElementById("kpiStudents").textContent = "Unavailable";
+                    console.error("Could not load student count:", error);
+                }
             }
 
             syncDashboardStats();

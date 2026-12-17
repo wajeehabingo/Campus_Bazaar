@@ -778,6 +778,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="css/polish.css">
 </head>
 <body>
 
@@ -916,9 +917,9 @@
 
     <script>
         (function () {
-            const ML_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.ML_API_URL)
-                ? API_CONFIG.ML_API_URL
-                : "http://127.0.0.1:8000";
+            const MAIN_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.MAIN_API_URL)
+                ? API_CONFIG.MAIN_API_URL
+                : "http://localhost:5195";
 
             const menuToggle = document.getElementById("menuToggle");
             const navLinks = document.getElementById("navLinks");
@@ -944,9 +945,7 @@
                 });
             }
 
-            const userData = JSON.parse(localStorage.getItem("cb_user") || "null") ||
-                             JSON.parse(localStorage.getItem("registeredStudent") || "null") ||
-                             JSON.parse(localStorage.getItem("currentUser") || "null");
+            const userData = JSON.parse(localStorage.getItem("cb_user") || "null");
 
             if (userData) {
                 const navName = document.getElementById("navName");
@@ -985,10 +984,10 @@
                     const input = document.getElementById("aiInput");
                     const deptSelect = document.getElementById("docContextSelect");
                     const chipDept = chip.getAttribute("data-dept");
-                    if (deptSelect && chipDept) {
+                    if (deptSelect instanceof HTMLSelectElement && chipDept) {
                         deptSelect.value = chipDept;
                     }
-                    if (input) {
+                    if (input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement) {
                         input.value = chip.getAttribute("data-prompt") || "";
                         input.focus();
                     }
@@ -1104,57 +1103,64 @@
                     const input = document.getElementById("aiInput");
                     const docSelect = document.getElementById("docContextSelect");
                     const submitBtn = document.getElementById("askSubmitBtn");
-                    if (!input) return;
+                    if (!(input instanceof HTMLInputElement) && !(input instanceof HTMLTextAreaElement)) return;
 
                     const query = String(input.value || "").trim();
                     if (!query) return;
 
-                    const selectedDept = docSelect ? String(docSelect.value || "ALL") : "ALL";
+                    const selectedDept = docSelect instanceof HTMLSelectElement ? String(docSelect.value || "ALL") : "ALL";
                     appendChatBubble("You", query, true, [], false);
                     input.value = "";
-                    if (submitBtn) submitBtn.disabled = true;
+                    if (submitBtn instanceof HTMLButtonElement) submitBtn.disabled = true;
 
                     const pendingBubble = appendChatBubble("Campus AI Assistant", "", false, [], true);
 
                     try {
-                        const response = await fetch(`${ML_API_BASE}/ask-ai`, {
+                        const response = await fetch(`${MAIN_API_BASE}/api/ai/ask`, {
                             method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({
-                                question: query,
-                                department: selectedDept,
-                                top_k: 4
-                            })
+                            headers: getAuthHeaders({ "Content-Type": "application/json" }),
+                            body: JSON.stringify({ question: query, departmentCode: selectedDept })
                         });
 
                         if (!response.ok) {
                             const errData = await response.json().catch(() => ({}));
-                            throw new Error(errData.detail || `Server responded with ${response.status}`);
+                            throw new Error(errData.message || errData.detail || `Server responded with ${response.status}`);
                         }
 
-                        const data = await response.json();
-                        const replyText = data.answer || data.reply || data.response || "No answer returned.";
+                        const payload = await response.json();
+                        const data = payload.data;
+                        if (!payload.success || !data || !data.answer) {
+                            throw new Error(payload.message || "The AI service returned no answer.");
+                        }
+                        const replyText = data.answer;
                         const sources = formatCitations(data.sources || data.citations || []);
 
                         if (pendingBubble) {
                             const bodyEl = pendingBubble.querySelector(".ai-reply-body");
                             if (bodyEl) bodyEl.innerHTML = formatAiMarkdown(replyText);
+                            const content = pendingBubble.querySelector(".msg-bubble-content");
                             if (sources.length > 0) {
                                 const citDiv = document.createElement("div");
                                 citDiv.className = "citation-box";
                                 citDiv.innerHTML = `<strong>Sources:</strong> ${sources.map(s => `<span class="citation-pill">${escapeAiHtml(s)}</span>`).join("")}`;
-                                pendingBubble.querySelector(".msg-bubble-content").appendChild(citDiv);
+                                content.appendChild(citDiv);
+                            }
+                            if (data.disclaimer) {
+                                const disclaimer = document.createElement("p");
+                                disclaimer.className = "ai-answer-disclaimer";
+                                disclaimer.textContent = data.disclaimer;
+                                content.appendChild(disclaimer);
                             }
                         }
                     } catch (err) {
                         if (pendingBubble) {
                             const bodyEl = pendingBubble.querySelector(".ai-reply-body");
                             if (bodyEl) {
-                                bodyEl.textContent = `Could not reach ML AI server (${ML_API_BASE}/ask-ai). Make sure Uvicorn is running in ml-service! Details: ${err.message}`;
+                                bodyEl.textContent = `The AI service could not answer this question. ${err.message}`;
                             }
                         }
                     } finally {
-                        if (submitBtn) submitBtn.disabled = false;
+                        if (submitBtn instanceof HTMLButtonElement) submitBtn.disabled = false;
                         const chatArea = document.getElementById("aiChatArea");
                         if (chatArea) chatArea.scrollTop = chatArea.scrollHeight;
                     }
@@ -1275,6 +1281,7 @@
                     quizQuestionsList.querySelectorAll(".quiz-short-input").forEach(area => {
                         area.addEventListener("input", function () {
                             const qIdx = Number(area.getAttribute("data-q"));
+                            if (!(area instanceof HTMLTextAreaElement)) return;
                             userSelections[qIdx] = area.value;
                             updateProgressCounter();
                         });
@@ -1381,12 +1388,12 @@
                     const deptSelect = document.getElementById("quizDeptSelect");
                     const quizBtn = document.getElementById("quizSubmitBtn");
 
-                    const topic = topicInput ? String(topicInput.value || "").trim() : "Course Concepts";
-                    const qType = typeSelect ? String(typeSelect.value || "mcq") : "mcq";
-                    const qCount = countSelect ? Number(countSelect.value || 5) : 5;
-                    const dept = deptSelect ? String(deptSelect.value || "ALL") : "ALL";
+                    const topic = topicInput instanceof HTMLInputElement ? String(topicInput.value || "").trim() : "Course Concepts";
+                    const qType = typeSelect instanceof HTMLSelectElement ? String(typeSelect.value || "mcq") : "mcq";
+                    const qCount = countSelect instanceof HTMLSelectElement ? Number(countSelect.value || 5) : 5;
+                    const dept = deptSelect instanceof HTMLSelectElement ? String(deptSelect.value || "ALL") : "ALL";
 
-                    if (quizBtn) quizBtn.disabled = true;
+                    if (quizBtn instanceof HTMLButtonElement) quizBtn.disabled = true;
                     quizScoreContainer.innerHTML = "";
                     quizFooterActions.innerHTML = "";
                     if (quizQuestionsList) {
@@ -1407,19 +1414,17 @@
                     const quizPrompt = `Generate an interactive university exam quiz of exactly ${qCount} questions on the topic "${topic}" (Department: ${dept}). ${formatInstruction} Do NOT reveal answers inside the question text. Return ONLY a valid JSON array with no markdown fences and no extra commentary.`;
 
                     try {
-                        const response = await fetch(`${ML_API_BASE}/ask-ai`, {
+                        const response = await fetch(`${MAIN_API_BASE}/api/ai/ask`, {
                             method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({
-                                question: quizPrompt,
-                                department: dept,
-                                top_k: 4
-                            })
+                            headers: getAuthHeaders({ "Content-Type": "application/json" }),
+                            body: JSON.stringify({ question: quizPrompt, departmentCode: dept })
                         });
 
-                        if (!response.ok) throw new Error("Quiz generation request failed");
-                        const data = await response.json();
-                        let rawAnswer = String(data.answer || "")
+                        const payload = await response.json();
+                        if (!response.ok || !payload.success || !payload.data || !payload.data.answer) {
+                            throw new Error(payload.message || `Quiz generation request failed (${response.status}).`);
+                        }
+                        let rawAnswer = String(payload.data.answer || "")
                             .replace(/```json/gi, "")
                             .replace(/```/g, "")
                             .trim();
@@ -1446,7 +1451,7 @@
                     } catch (err) {
                         quizQuestionsList.innerHTML = `<div class="quiz-q-card"><h4>Could not generate quiz (${escapeAiHtml(err.message)}). Please click Generate Quiz again.</h4></div>`;
                     } finally {
-                        if (quizBtn) quizBtn.disabled = false;
+                        if (quizBtn instanceof HTMLButtonElement) quizBtn.disabled = false;
                     }
                 });
             }
