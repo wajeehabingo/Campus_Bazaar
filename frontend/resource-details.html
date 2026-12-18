@@ -1068,6 +1068,18 @@
                 });
             });
 
+            function extractDescriptionField(description, label) {
+                const lines = String(description || '').split(/\r?\n/);
+                const prefix = `${label}:`.toLowerCase();
+                for (const line of lines) {
+                    const trimmed = line.trim();
+                    if (trimmed.toLowerCase().startsWith(prefix)) {
+                        return trimmed.slice(prefix.length).trim();
+                    }
+                }
+                return '';
+            }
+
             function applyResourceData(item) {
                 if (!item) return;
 
@@ -1088,24 +1100,30 @@
                 const uploaderAvatarEl = document.getElementById('uploaderAvatar');
 
                 const ext = String(item.fileType || item.format || 'pdf').toUpperCase();
-                const rawDepartment = String(item.department || 'APC').trim().toUpperCase();
+                const rawDepartment = String(item.departmentCode || item.department || 'APC').trim().toUpperCase();
                 const deptCode = ['AC', 'ACP'].includes(rawDepartment) ? 'APC' : rawDepartment;
-                const sizeKb = Number(item.sizeKb || item.fileSizeKb || 420);
+                const sizeKb = item.sizeKb || item.fileSizeKb || (item.fileSize ? Math.max(1, Math.ceil(Number(item.fileSize) / 1024)) : 0);
+                const resolvedCategory = item.category || extractDescriptionField(item.description, 'Category') || 'Notes';
+                const resolvedDownloads = Number(item.downloadCount ?? item.downloads ?? 0);
+                const rawDate = item.uploadedDate || item.uploadDate;
+                const formattedDate = rawDate
+                    ? (Number.isNaN(Date.parse(rawDate)) ? String(rawDate) : new Date(rawDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }))
+                    : '';
 
                 if (titleEl) titleEl.textContent = item.title || 'Untitled Resource';
-                if (courseEl) courseEl.textContent = `Course: ${item.courseCode || 'N/A'}`;
+                if (courseEl) courseEl.textContent = `Course: ${item.courseCode || item.course || 'N/A'}`;
                 if (deptEl) deptEl.textContent = deptLabels[deptCode] || deptCode;
-                if (catEl) catEl.textContent = item.category || 'PDFs';
+                if (catEl) catEl.textContent = resolvedCategory;
                 if (typeTagEl) typeTagEl.textContent = ext;
                 if (previewIconEl) previewIconEl.textContent = ext;
                 if (previewSummaryEl && item.description) previewSummaryEl.textContent = item.description;
                 if (descEl && item.description) descEl.textContent = item.description;
                 if (formatEl) formatEl.textContent = `${ext} Document (.${ext.toLowerCase()})`;
-                if (sizeEl) sizeEl.textContent = `${sizeKb} KB`;
-                if (downloadsEl) downloadsEl.textContent = `${Number(item.downloads ?? 0)} times`;
-                if (dateEl && item.uploadedDate) dateEl.textContent = item.uploadedDate;
+                if (sizeEl) sizeEl.textContent = sizeKb > 0 ? `${sizeKb} KB (< 1 MB)` : '< 1 MB';
+                if (downloadsEl) downloadsEl.textContent = `${resolvedDownloads} ${resolvedDownloads === 1 ? 'time' : 'times'}`;
+                if (dateEl && formattedDate) dateEl.textContent = formattedDate;
                 if (uploaderNameEl && item.uploaderName) uploaderNameEl.textContent = item.uploaderName;
-                if (uploaderDeptEl && item.uploaderRole) uploaderDeptEl.textContent = item.uploaderRole;
+                if (uploaderDeptEl) uploaderDeptEl.textContent = item.uploaderRole || `Contributor \u2022 ${deptCode}`;
                 if (uploaderAvatarEl && item.uploaderAvatar) uploaderAvatarEl['src'] = item.uploaderAvatar;
             }
 
@@ -1299,6 +1317,54 @@
                     if (notesEl) notesEl['value'] = '';
                     reportModal.classList.remove('open');
                     alert('Thank you. Your report has been submitted to the Campus Bazaar moderation team.');
+                });
+            }
+
+            const downloadMainBtn = document.getElementById('downloadMainBtn');
+            if (downloadMainBtn) {
+                downloadMainBtn.addEventListener('click', async function () {
+                    if (!resourceId) {
+                        alert('No resource selected to download.');
+                        return;
+                    }
+
+                    downloadMainBtn.disabled = true;
+                    const originalText = downloadMainBtn.textContent;
+                    downloadMainBtn.textContent = 'Downloading...';
+                    try {
+                        const token = localStorage.getItem('cb_token');
+                        const headers = token ? { Authorization: `Bearer ${token}` } : {};
+                        const response = await fetch(`${baseUrl}/api/resources/${encodeURIComponent(resourceId)}/download`, { headers });
+                        if (!response.ok) {
+                            const errMessage = await extractErrorMessage(response);
+                            throw new Error(errMessage || `Download failed (${response.status})`);
+                        }
+
+                        const blob = await response.blob();
+                        const disposition = response.headers.get('content-disposition') || '';
+                        const match = disposition.match(/filename\*?=(?:UTF-8'')?"?([^";]+)"?/i);
+                        const titleText = document.getElementById('resTitle')?.textContent?.trim() || `resource-${resourceId}`;
+                        const ext = (document.getElementById('resTypeTag')?.textContent?.trim() || 'pdf').toLowerCase();
+                        const fallbackName = titleText.toLowerCase().endsWith(`.${ext}`) ? titleText : `${titleText}.${ext}`;
+                        const fileName = match && match[1] ? decodeURIComponent(match[1]) : fallbackName;
+
+                        const objectUrl = URL.createObjectURL(blob);
+                        const link = document.createElement('a');
+                        link.href = objectUrl;
+                        link.download = fileName;
+                        document.body.appendChild(link);
+                        link.click();
+                        link.remove();
+                        window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+
+                        await fetchResourceById();
+                    } catch (err) {
+                        console.error('Download failed:', err);
+                        alert(err.message || 'Could not download this resource.');
+                    } finally {
+                        downloadMainBtn.disabled = false;
+                        downloadMainBtn.textContent = originalText;
+                    }
                 });
             }
 

@@ -5824,7 +5824,7 @@
 
 
 
-                    const headers = token ? { Authorization: `****** } : {};
+                    const headers = token ? { Authorization: `Bearer ${token}` } : {};
 
 
 
@@ -6134,11 +6134,11 @@
 
 
 
-                        ? `Reg No: ${regNo} &bull; ${deptCode} (${deptFull})`
+                        ? `Reg No: ${regNo} \u2022 ${deptCode} (${deptFull})`
 
 
 
-                        : `Department: ${deptCode} — ${deptFull}`;
+                        : `Department: ${deptCode} \u2014 ${deptFull}`;
 
 
 

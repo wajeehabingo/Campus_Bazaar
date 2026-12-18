@@ -3038,10 +3038,11 @@
                     const deptCode = normDept(item.department || item.departmentCode || "DS");
 
 
-                    const sizeText = item.sizeKb ? `${item.sizeKb} KB` : "< 1 MB";
+                    const sizeKb = item.sizeKb || (item.fileSize ? Math.max(1, Math.ceil(Number(item.fileSize) / 1024)) : 0);
+                    const sizeText = sizeKb ? `${sizeKb} KB` : "< 1 MB";
 
-
-                    const dateLabel = item.uploadedLabel || "Recently";
+                    const rawDate = item.uploadedAt || item.uploadDate;
+                    const dateLabel = item.uploadedLabel || (rawDate && !Number.isNaN(Date.parse(rawDate)) ? new Date(rawDate).toLocaleDateString() : "Recently");
 
 
                     const avatarSrc = item.avatar || "assets/male.jpg";
@@ -3326,10 +3327,10 @@
                 }
 
 
-                const timeA = new Date(a.uploadedAt ?? a.UploadedAt ?? a.createdAt ?? 0).getTime();
+                const timeA = new Date(a.uploadedAt ?? a.UploadedAt ?? a.uploadDate ?? a.createdAt ?? 0).getTime();
 
 
-                const timeB = new Date(b.uploadedAt ?? b.UploadedAt ?? b.createdAt ?? 0).getTime();
+                const timeB = new Date(b.uploadedAt ?? b.UploadedAt ?? b.uploadDate ?? b.createdAt ?? 0).getTime();
 
 
                 return sortBy === "oldest" ? timeA - timeB : timeB - timeA;
@@ -3426,9 +3427,9 @@
 
 
                     allResources = items;
-
-
+                    window.allResources = allResources;
                     applyLocalFilterAndSort(allResources);
+                    window.dispatchEvent(new CustomEvent("cb:resources-loaded"));
 
 
                 } catch (err) {
@@ -3436,6 +3437,7 @@
 
                     console.error("Resource search failed:", err);
                     allResources = [];
+                    window.allResources = allResources;
                     applyLocalFilterAndSort(allResources);
                     if (resultCount) resultCount.textContent = "Unable to load resources. Please try again.";
 
@@ -4545,23 +4547,12 @@
 
 
     function esc(text) {
-
-
-        var s = String(text || "");
-
-
-        s = s.split("&").join("&");
-
-
-        s = s.split("<").join("<");
-
-
-        s = s.split(">").join(">");
-
-
-        return s;
-
-
+        return String(text || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
     }
 
 
@@ -5226,6 +5217,8 @@
 
 
 
+
+    window.addEventListener("cb:resources-loaded", runNow);
 
     if (document.readyState === "loading") {
 

@@ -55,7 +55,7 @@ namespace Campus_Bazaar_v1.Data
                 entity.ToTable("Courses");
                 entity.HasKey(c => c.CourseId);
                 entity.Property(c => c.CourseCode).HasMaxLength(20).IsRequired();
-                entity.Property(c => c.CourseName).HasMaxLength(100).IsRequired();
+                entity.Property(c => c.CourseName).HasMaxLength(150).IsRequired();
 
                 entity.HasIndex(c => c.CourseCode).IsUnique();
 
@@ -92,7 +92,7 @@ namespace Campus_Bazaar_v1.Data
                 entity.Property(r => r.FileType).HasMaxLength(20).IsRequired();
                 entity.Property(r => r.FileSize).IsRequired();
                 entity.Property(r => r.FileHash).HasMaxLength(64);
-                entity.Property(r => r.Status).HasColumnName("Status").HasMaxLength(20).IsRequired();
+                entity.Property(r => r.Status).HasColumnName("Status").HasMaxLength(30).IsRequired();
                 entity.Property(r => r.CreatedAt).HasColumnName("CreatedAt").IsRequired();
 
                 entity.HasIndex(r => r.CourseId);

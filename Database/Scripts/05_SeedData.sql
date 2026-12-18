@@ -21,28 +21,11 @@ IF NOT EXISTS (SELECT 1 FROM dbo.Departments WHERE DepartmentCode = N'APC')
     INSERT INTO dbo.Departments (DepartmentCode, DepartmentName) VALUES (N'APC', N'Applied Computing');
 GO
 
--- 2. Users (including DS, SE, BDA, APC, and Admin)
 -- 2. Users (DS class list + sample APC, BDA, and Admin)
 DECLARE @DsDeptId INT = (SELECT DepartmentId FROM dbo.Departments WHERE DepartmentCode = N'DS');
 DECLARE @SeDeptId INT = (SELECT DepartmentId FROM dbo.Departments WHERE DepartmentCode = N'SE');
 DECLARE @BdaDeptId INT = (SELECT DepartmentId FROM dbo.Departments WHERE DepartmentCode = N'BDA');
 DECLARE @ApcDeptId INT = (SELECT DepartmentId FROM dbo.Departments WHERE DepartmentCode = N'APC');
-
-IF NOT EXISTS (SELECT 1 FROM dbo.Users WHERE RegistrationNumber = N'2025-DS-04')
-    INSERT INTO dbo.Users (FullName, RegistrationNumber, Email, PasswordHash, [Role], DepartmentId, AccountStatus)
-    VALUES (N'Wajeeha Tariq', N'2025-DS-04', N'wajeeha@uet.edu.pk', N'SEED_HASH_PLACEHOLDER_1', N'Student', @DsDeptId, N'Active');
-
-IF NOT EXISTS (SELECT 1 FROM dbo.Users WHERE RegistrationNumber = N'2025-DS-14')
-    INSERT INTO dbo.Users (FullName, RegistrationNumber, Email, PasswordHash, [Role], DepartmentId, AccountStatus)
-    VALUES (N'Momina Khan', N'2025-DS-14', N'momina@uet.edu.pk', N'SEED_HASH_PLACEHOLDER_2', N'Student', @DsDeptId, N'Active');
-
-IF NOT EXISTS (SELECT 1 FROM dbo.Users WHERE RegistrationNumber = N'2025-APC-01')
-    INSERT INTO dbo.Users (FullName, RegistrationNumber, Email, PasswordHash, [Role], DepartmentId, AccountStatus)
-    VALUES (N'Sample APC Student', N'2025-APC-01', N'apc.student@uet.edu.pk', N'SEED_HASH_APC_1', N'Student', @ApcDeptId, N'Active');
-
-IF NOT EXISTS (SELECT 1 FROM dbo.Users WHERE RegistrationNumber = N'2025-BDA-01')
-    INSERT INTO dbo.Users (FullName, RegistrationNumber, Email, PasswordHash, [Role], DepartmentId, AccountStatus)
-    VALUES (N'Sample BDA Student', N'2025-BDA-01', N'bda.student@uet.edu.pk', N'SEED_HASH_BDA_1', N'Student', @BdaDeptId, N'Active');
 
 -- Data Science (DS section A)
 IF NOT EXISTS (SELECT 1 FROM dbo.Users WHERE RegistrationNumber = N'2025-DS-1' OR Email = N'2025ds1@uet.edu.pk')
@@ -492,7 +475,6 @@ IF NOT EXISTS (SELECT 1 FROM dbo.Courses WHERE CourseCode = N'APC-101')
 GO
 
 -- 4. Published Resources (Valid FKs, Status = 'Published', relative StorageKey, FileSize <= 1048576)
-DECLARE @User1Id INT = (SELECT UserId FROM dbo.Users WHERE RegistrationNumber = N'2025-DS-04');
 DECLARE @User1Id INT = (SELECT UserId FROM dbo.Users WHERE RegistrationNumber = N'2025-DS-4');
 DECLARE @User2Id INT = (SELECT UserId FROM dbo.Users WHERE RegistrationNumber = N'2025-DS-14');
 DECLARE @UserApcId INT = (SELECT UserId FROM dbo.Users WHERE RegistrationNumber = N'2025-APC-01');

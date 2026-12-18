@@ -460,16 +460,6 @@ public class ChatController : ControllerBase
         }
 
         var flagged = !mod.IsAppropriate || mod.IsSpam;
-        if (flagged && mod.Confidence >= 0.85)
-        {
-            return UnprocessableEntity(new
-            {
-                success = false,
-                message = "This message was blocked by the moderation service.",
-                data = (object?)null,
-                errors = new[] { mod.FlagReason ?? "Please revise the message and try again." }
-            });
-        }
         var modStatus = flagged
             ? (mod.Confidence >= 0.85 ? "Blocked" : "Flagged")
             : "Clean";
@@ -478,6 +468,27 @@ public class ChatController : ControllerBase
                 ? (mod.IsSpam ? "Flagged as spam by moderation service." : "Flagged as inappropriate by moderation service.")
                 : mod.FlagReason)
             : null;
+
+        if (flagged && mod.Confidence >= 0.85)
+        {
+            await TryInsertModerationLogAsync(
+                conn,
+                messageId: null,
+                senderId.Value,
+                mod.ClassificationLabel,
+                mod.Confidence,
+                "MessageBlocked",
+                flagReason ?? "Blocked by moderation pipeline.",
+                cancellationToken);
+
+            return UnprocessableEntity(new
+            {
+                success = false,
+                message = "This message was blocked by the moderation service.",
+                data = (object?)null,
+                errors = new[] { mod.FlagReason ?? "Please revise the message and try again." }
+            });
+        }
 
         const string insertMsg = @"
             INSERT INTO dbo.Messages ([ConversationId], [SenderId], [Content], [IsFlagged], [FlagReason], [ModerationStatus])
@@ -542,7 +553,7 @@ public class ChatController : ControllerBase
 
     private static async Task TryInsertModerationLogAsync(
         SqlConnection conn,
-        int messageId,
+        int? messageId,
         int userId,
         string label,
         double confidence,
@@ -562,7 +573,7 @@ public class ChatController : ControllerBase
                 END;";
 
             await using var cmd = new SqlCommand(sql, conn);
-            cmd.Parameters.Add("@MessageId", SqlDbType.Int).Value = messageId;
+            cmd.Parameters.Add("@MessageId", SqlDbType.Int).Value = (object?)messageId ?? DBNull.Value;
             cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
             cmd.Parameters.Add("@Label", SqlDbType.NVarChar, 50).Value =
                 string.IsNullOrWhiteSpace(label) ? "Flagged" : label;

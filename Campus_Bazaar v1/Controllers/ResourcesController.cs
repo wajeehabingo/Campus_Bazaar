@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -222,17 +222,18 @@ namespace Campus_Bazaar_v1.Controllers
 
             await EnsureDiscoveryIndexAsync(cancellationToken);
 
+            var caller = GetCallerIdentity();
+            var (dbViews, dbDownloads) = await IncrementViewAndReadCountersAsync(id, caller.UserId, cancellationToken);
             var persistedCounts = LoadPersistedDownloadCounts();
             persistedCounts.TryGetValue(id, out var downloads);
 
             var existingDsa = _discoveryService.GetById(id);
-            var effectiveDownloads = existingDsa != null
-                ? Math.Max(existingDsa.DownloadCount, downloads)
-                : downloads;
+            var effectiveDownloads = Math.Max(
+                dbDownloads,
+                existingDsa != null ? Math.Max(existingDsa.DownloadCount, downloads) : downloads);
             var dsaItem = existingDsa ?? ToDsaResourceItem(resource, downloadCount: effectiveDownloads);
             dsaItem.DownloadCount = effectiveDownloads;
             _discoveryService.AddResource(dsaItem);
-            var caller = GetCallerIdentity();
             if (caller.UserId is > 0)
             {
                 _activityTracker.RecordViewForUser(caller.UserId.Value, dsaItem);
@@ -240,8 +241,8 @@ namespace Campus_Bazaar_v1.Controllers
             }
 
             var resolvedDepartmentCode = !string.IsNullOrWhiteSpace(resource.Course?.Department?.DepartmentCode)
-                ? resource.Course.Department.DepartmentCode.Trim()
-                : ExtractFieldFromDescription(resource.Description, "Department:");
+                ? DepartmentCodeHelper.NormalizeCode(resource.Course.Department.DepartmentCode)
+                : DepartmentCodeHelper.NormalizeCode(ExtractFieldFromDescription(resource.Description, "Department:"));
 
             var detail = new ResourceDetailDto
             {
@@ -257,7 +258,7 @@ namespace Campus_Bazaar_v1.Controllers
                 UploadedByUserId = resource.UploadedByUserId,
                 Status = resource.Status,
                 UploadDate = resource.CreatedAt,
-                ViewCount = 0,
+                ViewCount = dbViews,
                 DownloadCount = effectiveDownloads
             };
 
@@ -283,23 +284,24 @@ namespace Campus_Bazaar_v1.Controllers
                 ));
             }
 
-            var fullPath = ResolvePhysicalFilePath(resource.StorageKey);
+            var fullPath = ResolveExistingPhysicalFilePath(resource.StorageKey);
             if (string.IsNullOrWhiteSpace(fullPath) || !System.IO.File.Exists(fullPath))
             {
-                _logger.LogError("Stored file is missing for resource {ResourceId}.", id);
-                return StatusCode(StatusCodes.Status500InternalServerError, ApiResponse<object>.FailureResult(
-                    "The stored file for this resource is unavailable. Please contact support."
+                _logger.LogWarning("Stored file is missing for resource {ResourceId}.", id);
+                return NotFound(ApiResponse<object>.FailureResult(
+                    "The stored file for this resource is unavailable."
                 ));
             }
 
             await EnsureDiscoveryIndexAsync(cancellationToken);
 
             var caller = GetCallerIdentity();
-            await RecordDownloadActivityAsync(id, caller.UserId, cancellationToken);
+            var dbDownloadCount = await RecordDownloadActivityAsync(id, caller.UserId, cancellationToken);
 
             var persistedCount = IncrementPersistedDownloadCount(id);
+            var effectiveDownloads = Math.Max(dbDownloadCount, persistedCount);
             var dsaItem = _discoveryService.GetById(id) ?? ToDsaResourceItem(resource);
-            dsaItem.DownloadCount = persistedCount > 0 ? persistedCount : dsaItem.DownloadCount + 1;
+            dsaItem.DownloadCount = effectiveDownloads > 0 ? effectiveDownloads : dsaItem.DownloadCount + 1;
             _discoveryService.AddResource(dsaItem);
             if (caller.UserId is > 0)
             {
@@ -410,9 +412,9 @@ namespace Campus_Bazaar_v1.Controllers
                 ));
             }
 
-            var actualDepartmentCode = course.Department?.DepartmentCode?.Trim();
+            var actualDepartmentCode = DepartmentCodeHelper.NormalizeCode(course.Department?.DepartmentCode);
             if (!string.IsNullOrWhiteSpace(request.Department) &&
-                !string.Equals(request.Department.Trim(), actualDepartmentCode, StringComparison.OrdinalIgnoreCase))
+                !string.Equals(DepartmentCodeHelper.NormalizeCode(request.Department), actualDepartmentCode, StringComparison.OrdinalIgnoreCase))
             {
                 return BadRequest(ApiResponse<ResourceDetailDto>.FailureResult(
                     "Resource upload validation failed.",
@@ -486,7 +488,7 @@ namespace Campus_Bazaar_v1.Controllers
 
             var normalizedExt = rawExtension.ToLowerInvariant();
             var relativeStorageKey = $"uploads/resources/{Guid.NewGuid():N}{normalizedExt}";
-            var physicalFilePath = ResolvePhysicalFilePath(relativeStorageKey);
+            var physicalFilePath = ResolveWritePhysicalFilePath(relativeStorageKey);
 
             if (string.IsNullOrWhiteSpace(physicalFilePath))
             {
@@ -590,6 +592,75 @@ namespace Campus_Bazaar_v1.Controllers
             );
         }
 
+        [HttpPost("check-duplicate")]
+        [Authorize]
+        public async Task<IActionResult> CheckDuplicate(
+            [FromBody] DuplicateCheckRequestDto request,
+            CancellationToken cancellationToken = default)
+        {
+            if (request == null || (string.IsNullOrWhiteSpace(request.Text) && string.IsNullOrWhiteSpace(request.FileName)))
+            {
+                return BadRequest(ApiResponse<object>.FailureResult("Text or filename is required."));
+            }
+
+            try
+            {
+                var result = await _analyticsService.CheckDuplicateAsync(request, cancellationToken);
+                return Ok(result);
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogWarning(ex, "ML duplicate-check service is unavailable.");
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, ApiResponse<object>.FailureResult(
+                    "Semantic duplicate checking is temporarily unavailable."));
+            }
+        }
+
+        [HttpPost("analyze-upload")]
+        [Authorize]
+        [Consumes("multipart/form-data")]
+        [RequestSizeLimit(MaxFileSizeBytes)]
+        public async Task<IActionResult> AnalyzeUpload(
+            [FromForm] IFormFile? file,
+            [FromForm] string? title = "",
+            [FromForm] string? department = "",
+            [FromForm] string? category = "",
+            CancellationToken cancellationToken = default)
+        {
+            if (file == null || file.Length <= 0 || file.Length > MaxFileSizeBytes)
+            {
+                return BadRequest(ApiResponse<object>.FailureResult("A non-empty file under 1 MB is required."));
+            }
+
+            var ext = Path.GetExtension(file.FileName);
+            if (string.IsNullOrWhiteSpace(ext) || !AllowedExtensions.Contains(ext))
+            {
+                return BadRequest(ApiResponse<object>.FailureResult("Unsupported file type."));
+            }
+
+            byte[] fileBytes;
+            await using (var ms = new MemoryStream())
+            {
+                await file.CopyToAsync(ms, cancellationToken);
+                fileBytes = ms.ToArray();
+            }
+
+            var analysis = await _analyticsService.AnalyzeUploadAsync(
+                fileBytes,
+                Path.GetFileName(file.FileName),
+                title,
+                department,
+                category,
+                cancellationToken);
+            if (!analysis.HasValue)
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, ApiResponse<object>.FailureResult(
+                    "AI indexing service is temporarily unavailable."));
+            }
+
+            return Ok(analysis.Value);
+        }
+
         [HttpDelete("{id:int}")]
         public async Task<ActionResult<ApiResponse<object>>> DeleteResource(
             int id,
@@ -623,11 +694,12 @@ namespace Campus_Bazaar_v1.Controllers
                 ));
             }
 
-            var physicalPath = ResolvePhysicalFilePath(resource.StorageKey);
+            var physicalPath = ResolveExistingPhysicalFilePath(resource.StorageKey);
 
             await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
             try
             {
+                await DeleteDependentResourceRowsAsync(id, cancellationToken);
                 _context.Resources.Remove(resource);
                 await _context.SaveChangesAsync(cancellationToken);
                 await transaction.CommitAsync(cancellationToken);
@@ -689,10 +761,25 @@ namespace Campus_Bazaar_v1.Controllers
 
             if (!string.IsNullOrWhiteSpace(departmentCode))
             {
-                var deptUpper = departmentCode.Trim().ToUpperInvariant();
-                query = query.Where(r =>
-                    (r.Course != null && r.Course.Department != null && r.Course.Department.DepartmentCode.ToUpper() == deptUpper) ||
-                    (!string.IsNullOrEmpty(r.Description) && r.Description.ToUpper().Contains("DEPARTMENT: " + deptUpper)));
+                var deptNorm = DepartmentCodeHelper.NormalizeCode(departmentCode);
+                if (deptNorm == "APC")
+                {
+                    query = query.Where(r =>
+                        (r.Course != null && r.Course.Department != null &&
+                         (r.Course.Department.DepartmentCode.ToUpper() == "APC" ||
+                          r.Course.Department.DepartmentCode.ToUpper() == "AC" ||
+                          r.Course.Department.DepartmentCode.ToUpper() == "ACP")) ||
+                        (!string.IsNullOrEmpty(r.Description) &&
+                         (r.Description.ToUpper().Contains("DEPARTMENT: APC") ||
+                          r.Description.ToUpper().Contains("DEPARTMENT: AC") ||
+                          r.Description.ToUpper().Contains("DEPARTMENT: ACP"))));
+                }
+                else
+                {
+                    query = query.Where(r =>
+                        (r.Course != null && r.Course.Department != null && r.Course.Department.DepartmentCode.ToUpper() == deptNorm) ||
+                        (!string.IsNullOrEmpty(r.Description) && r.Description.ToUpper().Contains("DEPARTMENT: " + deptNorm)));
+                }
             }
 
             if (!string.IsNullOrWhiteSpace(fileType))
@@ -904,8 +991,75 @@ namespace Campus_Bazaar_v1.Controllers
             }
         }
 
-        private async Task RecordDownloadActivityAsync(int resourceId, int? userId, CancellationToken cancellationToken)
+        private async Task<(int ViewCount, int DownloadCount)> IncrementViewAndReadCountersAsync(
+            int resourceId,
+            int? userId,
+            CancellationToken cancellationToken)
         {
+            const string viewColsSql = "SELECT CASE WHEN COL_LENGTH(N'dbo.Resources', N'ViewCount') IS NOT NULL AND COL_LENGTH(N'dbo.Resources', N'DownloadCount') IS NOT NULL THEN 1 ELSE 0 END AS [Value];";
+            var hasCounters = await _context.Database.SqlQueryRaw<int>(viewColsSql).SingleAsync(cancellationToken) == 1;
+
+            var views = 0;
+            var downloads = 0;
+            if (hasCounters)
+            {
+                await _context.Database.ExecuteSqlInterpolatedAsync(
+                    $"UPDATE dbo.Resources SET ViewCount = ViewCount + 1 WHERE ResourceId = {resourceId};",
+                    cancellationToken);
+
+                var connection = _context.Database.GetDbConnection();
+                var shouldClose = connection.State != System.Data.ConnectionState.Open;
+                if (shouldClose) await connection.OpenAsync(cancellationToken);
+                try
+                {
+                    await using var cmd = connection.CreateCommand();
+                    cmd.CommandText = "SELECT CAST(ViewCount AS INT), CAST(DownloadCount AS INT) FROM dbo.Resources WHERE ResourceId = @ResourceId;";
+                    var param = cmd.CreateParameter();
+                    param.ParameterName = "@ResourceId";
+                    param.Value = resourceId;
+                    cmd.Parameters.Add(param);
+                    await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
+                    if (await reader.ReadAsync(cancellationToken))
+                    {
+                        views = reader.IsDBNull(0) ? 0 : reader.GetInt32(0);
+                        downloads = reader.IsDBNull(1) ? 0 : reader.GetInt32(1);
+                    }
+                }
+                finally
+                {
+                    if (shouldClose) await connection.CloseAsync();
+                }
+            }
+
+            const string schemaCheckSql = "SELECT CASE WHEN OBJECT_ID(N'dbo.ResourceActivities', N'U') IS NULL THEN 0 ELSE 1 END AS [Value];";
+            var activityTableExists = await _context.Database.SqlQueryRaw<int>(schemaCheckSql)
+                .SingleAsync(cancellationToken) == 1;
+            if (activityTableExists)
+            {
+                await _context.Database.ExecuteSqlInterpolatedAsync(
+                    $"INSERT INTO dbo.ResourceActivities (ResourceId, UserId, ActivityType) VALUES ({resourceId}, {userId}, N'View');",
+                    cancellationToken);
+            }
+
+            return (views, downloads);
+        }
+
+        private async Task<int> RecordDownloadActivityAsync(int resourceId, int? userId, CancellationToken cancellationToken)
+        {
+            const string downloadColSql = "SELECT CASE WHEN COL_LENGTH(N'dbo.Resources', N'DownloadCount') IS NOT NULL THEN 1 ELSE 0 END AS [Value];";
+            var hasDownloadCol = await _context.Database.SqlQueryRaw<int>(downloadColSql).SingleAsync(cancellationToken) == 1;
+
+            var dbDownloads = 0;
+            if (hasDownloadCol)
+            {
+                await _context.Database.ExecuteSqlInterpolatedAsync(
+                    $"UPDATE dbo.Resources SET DownloadCount = DownloadCount + 1 WHERE ResourceId = {resourceId};",
+                    cancellationToken);
+                dbDownloads = await _context.Database
+                    .SqlQueryRaw<int>("SELECT CAST(DownloadCount AS INT) AS [Value] FROM dbo.Resources WHERE ResourceId = {0};", resourceId)
+                    .SingleOrDefaultAsync(cancellationToken);
+            }
+
             const string schemaCheckSql = "SELECT CASE WHEN OBJECT_ID(N'dbo.ResourceActivities', N'U') IS NULL THEN 0 ELSE 1 END AS [Value];";
             var activityTableExists = await _context.Database.SqlQueryRaw<int>(schemaCheckSql)
                 .SingleAsync(cancellationToken) == 1;
@@ -913,12 +1067,27 @@ namespace Campus_Bazaar_v1.Controllers
             if (!activityTableExists)
             {
                 _logger.LogWarning("Resource download activity was not recorded because dbo.ResourceActivities is not installed.");
-                return;
+                return dbDownloads;
             }
 
             await _context.Database.ExecuteSqlInterpolatedAsync(
                 $"INSERT INTO dbo.ResourceActivities (ResourceId, UserId, ActivityType) VALUES ({resourceId}, {userId}, N'Download');",
                 cancellationToken);
+            return dbDownloads;
+        }
+
+        private async Task DeleteDependentResourceRowsAsync(int resourceId, CancellationToken cancellationToken)
+        {
+            const string cleanupSql = @"
+                IF OBJECT_ID(N'dbo.AdminAuditLogs', N'U') IS NOT NULL
+                    UPDATE dbo.AdminAuditLogs SET TargetResourceId = NULL WHERE TargetResourceId = {0};
+                IF OBJECT_ID(N'dbo.ResourceReports', N'U') IS NOT NULL
+                    DELETE FROM dbo.ResourceReports WHERE ResourceId = {0};
+                IF OBJECT_ID(N'dbo.ResourceActivities', N'U') IS NOT NULL
+                    DELETE FROM dbo.ResourceActivities WHERE ResourceId = {0};
+                IF OBJECT_ID(N'dbo.ResourceRatings', N'U') IS NOT NULL
+                    DELETE FROM dbo.ResourceRatings WHERE ResourceId = {0};";
+            await _context.Database.ExecuteSqlRawAsync(cleanupSql, new object[] { resourceId }, cancellationToken);
         }
 
         private (int? UserId, string? Role) GetCallerIdentity()
@@ -1062,33 +1231,64 @@ namespace Campus_Bazaar_v1.Controllers
             };
         }
 
-        private string? ResolvePhysicalFilePath(string? storageKey)
+        private string GetStorageRootPath()
         {
-            if (string.IsNullOrWhiteSpace(storageKey))
+            var configuredRoot = _configuration["Storage:RootPath"];
+            var relativeOrRoot = string.IsNullOrWhiteSpace(configuredRoot) ? Path.Combine("Storage", "Resources") : configuredRoot;
+            var fullRoot = Path.IsPathRooted(relativeOrRoot)
+                ? Path.GetFullPath(relativeOrRoot)
+                : Path.GetFullPath(Path.Combine(_environment.ContentRootPath, relativeOrRoot));
+            return EnsureTrailingSeparator(fullRoot);
+        }
+
+        private string? ResolveWritePhysicalFilePath(string? relativeStorageKey)
+        {
+            if (string.IsNullOrWhiteSpace(relativeStorageKey) || Path.IsPathRooted(relativeStorageKey))
             {
                 return null;
             }
 
-            if (Path.IsPathRooted(storageKey))
+            var normalized = relativeStorageKey.Replace('\\', '/').TrimStart('/');
+            if (normalized.Contains("..", StringComparison.Ordinal))
             {
-                var rootedFull = Path.GetFullPath(storageKey);
-                if (System.IO.File.Exists(rootedFull))
-                {
-                    return rootedFull;
-                }
+                return null;
+            }
+
+            var storageRoot = GetStorageRootPath();
+            var fullPath = Path.GetFullPath(Path.Combine(storageRoot, normalized));
+            return fullPath.StartsWith(storageRoot, StringComparison.OrdinalIgnoreCase) ? fullPath : null;
+        }
+
+        private string? ResolveExistingPhysicalFilePath(string? storageKey)
+        {
+            if (string.IsNullOrWhiteSpace(storageKey) || Path.IsPathRooted(storageKey))
+            {
+                return null;
             }
 
             var normalized = storageKey.Replace('\\', '/').TrimStart('/');
-
-            var candidatePaths = new List<string>
+            if (normalized.Contains("..", StringComparison.Ordinal))
             {
-                Path.GetFullPath(Path.Combine(_environment.ContentRootPath, normalized)),
-                Path.GetFullPath(Path.Combine(_environment.ContentRootPath, "Storage", "Resources", normalized))
-            };
+                return null;
+            }
 
-            if (normalized.StartsWith("Storage/Resources/", StringComparison.OrdinalIgnoreCase))
+            var storageRoot = GetStorageRootPath();
+            var legacyUploadsRoot = EnsureTrailingSeparator(
+                Path.GetFullPath(Path.Combine(_environment.ContentRootPath, "uploads", "resources")));
+            var contentRoot = EnsureTrailingSeparator(Path.GetFullPath(_environment.ContentRootPath));
+
+            var candidatePaths = new List<string>();
+            var primary = Path.GetFullPath(Path.Combine(storageRoot, normalized));
+            if (primary.StartsWith(storageRoot, StringComparison.OrdinalIgnoreCase))
             {
-                candidatePaths.Add(Path.GetFullPath(Path.Combine(_environment.ContentRootPath, normalized)));
+                candidatePaths.Add(primary);
+            }
+
+            var legacyCandidate = Path.GetFullPath(Path.Combine(contentRoot, normalized));
+            if (legacyCandidate.StartsWith(legacyUploadsRoot, StringComparison.OrdinalIgnoreCase) ||
+                legacyCandidate.StartsWith(storageRoot, StringComparison.OrdinalIgnoreCase))
+            {
+                candidatePaths.Add(legacyCandidate);
             }
 
             foreach (var candidate in candidatePaths.Distinct(StringComparer.OrdinalIgnoreCase))
@@ -1100,22 +1300,27 @@ namespace Campus_Bazaar_v1.Controllers
             }
 
             var fileName = Path.GetFileName(normalized);
-            if (!string.IsNullOrWhiteSpace(fileName))
+            if (!string.IsNullOrWhiteSpace(fileName) && Directory.Exists(storageRoot))
             {
-                var storageRoot = Path.Combine(_environment.ContentRootPath, "Storage", "Resources");
-                if (Directory.Exists(storageRoot))
+                var match = Directory.EnumerateFiles(storageRoot, fileName, SearchOption.AllDirectories)
+                    .FirstOrDefault();
+                if (!string.IsNullOrWhiteSpace(match))
                 {
-                    var match = Directory.EnumerateFiles(storageRoot, fileName, SearchOption.AllDirectories)
-                        .FirstOrDefault();
-                    if (!string.IsNullOrWhiteSpace(match))
+                    var matchFull = Path.GetFullPath(match);
+                    if (matchFull.StartsWith(storageRoot, StringComparison.OrdinalIgnoreCase))
                     {
-                        return match;
+                        return matchFull;
                     }
                 }
             }
 
-            return candidatePaths[0];
+            return null;
         }
+
+        private static string EnsureTrailingSeparator(string path) =>
+            path.EndsWith(Path.DirectorySeparatorChar) || path.EndsWith(Path.AltDirectorySeparatorChar)
+                ? path
+                : path + Path.DirectorySeparatorChar;
 
         private bool TryDeleteUploadedFile(string filePath)
         {

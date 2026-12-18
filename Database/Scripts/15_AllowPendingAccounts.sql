@@ -9,13 +9,21 @@ SET XACT_ABORT ON;
 BEGIN TRY
 	BEGIN TRANSACTION;
 
-	IF EXISTS (
-		SELECT 1
-		FROM sys.default_constraints
-		WHERE parent_object_id = OBJECT_ID(N'dbo.Users')
-		  AND name = N'DF_Users_AccountStatus'
-	)
-		ALTER TABLE dbo.Users DROP CONSTRAINT DF_Users_AccountStatus;
+	DECLARE @AccountStatusDefault sysname;
+	SELECT @AccountStatusDefault = dc.name
+	FROM sys.default_constraints AS dc
+	INNER JOIN sys.columns AS c
+		ON c.object_id = dc.parent_object_id
+		AND c.column_id = dc.parent_column_id
+	WHERE dc.parent_object_id = OBJECT_ID(N'dbo.Users')
+	  AND c.name = N'AccountStatus';
+
+	IF @AccountStatusDefault IS NOT NULL
+	BEGIN
+		DECLARE @DropDefaultSql nvarchar(300);
+		SET @DropDefaultSql = N'ALTER TABLE dbo.Users DROP CONSTRAINT ' + QUOTENAME(@AccountStatusDefault);
+		EXEC sys.sp_executesql @DropDefaultSql;
+	END;
 
 	ALTER TABLE dbo.Users
 	ADD CONSTRAINT DF_Users_AccountStatus DEFAULT (N'Pending') FOR AccountStatus;

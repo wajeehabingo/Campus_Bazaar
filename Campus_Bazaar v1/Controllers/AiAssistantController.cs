@@ -26,6 +26,54 @@ public class AiAssistantController : ControllerBase
         _logger = logger;
     }
 
+    [HttpGet("health")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Health(CancellationToken cancellationToken)
+    {
+        var baseUrl = _configuration["PythonAnalytics:BaseUrl"] ?? "http://localhost:8000";
+        var endpoint = new Uri(new Uri(baseUrl.EndsWith("/") ? baseUrl : baseUrl + "/"), "");
+
+        try
+        {
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            cts.CancelAfter(TimeSpan.FromSeconds(5));
+            var client = _httpClientFactory.CreateClient();
+            using var response = await client.GetAsync(endpoint, cts.Token);
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+                {
+                    success = false,
+                    status = "offline",
+                    indexed_chunks = 0
+                });
+            }
+
+            using var document = await JsonDocument.ParseAsync(
+                await response.Content.ReadAsStreamAsync(cancellationToken),
+                cancellationToken: cancellationToken);
+            var root = document.RootElement;
+            var indexedChunks = root.TryGetProperty("indexed_chunks", out var chunksElem) && chunksElem.TryGetInt32(out var count)
+                ? count
+                : 0;
+            return Ok(new
+            {
+                success = true,
+                status = "online",
+                indexed_chunks = indexedChunks
+            });
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException)
+        {
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+            {
+                success = false,
+                status = "offline",
+                indexed_chunks = 0
+            });
+        }
+    }
+
     [HttpPost("ask")]
     public async Task<IActionResult> Ask([FromBody] AiAskRequestDto request, CancellationToken cancellationToken)
     {
@@ -66,12 +114,21 @@ public class AiAssistantController : ControllerBase
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             cts.CancelAfter(TimeSpan.FromSeconds(25));
             var client = _httpClientFactory.CreateClient();
-            using var response = await client.PostAsJsonAsync(endpoint, new
+            using var httpRequest = new HttpRequestMessage(HttpMethod.Post, endpoint)
             {
-                question = courseContext,
-                department,
-                top_k = 4
-            }, cts.Token);
+                Content = JsonContent.Create(new
+                {
+                    question = courseContext,
+                    department,
+                    top_k = 4
+                })
+            };
+            var internalKey = _configuration["PythonAnalytics:InternalKey"];
+            if (!string.IsNullOrWhiteSpace(internalKey))
+            {
+                httpRequest.Headers.TryAddWithoutValidation("X-Internal-Api-Key", internalKey);
+            }
+            using var response = await client.SendAsync(httpRequest, cts.Token);
 
             if (!response.IsSuccessStatusCode)
             {

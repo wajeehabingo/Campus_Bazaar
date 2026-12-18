@@ -2224,11 +2224,28 @@
 
 
 
-                            <input type="text" id="courseCodeInput" class="form-control" placeholder="e.g. CS-201" pattern="[A-Za-z]{2,5}-?[0-9]{3,4}" title="Format like CS-201 or MATH204" required>
+                            <select id="courseCodeInput" class="form-control" required>
+                                <option value="">Select a course code</option>
+                                <option value="CSC102">CSC102 — Programming Fundamentals</option>
+                                <option value="CSC100">CSC100 — Application of Information and Communication Technologies (AICT)</option>
+                                <option value="CSC101">CSC101 — Discrete Mathematics</option>
+                                <option value="MA123">MA123 — Calculus I</option>
+                                <option value="PHY111">PHY111 — Applied Physics</option>
+                                <option value="CSC103">CSC103 — Object-Oriented Programming (OOP)</option>
+                                <option value="CSC104">CSC104 — Database Systems</option>
+                                <option value="CSC105">CSC105 — Digital Logic Design (DLD)</option>
+                                <option value="MA104">MA104 — Calculus II</option>
+                                <option value="HU-102">HU-102 — Functional English</option>
+                                <option value="CSC200">CSC200 — Data Structures and Algorithms (DSA)</option>
+                                <option value="MA234">MA234 — Linear Algebra</option>
+                                <option value="CSC203">CSC203 — Computer Networks</option>
+                                <option value="CSC204">CSC204 — Software Engineering</option>
+                                <option value="DS270">DS270 — Introduction to Data Science</option>
+                            </select>
 
 
 
-                            <span class="field-hint">Required for automatic course grouping (e.g. CS-201).</span>
+                            <span class="field-hint">Choose the course for this resource.</span>
 
 
 
@@ -2324,31 +2341,15 @@
 
 
 
-                            <label for="deptSelect">Target Department *</label>
+                            <label for="subjectNameInput">Subject Name</label>
 
 
 
-                            <select id="deptSelect" class="form-control" required>
+                            <input type="text" id="subjectNameInput" class="form-control" placeholder="Filled automatically from the course code" readonly>
 
 
 
-                                <option value="DS">DS — Data Science</option>
-
-
-
-                                <option value="SE">SE — Software Engineering</option>
-
-
-
-                                <option value="BDA">BDA — Business Data Analytics</option>
-
-
-
-                                <option value="APC">APC - Applied Computing</option>
-
-
-
-                            </select>
+                            <span class="field-hint">Automatically filled when you choose a course code.</span>
 
 
 
@@ -2987,7 +2988,7 @@
 
 
 
-                    // Handle Form Submission to POST /api/resources/upload
+                    // Legacy upload handler retained for reference; the authenticated handler below owns submission.
 
 
 
@@ -3003,7 +3004,7 @@
 
 
 
-                    if (uploadForm) {
+                    if (false && uploadForm) {
 
 
 
@@ -3057,10 +3058,6 @@
 
 
 
-                            const department = String(document.getElementById('deptSelect')['value'] || '').trim();
-
-
-
                             const keywords = String(document.getElementById('keywordsInput')['value'] || '').trim();
 
 
@@ -3090,10 +3087,6 @@
 
 
                             formData.append('title', title);
-
-
-
-                            formData.append('department', department);
 
 
 
@@ -3357,23 +3350,7 @@
 
 
 
-                        if (userData.department) {
-
-
-
-                            const deptSelect = document.getElementById('deptSelect');
-
-
-
-                            if (deptSelect) deptSelect['value'] = userData.department;
-
-
-
                         }
-
-
-
-                    }
 
 
 
@@ -4187,6 +4164,31 @@
 
 
             const submitBtn = document.getElementById("uploadSubmitBtn");
+            const courseSubjects = {
+                CSC102: "Programming Fundamentals",
+                CSC100: "Application of Information and Communication Technologies (AICT)",
+                CSC101: "Discrete Mathematics",
+                MA123: "Calculus I",
+                PHY111: "Applied Physics",
+                CSC103: "Object-Oriented Programming (OOP)",
+                CSC104: "Database Systems",
+                CSC105: "Digital Logic Design (DLD)",
+                MA104: "Calculus II",
+                "HU-102": "Functional English",
+                CSC200: "Data Structures and Algorithms (DSA)",
+                MA234: "Linear Algebra",
+                CSC203: "Computer Networks",
+                CSC204: "Software Engineering",
+                DS270: "Introduction to Data Science"
+            };
+            const courseCodeSelect = document.getElementById("courseCodeInput");
+            const subjectNameInput = document.getElementById("subjectNameInput");
+
+            if (courseCodeSelect && subjectNameInput) {
+                courseCodeSelect.addEventListener("change", function () {
+                    subjectNameInput["value"] = courseSubjects[courseCodeSelect["value"]] || "";
+                });
+            }
 
 
 
@@ -4246,10 +4248,6 @@
 
 
 
-                    const department = String(document.getElementById("deptSelect")['value'] || "").trim().toUpperCase();
-
-
-
                     const keywords = String(document.getElementById("keywordsInput")['value'] || "").trim();
 
 
@@ -4298,10 +4296,6 @@
 
 
                         mlFormData.append("title", title);
-
-
-
-                        mlFormData.append("department", department);
 
 
 
@@ -4392,10 +4386,6 @@
 
 
                     formData.append("category", category);
-
-
-
-                    formData.append("department", department);
 
 
 
@@ -4530,7 +4520,7 @@
 
 
 
-                            : department;
+                            : "course subject";
 
 
 
@@ -4636,27 +4626,7 @@
 
 
 
-                const userDept = userData.departmentCode || userData.department;
-
-
-
-                if (userDept) {
-
-
-
-                    const deptSelect = document.getElementById("deptSelect");
-
-
-
-                    if (deptSelect) deptSelect['value'] = userDept === "APC" ? "APC" : userDept;
-
-
-
                 }
-
-
-
-            }
 
 
 

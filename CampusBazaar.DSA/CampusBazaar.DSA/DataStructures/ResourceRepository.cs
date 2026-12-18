@@ -8,6 +8,7 @@ namespace CampusBazaar.DSA.DataStructures
     {
         // Internal dictionary for O(1) lookups by ID: Key = ResourceId, Value = ResourceItem
         private readonly Dictionary<int, ResourceItem> _storage;
+        private readonly object _syncLock = new();
 
         public ResourceRepository()
         {
@@ -19,44 +20,43 @@ namespace CampusBazaar.DSA.DataStructures
         {
             ArgumentNullException.ThrowIfNull(resource);
 
-            if (!_storage.ContainsKey(resource.Id))
+            lock (_syncLock)
             {
-                _storage.Add(resource.Id, resource);
-                Console.WriteLine($"[Success] Added: {resource.Title}");
-                return true;
-            }
+                if (!_storage.ContainsKey(resource.Id))
+                {
+                    _storage.Add(resource.Id, resource);
+                    return true;
+                }
 
-            Console.WriteLine($"[Error] Resource with ID {resource.Id} already exists!");
-            return false;
+                return false;
+            }
         }
 
         // O(1) Instant Lookup by ID
         public ResourceItem? GetResourceById(int id)
         {
-            if (_storage.TryGetValue(id, out ResourceItem? resource))
+            lock (_syncLock)
             {
-                return resource;
+                return _storage.TryGetValue(id, out ResourceItem? resource) ? resource : null;
             }
-
-            return null;
         }
 
         // O(1) Removal
         public bool RemoveResource(int id)
         {
-            if (_storage.ContainsKey(id))
+            lock (_syncLock)
             {
-                _storage.Remove(id);
-                return true;
+                return _storage.Remove(id);
             }
-
-            return false;
         }
 
         // Retrieve all resources for listing/displaying
         public List<ResourceItem> GetAllResources()
         {
-            return new List<ResourceItem>(_storage.Values);
+            lock (_syncLock)
+            {
+                return new List<ResourceItem>(_storage.Values);
+            }
         }
     }
 }

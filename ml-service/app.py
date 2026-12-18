@@ -1,9 +1,10 @@
 ﻿import logging
 import os
+import secrets
 import tempfile
 import sys
 from typing import Optional
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from groq import Groq
 from pydantic import BaseModel, Field
@@ -59,6 +60,14 @@ LLM_MODEL = "openai/gpt-oss-120b"
 def normalize_dept_code(code: str) -> str:
     clean = code.strip().upper()
     return "APC" if clean in {"AC", "ACP", "APC"} else clean
+
+
+def verify_internal_key(x_internal_api_key: Optional[str] = Header(default=None)):
+    expected_key = os.getenv("ML_INTERNAL_KEY", "").strip()
+    if not expected_key:
+        return
+    if not x_internal_api_key or not secrets.compare_digest(x_internal_api_key.strip(), expected_key):
+        raise HTTPException(status_code=401, detail="Invalid or missing ML service API key.")
 
 
 def generate_general_llm_answer(user_question: str, dept_filter: Optional[str]) -> dict:
@@ -133,7 +142,7 @@ def health_check():
     }
 
 
-@app.post("/predict-tags-text")
+@app.post("/predict-tags-text", dependencies=[Depends(verify_internal_key)])
 def predict_tags_from_text(payload: TextTagRequest):
     combined_text = f"{payload.title} {payload.description}".strip()
     if not combined_text:
@@ -141,12 +150,15 @@ def predict_tags_from_text(payload: TextTagRequest):
     res = predict_tags(combined_text)
     res["department"] = normalize_dept_code(res["department"])
     res["departments"] = [normalize_dept_code(d) for d in res["departments"]]
-    if "APC" in res.get("department_scores", {}):
-        res["department_scores"]["APC"] = res["department_scores"].pop("APC")
+    scores = dict(res.get("department_scores", {}))
+    for alias in ("AC", "ACP"):
+        if alias in scores:
+            scores["APC"] = max(scores.get("APC", 0.0), scores.pop(alias))
+    res["department_scores"] = scores
     return res
 
 
-@app.post("/check-duplicate")
+@app.post("/check-duplicate", dependencies=[Depends(verify_internal_key)])
 def check_semantic_duplicate(payload: DuplicateCheckRequest):
     query_text = (payload.text or payload.filename or "").strip()
     if not query_text:
@@ -174,14 +186,14 @@ def check_semantic_duplicate(payload: DuplicateCheckRequest):
     }
 
 
-@app.post("/analyze-upload")
+@app.post("/analyze-upload", dependencies=[Depends(verify_internal_key)])
 async def analyze_and_index_upload(
     file: UploadFile = File(...),
     title: Optional[str] = Form(""),
     department: Optional[str] = Form(""),
     category: Optional[str] = Form(""),
 ):
-    ext = os.path.splitext(file.filename)[1].lower()
+    ext = os.path.splitext(file.filename or "")[1].lower()
     if ext not in ALLOWED_EXTENSIONS:
         raise HTTPException(
             status_code=400,
@@ -211,12 +223,14 @@ async def analyze_and_index_upload(
         pred_depts = [normalize_dept_code(d) for d in predictions["departments"]]
         dept_scores = dict(predictions["department_scores"])
 
-        if department.strip():
-            final_depts = [normalize_dept_code(d) for d in department.split(",") if d.strip()]
+        dept_value = (department or "").strip()
+        if dept_value:
+            final_depts = [normalize_dept_code(d) for d in dept_value.split(",") if d.strip()]
         else:
             final_depts = pred_depts
 
-        final_cat = category.strip() if category.strip() else predictions["category"]
+        cat_value = (category or "").strip()
+        final_cat = cat_value if cat_value else predictions["category"]
 
         chunks = chunk_text(extracted_text, chunk_size=500, overlap=100)
         chunks_added = add_document_chunks(
@@ -249,8 +263,8 @@ class ModerationRequest(BaseModel):
     text: str = Field(min_length=1, max_length=5000)
 
 
-@app.post("/moderate")
-@app.post("/api/moderate")
+@app.post("/moderate", dependencies=[Depends(verify_internal_key)])
+@app.post("/api/moderate", dependencies=[Depends(verify_internal_key)])
 def moderate_text(payload: ModerationRequest):
     clean_text = (payload.text or "").strip()
     if not clean_text:
@@ -279,8 +293,8 @@ def moderate_text(payload: ModerationRequest):
         "classificationLabel": label,
     }
 
-@app.post("/ask-ai")
-@app.post("/ask")
+@app.post("/ask-ai", dependencies=[Depends(verify_internal_key)])
+@app.post("/ask", dependencies=[Depends(verify_internal_key)])
 def ask_ai_assistant(payload: AskRequest):
     question = payload.question.strip()
     if not question:
@@ -293,7 +307,11 @@ def ask_ai_assistant(payload: AskRequest):
     )
 
     try:
-        matches = search_similar_chunks(query=question, top_k=payload.top_k or 4)
+        matches = search_similar_chunks(
+            query=question,
+            top_k=payload.top_k or 4,
+            department_filter=dept_filter,
+        )
         has_strong_doc_match = len(matches) > 0 and matches[0].get("score", 0.0) >= HYBRID_SIMILARITY_THRESHOLD
 
         if has_strong_doc_match:

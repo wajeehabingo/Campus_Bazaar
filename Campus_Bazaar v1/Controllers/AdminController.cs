@@ -471,16 +471,30 @@ public class AdminController : ControllerBase
         }
         statusValue = string.Equals(statusValue, "Dismissed", StringComparison.OrdinalIgnoreCase) ? "Dismissed" : "Resolved";
 
+        var adminUserId = GetAuthenticatedUserId();
+        var resolutionNotes = string.IsNullOrWhiteSpace(request.AdminNotes)
+            ? null
+            : request.AdminNotes.Trim();
+        if (resolutionNotes?.Length > 500)
+        {
+            resolutionNotes = resolutionNotes[..500];
+        }
+
         await using var transaction = await conn.BeginTransactionAsync(cancellationToken);
         try
         {
             const string updSql = @"
                 UPDATE dbo.ResourceReports
-                SET Status = @Status
+                SET Status = @Status,
+                    ReviewedByAdminId = @ReviewedByAdminId,
+                    ResolutionNotes = @ResolutionNotes,
+                    ResolvedAt = SYSUTCDATETIME()
                 WHERE ReportId = @ReportId;";
             await using (var uCmd = new SqlCommand(updSql, conn, (SqlTransaction)transaction))
             {
                 uCmd.Parameters.Add("@Status", SqlDbType.NVarChar, 30).Value = statusValue;
+                uCmd.Parameters.Add("@ReviewedByAdminId", SqlDbType.Int).Value = (object?)adminUserId ?? DBNull.Value;
+                uCmd.Parameters.Add("@ResolutionNotes", SqlDbType.NVarChar, 500).Value = (object?)resolutionNotes ?? DBNull.Value;
                 uCmd.Parameters.Add("@ReportId", SqlDbType.Int).Value = id;
                 await uCmd.ExecuteNonQueryAsync(cancellationToken);
             }

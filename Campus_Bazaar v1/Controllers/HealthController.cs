@@ -9,10 +9,17 @@ namespace Campus_Bazaar_v1.Controllers
     public class HealthController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
+        private readonly IWebHostEnvironment _environment;
+        private readonly ILogger<HealthController> _logger;
 
-        public HealthController(ApplicationDbContext context)
+        public HealthController(
+            ApplicationDbContext context,
+            IWebHostEnvironment environment,
+            ILogger<HealthController> logger)
         {
             _context = context;
+            _environment = environment;
+            _logger = logger;
         }
 
         [HttpGet]
@@ -37,7 +44,9 @@ namespace Campus_Bazaar_v1.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(503, ApiResponse<object>.FailureResult("Database connectivity error.", new List<string> { ex.Message }));
+                _logger.LogError(ex, "Database health check failed.");
+                var errors = _environment.IsDevelopment() ? new List<string> { ex.Message } : null;
+                return StatusCode(503, ApiResponse<object>.FailureResult("Database connectivity error.", errors));
             }
         }
     }

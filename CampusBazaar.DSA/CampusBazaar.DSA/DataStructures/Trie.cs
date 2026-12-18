@@ -12,6 +12,7 @@ namespace CampusBazaar.DSA.DataStructures
 
     public class Trie
     {
+        private readonly object _syncLock = new();
         private TrieNode _root;
 
         public Trie()
@@ -25,30 +26,33 @@ namespace CampusBazaar.DSA.DataStructures
             if (string.IsNullOrWhiteSpace(word))
                 return;
 
-            _root ??= new TrieNode();
-            string normalized = word.ToLowerInvariant().Trim();
-            TrieNode current = _root;
-
-            foreach (char ch in normalized)
+            lock (_syncLock)
             {
-                current.Children ??= new Dictionary<char, TrieNode>();
-                current.ResourceIds ??= new List<int>();
+                _root ??= new TrieNode();
+                string normalized = word.ToLowerInvariant().Trim();
+                TrieNode current = _root;
 
-                if (!current.Children.ContainsKey(ch))
+                foreach (char ch in normalized)
                 {
-                    current.Children[ch] = new TrieNode();
+                    current.Children ??= new Dictionary<char, TrieNode>();
+                    current.ResourceIds ??= new List<int>();
+
+                    if (!current.Children.ContainsKey(ch))
+                    {
+                        current.Children[ch] = new TrieNode();
+                    }
+
+                    current = current.Children[ch];
+                    current.ResourceIds ??= new List<int>();
+
+                    if (!current.ResourceIds.Contains(resourceId))
+                    {
+                        current.ResourceIds.Add(resourceId);
+                    }
                 }
 
-                current = current.Children[ch];
-                current.ResourceIds ??= new List<int>();
-
-                if (!current.ResourceIds.Contains(resourceId))
-                {
-                    current.ResourceIds.Add(resourceId);
-                }
+                current.IsEndOfWord = true;
             }
-
-            current.IsEndOfWord = true;
         }
 
         // Splits a title/phrase into searchable words and inserts each one
@@ -76,10 +80,13 @@ namespace CampusBazaar.DSA.DataStructures
         // Removes a resource ID across all Trie nodes and prunes dead branches
         public void RemoveResourceId(int resourceId)
         {
-            if (_root == null)
-                return;
+            lock (_syncLock)
+            {
+                if (_root == null)
+                    return;
 
-            RemoveResourceIdRecursive(_root, resourceId);
+                RemoveResourceIdRecursive(_root, resourceId);
+            }
         }
 
         private static bool RemoveResourceIdRecursive(TrieNode node, int resourceId)
@@ -110,23 +117,29 @@ namespace CampusBazaar.DSA.DataStructures
         // Returns matching resource IDs for a given prefix
         public List<int> SearchPrefix(string prefix)
         {
-            if (string.IsNullOrWhiteSpace(prefix) || _root == null)
+            if (string.IsNullOrWhiteSpace(prefix))
                 return new List<int>();
 
-            string normalized = prefix.ToLowerInvariant().Trim();
-            TrieNode current = _root;
-
-            foreach (char ch in normalized)
+            lock (_syncLock)
             {
-                if (current.Children == null || !current.Children.TryGetValue(ch, out TrieNode? nextNode) || nextNode == null)
+                if (_root == null)
                     return new List<int>();
 
-                current = nextNode;
-            }
+                string normalized = prefix.ToLowerInvariant().Trim();
+                TrieNode current = _root;
 
-            return current.ResourceIds != null
-                ? new List<int>(current.ResourceIds)
-                : new List<int>();
+                foreach (char ch in normalized)
+                {
+                    if (current.Children == null || !current.Children.TryGetValue(ch, out TrieNode? nextNode) || nextNode == null)
+                        return new List<int>();
+
+                    current = nextNode;
+                }
+
+                return current.ResourceIds != null
+                    ? new List<int>(current.ResourceIds)
+                    : new List<int>();
+            }
         }
     }
 }

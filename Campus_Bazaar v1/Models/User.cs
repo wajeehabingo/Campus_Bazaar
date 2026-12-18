@@ -11,12 +11,12 @@ namespace Campus_Bazaar_v1.Models
         public int UserId { get; set; }
 
         [Required]
-        [MaxLength(100)]
+        [MaxLength(150)]
         [Column("FullName")]
         public string FullName { get; set; } = string.Empty;
 
         [Required]
-        [MaxLength(20)]
+        [MaxLength(50)]
         [Column("RegistrationNumber")]
         public string RegistrationNumber { get; set; } = string.Empty;
 
@@ -26,11 +26,12 @@ namespace Campus_Bazaar_v1.Models
         public string Email { get; set; } = string.Empty;
 
         [Required]
+        [MaxLength(255)]
         [Column("PasswordHash")]
         public string PasswordHash { get; set; } = string.Empty;
 
         [Required]
-        [MaxLength(20)]
+        [MaxLength(30)]
         [Column("Role")]
         public string Role { get; set; } = "Student";
 
@@ -41,7 +42,7 @@ namespace Campus_Bazaar_v1.Models
         public Department? Department { get; set; }
 
         [Required]
-        [MaxLength(20)]
+        [MaxLength(30)]
         [Column("AccountStatus")]
         public string AccountStatus { get; set; } = "Active";
 

@@ -58,10 +58,10 @@ const API = {
     },
 
     chat(message, history) {
-        return this.request("/api/chat", {
+        return this.request("/api/ai/ask", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ message, history })
+            body: JSON.stringify({ question: message })
         });
     },
 

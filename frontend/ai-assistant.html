@@ -1009,7 +1009,8 @@
                         ? String(src.department).replace(/\bAC\b/g, "APC")
                         : "";
                     const dept = cleanDept ? ` (${cleanDept})` : "";
-                    const score = typeof src.score === "number" ? ` · ${Math.round(src.score * 100)}% match` : "";
+                    const rawScore = typeof src.score === "number" ? src.score : src.relevance_score;
+                    const score = typeof rawScore === "number" ? ` · ${Math.round(rawScore * 100)}% match` : "";
                     return `${fname}${dept}${score}`;
                 });
             }

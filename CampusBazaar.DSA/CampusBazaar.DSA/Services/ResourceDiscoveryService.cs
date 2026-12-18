@@ -10,6 +10,7 @@ namespace CampusBazaar.DSA.Services
     {
         private readonly ResourceRepository _repository;
         private readonly Trie _titleTrie;
+        private readonly object _syncLock = new();
 
         public ResourceDiscoveryService(ResourceRepository repository, Trie titleTrie)
         {
@@ -22,23 +23,32 @@ namespace CampusBazaar.DSA.Services
         {
             ArgumentNullException.ThrowIfNull(item);
 
-            if (_repository.AddResource(item))
+            lock (_syncLock)
             {
-                _titleTrie.IndexTitle(item.Title, item.Id);
+                if (_repository.AddResource(item))
+                {
+                    _titleTrie.IndexTitle(item.Title, item.Id);
+                }
             }
         }
 
         // Removes from O(1) hash repository and prunes from Trie
         public bool RemoveResource(int id)
         {
-            _titleTrie.RemoveResourceId(id);
-            return _repository.RemoveResource(id);
+            lock (_syncLock)
+            {
+                _titleTrie.RemoveResourceId(id);
+                return _repository.RemoveResource(id);
+            }
         }
 
         // O(1) lookup by ID
         public ResourceItem? GetById(int id)
         {
-            return _repository.GetResourceById(id);
+            lock (_syncLock)
+            {
+                return _repository.GetResourceById(id);
+            }
         }
 
         // Prefix search via Trie + O(1) fetch from Repository
@@ -50,13 +60,16 @@ namespace CampusBazaar.DSA.Services
                 return matches;
             }
 
-            List<int> matchedIds = _titleTrie.SearchPrefix(prefix);
-            foreach (int id in matchedIds)
+            lock (_syncLock)
             {
-                ResourceItem? item = _repository.GetResourceById(id);
-                if (item != null)
+                List<int> matchedIds = _titleTrie.SearchPrefix(prefix);
+                foreach (int id in matchedIds)
                 {
-                    matches.Add(item);
+                    ResourceItem? item = _repository.GetResourceById(id);
+                    if (item != null)
+                    {
+                        matches.Add(item);
+                    }
                 }
             }
 

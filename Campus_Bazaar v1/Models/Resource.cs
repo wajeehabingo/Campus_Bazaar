@@ -38,7 +38,7 @@ namespace Campus_Bazaar_v1.Models
         public User? Uploader { get; set; }
 
         [Required]
-        [MaxLength(20)]
+        [MaxLength(30)]
         public string Status { get; set; } = "Published";
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

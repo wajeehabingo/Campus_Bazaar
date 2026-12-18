@@ -36,11 +36,17 @@ public class DuplicateCheckRequestDto
 
 public class DuplicateCheckResultDto
 {
-    [JsonPropertyName("isDuplicate")]
+    [JsonPropertyName("is_duplicate")]
     public bool IsDuplicate { get; set; }
 
-    [JsonPropertyName("similarityScore")]
+    [JsonPropertyName("similarity_score")]
     public double SimilarityScore { get; set; }
+
+    [JsonPropertyName("matched_filename")]
+    public string? MatchedFilename { get; set; }
+
+    [JsonPropertyName("matched_department")]
+    public string? MatchedDepartment { get; set; }
 
     [JsonPropertyName("reason")]
     public string? Reason { get; set; }
@@ -84,11 +90,24 @@ public class PythonAnalyticsService
 {
     private readonly HttpClient _httpClient;
     private readonly ILogger<PythonAnalyticsService> _logger;
+    private readonly string? _internalApiKey;
 
-    public PythonAnalyticsService(HttpClient httpClient, ILogger<PythonAnalyticsService> logger)
+    public PythonAnalyticsService(
+        HttpClient httpClient,
+        ILogger<PythonAnalyticsService> logger,
+        IConfiguration? configuration = null)
     {
         _httpClient = httpClient;
         _logger = logger;
+        _internalApiKey = configuration?["PythonAnalytics:InternalKey"];
+    }
+
+    private void ApplyInternalKeyHeader(HttpRequestMessage message)
+    {
+        if (!string.IsNullOrWhiteSpace(_internalApiKey))
+        {
+            message.Headers.TryAddWithoutValidation("X-Internal-Api-Key", _internalApiKey);
+        }
     }
 
     public async Task<DuplicateCheckResultDto> CheckDuplicateAsync(
@@ -104,10 +123,12 @@ public class PythonAnalyticsService
 
         try
         {
-            using var response = await _httpClient.PostAsJsonAsync(
-                "check-duplicate",
-                request,
-                cancellationToken);
+            using var httpRequest = new HttpRequestMessage(HttpMethod.Post, "check-duplicate")
+            {
+                Content = JsonContent.Create(request)
+            };
+            ApplyInternalKeyHeader(httpRequest);
+            using var response = await _httpClient.SendAsync(httpRequest, cancellationToken);
 
             if (!response.IsSuccessStatusCode)
             {
@@ -139,10 +160,12 @@ public class PythonAnalyticsService
     {
         try
         {
-            using var response = await _httpClient.PostAsJsonAsync(
-                "moderate",
-                new ModerationRequestDto { Text = text },
-                cancellationToken);
+            using var httpRequest = new HttpRequestMessage(HttpMethod.Post, "moderate")
+            {
+                Content = JsonContent.Create(new ModerationRequestDto { Text = text })
+            };
+            ApplyInternalKeyHeader(httpRequest);
+            using var response = await _httpClient.SendAsync(httpRequest, cancellationToken);
 
             if (!response.IsSuccessStatusCode)
             {
@@ -207,6 +230,47 @@ public class PythonAnalyticsService
                 FlagReason = "Python moderation service offline.",
                 ServiceAvailable = false
             };
+        }
+    }
+
+    public async Task<JsonElement?> AnalyzeUploadAsync(
+        byte[] fileBytes,
+        string fileName,
+        string? title,
+        string? department,
+        string? category,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            using var content = new MultipartFormDataContent();
+            var fileContent = new ByteArrayContent(fileBytes);
+            content.Add(fileContent, "file", string.IsNullOrWhiteSpace(fileName) ? "document.pdf" : fileName);
+            content.Add(new StringContent(title ?? string.Empty), "title");
+            content.Add(new StringContent(department ?? string.Empty), "department");
+            content.Add(new StringContent(category ?? string.Empty), "category");
+
+            using var httpRequest = new HttpRequestMessage(HttpMethod.Post, "analyze-upload")
+            {
+                Content = content
+            };
+            ApplyInternalKeyHeader(httpRequest);
+            using var response = await _httpClient.SendAsync(httpRequest, cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("Python analyze-upload returned HTTP {StatusCode}.", (int)response.StatusCode);
+                return null;
+            }
+
+            using var doc = await JsonDocument.ParseAsync(
+                await response.Content.ReadAsStreamAsync(cancellationToken),
+                cancellationToken: cancellationToken);
+            return doc.RootElement.Clone();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException || (ex is TaskCanceledException && !cancellationToken.IsCancellationRequested))
+        {
+            _logger.LogWarning(ex, "Python analyze-upload service is unavailable.");
+            return null;
         }
     }
 }

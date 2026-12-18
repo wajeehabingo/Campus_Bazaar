@@ -79,6 +79,7 @@ def generate_rag_answer(user_question, department_filter=None, top_k=4):
                 "filename": chunk["filename"],
                 "department": chunk["department"],
                 "category": chunk["category"],
+                "score": chunk["score"],
                 "relevance_score": chunk["score"],
             })
 

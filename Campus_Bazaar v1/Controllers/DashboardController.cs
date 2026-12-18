@@ -41,8 +41,12 @@ public class DashboardController : ControllerBase
         await using var conn = new SqlConnection(_connectionString);
         await conn.OpenAsync();
 
-        // Active mentors count
-        const string mentorsSql = "SELECT COUNT(1) FROM dbo.Mentors WHERE IsActive = 1;";
+        // Active mentors count (guard optional Mentors table)
+        const string mentorsSql = @"
+            IF OBJECT_ID(N'dbo.Mentors', N'U') IS NOT NULL
+                SELECT COUNT(1) FROM dbo.Mentors WHERE IsActive = 1;
+            ELSE
+                SELECT 0;";
         await using (var mentorCmd = new SqlCommand(mentorsSql, conn))
         {
             summary.ActiveMentorsCount = Convert.ToInt32(await mentorCmd.ExecuteScalarAsync() ?? 0);
@@ -67,13 +71,34 @@ public class DashboardController : ControllerBase
             summary.DepartmentResourcesCount = Convert.ToInt32(await deptCmd.ExecuteScalarAsync() ?? 0);
         }
 
-        const string statsSql = @"
+        var hasActivityColumns = false;
+        const string activityColsSql = @"
+            SELECT CASE
+                WHEN COL_LENGTH(N'dbo.Resources', N'ViewCount') IS NOT NULL
+                 AND COL_LENGTH(N'dbo.Resources', N'DownloadCount') IS NOT NULL
+                THEN 1 ELSE 0 END;";
+        await using (var colsCmd = new SqlCommand(activityColsSql, conn))
+        {
+            hasActivityColumns = Convert.ToInt32(await colsCmd.ExecuteScalarAsync() ?? 0) == 1;
+        }
+
+        var statsSql = hasActivityColumns
+            ? @"
             SELECT
                 COUNT(1) AS TotalUploads,
                 SUM(CASE WHEN r.Status = N'Published' THEN 1 ELSE 0 END) AS PublishedUploads,
                 SUM(CASE WHEN r.Status = N'Flagged' THEN 1 ELSE 0 END) AS FlaggedUploads,
                 ISNULL(SUM(CAST(r.ViewCount AS BIGINT)), 0) AS TotalViews,
                 ISNULL(SUM(CAST(r.DownloadCount AS BIGINT)), 0) AS TotalDownloads
+            FROM dbo.Resources r
+            WHERE r.UploadedByUserId = @UserId;"
+            : @"
+            SELECT
+                COUNT(1) AS TotalUploads,
+                SUM(CASE WHEN r.Status = N'Published' THEN 1 ELSE 0 END) AS PublishedUploads,
+                SUM(CASE WHEN r.Status = N'Flagged' THEN 1 ELSE 0 END) AS FlaggedUploads,
+                CAST(0 AS BIGINT) AS TotalViews,
+                CAST(0 AS BIGINT) AS TotalDownloads
             FROM dbo.Resources r
             WHERE r.UploadedByUserId = @UserId;";
 
@@ -91,19 +116,9 @@ public class DashboardController : ControllerBase
             }
         }
 
-        const string activityDownloadsSql = @"
-            SELECT COUNT(1)
-            FROM dbo.ResourceActivities
-            WHERE UserId = @UserId AND ActivityType = N'Download';";
-        await using (var actCmd = new SqlCommand(activityDownloadsSql, conn))
-        {
-            actCmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
-            var activityDownloads = Convert.ToInt64(await actCmd.ExecuteScalarAsync() ?? 0L);
-            summary.DownloadsCount = Math.Max(summary.DownloadsCount, activityDownloads);
-        }
-
         // Recent resources list
-        const string recentSql = @"
+        var recentSql = hasActivityColumns
+            ? @"
             SELECT TOP 5
                 r.ResourceId,
                 r.Title,
@@ -114,6 +129,23 @@ public class DashboardController : ControllerBase
                 d.DepartmentCode,
                 r.ViewCount,
                 r.DownloadCount,
+                r.CreatedAt
+            FROM dbo.Resources r
+            INNER JOIN dbo.Courses c ON r.CourseId = c.CourseId
+            INNER JOIN dbo.Departments d ON c.DepartmentId = d.DepartmentId
+            WHERE r.UploadedByUserId = @UserId
+            ORDER BY r.CreatedAt DESC;"
+            : @"
+            SELECT TOP 5
+                r.ResourceId,
+                r.Title,
+                r.FileType,
+                r.FileSize,
+                r.Status,
+                c.CourseCode,
+                d.DepartmentCode,
+                CAST(0 AS BIGINT) AS ViewCount,
+                CAST(0 AS BIGINT) AS DownloadCount,
                 r.CreatedAt
             FROM dbo.Resources r
             INNER JOIN dbo.Courses c ON r.CourseId = c.CourseId
@@ -148,7 +180,10 @@ public class DashboardController : ControllerBase
 
     private int? TryGetAuthenticatedUserId()
     {
-        var raw = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("userId");
+        var raw = User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue("nameid")
+            ?? User.FindFirstValue("sub")
+            ?? User.FindFirstValue("userId");
         return int.TryParse(raw, out var parsed) ? parsed : null;
     }
 }

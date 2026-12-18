@@ -11,3 +11,5 @@ numpy
 scikit-learn
 joblib
 groq
+python-socketio
+aiohttp
