@@ -1,4 +1,4 @@
-﻿using Campus_Bazaar_v1.Services;
+using Campus_Bazaar_v1.Services;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Campus_Bazaar_v1.DTOs;
@@ -112,7 +112,7 @@ public class AiAssistantController : ControllerBase
         try
         {
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            cts.CancelAfter(TimeSpan.FromSeconds(25));
+            cts.CancelAfter(TimeSpan.FromSeconds(60));
             var client = _httpClientFactory.CreateClient();
             using var httpRequest = new HttpRequestMessage(HttpMethod.Post, endpoint)
             {
@@ -174,7 +174,7 @@ public class AiAssistantController : ControllerBase
                 {
                     answer = answerElement.GetString(),
                     provider,
-                    usedFallback = false,
+                    usedFallback = provider.Contains("General LLM", StringComparison.OrdinalIgnoreCase),
                     disclaimer = "Verify specific exam or policy details against official department notices.",
                     sources = root.TryGetProperty("sources", out var sourcesElement)
                         ? sourcesElement.Clone()

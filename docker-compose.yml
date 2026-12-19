@@ -1,0 +1,86 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: campus-bazaar-db
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD:?Set SA_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:1433:1433"
+    volumes:
+      - campus_bazaar_sql_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/bin/bash -c '</dev/tcp/127.0.0.1/1433'"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    restart: unless-stopped
+
+  ml-service:
+    build:
+      context: .
+      dockerfile: deploy/ml.Dockerfile
+    container_name: campus-bazaar-ml
+    environment:
+      GROQ_API_KEY: ${GROQ_API_KEY:?Set GROQ_API_KEY in .env}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
+      ML_INTERNAL_KEY: ${ML_INTERNAL_KEY:?Set ML_INTERNAL_KEY in .env}
+      ML_ALLOWED_ORIGINS: ${ML_ALLOWED_ORIGINS:-http://localhost}
+    volumes:
+      - ./ml-service/data:/app/data
+      - campus_bazaar_hf_cache:/app/.cache/huggingface
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: deploy/backend.Dockerfile
+    container_name: campus-bazaar-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      Security__EnableHttpsRedirection: ${ENABLE_HTTPS_REDIRECTION:-false}
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=CampusBazaarDb;User Id=sa;Password=${SA_PASSWORD};Encrypt=True;TrustServerCertificate=True;MultipleActiveResultSets=true;Connection Timeout=30"
+      Jwt__Key: ${JWT_KEY:?Set JWT_KEY in .env}
+      Jwt__Issuer: CampusBazaarApi
+      Jwt__Audience: CampusBazaarClient
+      Jwt__ExpiryMinutes: ${JWT_EXPIRY_MINUTES:-1440}
+      PythonAnalytics__BaseUrl: http://ml-service:8000
+      PythonAnalytics__InternalKey: ${ML_INTERNAL_KEY}
+      Storage__RootPath: /app/Storage/Resources
+      Cors__AllowedOrigins__0: ${PUBLIC_ORIGIN:-http://localhost}
+    volumes:
+      - ./runtime/storage:/app/Storage/Resources
+    depends_on:
+      db:
+        condition: service_healthy
+      ml-service:
+        condition: service_healthy
+    expose:
+      - "8080"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: deploy/frontend.Dockerfile
+    container_name: campus-bazaar-web
+    ports:
+      - "80:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  campus_bazaar_sql_data:
+  campus_bazaar_hf_cache:

@@ -1800,6 +1800,7 @@
 
 </style>
 <link rel="stylesheet" href="css/polish.css">
+<link rel="stylesheet" href="css/resource-intelligence.css">
 
 
 </head>
@@ -1949,7 +1950,7 @@
                 <div class="search-input-wrap">
 
 
-                    <input type="text" id="searchInput" placeholder="Search by keyword, title, or course code (e.g. CS-201)...">
+                    <input type="text" id="searchInput" placeholder="Search by keyword, title, or subject code (e.g. CSC200)...">
 
 
                 </div>
@@ -1981,6 +1982,10 @@
 
 
 
+
+                <select id="courseFilter" class="filter-select" aria-label="Filter by Subject">
+                    <option value="all">All Subjects</option>
+                </select>
 
                 <select id="typeFilter" class="filter-select" aria-label="Filter by File Type">
 
@@ -2050,6 +2055,34 @@
 
 
 
+
+            <section class="resource-insights" aria-labelledby="resourceInsightsTitle">
+                <div class="insights-heading">
+                    <div>
+                        <span class="insights-eyebrow">DATA SNAPSHOT</span>
+                        <h2 id="resourceInsightsTitle">Resource Intelligence</h2>
+                        <p>Understand which subjects have the strongest resource coverage.</p>
+                    </div>
+                    <span class="insights-method">Descriptive analytics · Live catalogue</span>
+                </div>
+                <div class="insights-kpis" id="resourceInsightKpis" aria-live="polite">
+                    <article class="insight-kpi"><span>Total resources</span><strong>—</strong></article>
+                    <article class="insight-kpi"><span>Subjects covered</span><strong>—</strong></article>
+                    <article class="insight-kpi"><span>Coverage gaps</span><strong>—</strong></article>
+                </div>
+                <div class="insights-panels">
+                    <article class="insight-panel">
+                        <div class="insight-panel-title"><h3>Resources by subject</h3><span>Frequency distribution</span></div>
+                        <div id="subjectCoverageChart" class="subject-coverage-chart"><p class="insights-empty">Loading subject statistics…</p></div>
+                    </article>
+                    <article class="insight-panel">
+                        <div class="insight-panel-title"><h3>Most downloaded</h3><span>Top-K using a Min-Heap</span></div>
+                        <div id="popularResourcesList" class="popular-resources-list"><p class="insights-empty">Loading popularity ranking…</p></div>
+                    </article>
+                </div>
+                <p id="resourceInsightNarrative" class="insights-narrative">Loading live resource coverage…</p>
+                <p class="insights-explainer"><strong>How to explain this:</strong> subject coverage is a frequency distribution; coverage gaps identify catalogued subjects with zero shared resources. The popularity panel uses a size-K min-heap to retain the most-downloaded resources in O(n log K) time and O(K) extra space.</p>
+            </section>
 
             <!-- CATEGORY FILTER TABS & GRID/LIST TOGGLE -->
 
@@ -2156,6 +2189,7 @@
 
 
 
+    <script src="js/deployment-config.js"></script>
     <script src="js/config.js"></script>
 
 
@@ -2168,688 +2202,7 @@
     <script>
 
 
-                (function () {
-
-
-        let allResources = [];
-
-
-                    let selectedCategory = 'all';
-
-
-                    let debounceTimer = null;
-
-
-
-
-
-                    // Mobile navigation toggle
-
-
-                    const menuToggle = document.getElementById("menuToggle");
-
-
-                    const navLinks = document.getElementById("navLinks");
-
-
-
-
-
-                    if (menuToggle && navLinks) {
-
-
-                        menuToggle.addEventListener("click", function () {
-
-
-                            navLinks.classList.toggle("active");
-
-
-                            const isOpen = navLinks.classList.contains("active");
-
-
-                            menuToggle.setAttribute("aria-expanded", String(isOpen));
-
-
-                            menuToggle.textContent = isOpen ? "Close" : "Menu";
-
-
-                        });
-
-
-                    }
-
-
-
-
-
-                    const searchInput = document.getElementById('searchInput');
-
-
-                    const deptFilter = document.getElementById('deptFilter');
-
-
-                    const typeFilter = document.getElementById('typeFilter');
-
-
-                    const sortFilter = document.getElementById('sortFilter');
-
-
-                    const searchBtn = document.getElementById('searchBtn');
-
-
-                    const resourcesGrid = document.getElementById('resourcesGrid');
-
-
-                    const resultCount = document.getElementById('resultCount');
-
-
-
-
-
-                    function escapeResHtml(text) {
-
-
-                        const div = document.createElement('div');
-
-
-                        div.textContent = String(text || '');
-
-
-                        return div.innerHTML;
-
-
-                    }
-
-
-
-
-
-                    function renderResourceCards(items) {
-
-
-                        if (!resourcesGrid) return;
-
-
-
-
-
-                        if (resultCount) {
-
-
-                            resultCount.textContent = `${items.length} Resource${items.length === 1 ? '' : 's'}`;
-
-
-                        }
-
-
-
-
-
-                        if (!items || items.length === 0) {
-
-
-                            resourcesGrid.innerHTML = `
-
-
-                                <div class="empty-state">
-
-
-                                    No matching resources found. Try clearing filters or searching another keyword.
-
-
-                                </div>
-
-
-                            `;
-
-
-                            return;
-
-
-                        }
-
-
-
-
-
-                        resourcesGrid.innerHTML = items.map(item => {
-
-
-                            const ext = String(item.fileType || 'pdf').toUpperCase();
-
-
-                            const sizeText = item.sizeKb ? `${item.sizeKb} KB` : '< 1 MB';
-
-
-                            const dateLabel = item.uploadedLabel || 'Recently';
-
-
-                            const avatarSrc = item.avatar || 'assets/male.jpg';
-
-
-
-
-
-                            return `
-
-
-                                <article class="resource-card">
-
-
-                                    <div class="card-body-wrap">
-
-
-                                        <div class="card-top">
-
-
-                                            <div class="resource-type-tag">${escapeResHtml(ext)}</div>
-
-
-                                            <div class="card-meta">
-
-
-                                                <div class="card-badges">
-
-
-                                                    <span class="badge-pill">${escapeResHtml(item.department)}</span>
-
-
-                                                    <span class="badge-pill">${escapeResHtml(item.courseCode)}</span>
-
-
-                                                    <span class="badge-pill badge-cat">${escapeResHtml(item.category)}</span>
-
-
-                                                </div>
-
-
-                                                <h3>${escapeResHtml(item.title)}</h3>
-
-
-                                                <p>Text-Based ${escapeResHtml(ext)} &bull; ${escapeResHtml(sizeText)}</p>
-
-
-                                            </div>
-
-
-                                        </div>
-
-
-                                        <p class="card-desc">${escapeResHtml(item.description)}</p>
-
-
-                                    </div>
-
-
-                                    <div class="card-bottom">
-
-
-                                        <div class="uploader-info">
-
-
-                                            <img src="${escapeResHtml(avatarSrc)}" alt="Uploader" class="uploader-avatar">
-
-
-                                            <span>Uploaded ${escapeResHtml(dateLabel)}</span>
-
-
-                                        </div>
-
-
-                                        <a href="resource-details.html?id=${encodeURIComponent((item.id ?? item.Id ?? item.resourceId ?? item.ResourceId ?? ""))}" class="btn-download">View Resource</a>
-
-
-                                    </div>
-
-
-                                </article>
-
-
-                            `;
-
-
-                        }).join('');
-
-
-                    }
-
-
-
-
-
-                    function applyLocalFilterAndSort(sourceList) {
-
-
-                        const query = searchInput ? String(searchInput['value'] || '').trim().toLowerCase() : '';
-
-
-                        const dept = deptFilter ? String(deptFilter['value'] || 'all') : 'all';
-
-
-                        const type = typeFilter ? String(typeFilter['value'] || 'all').toLowerCase() : 'all';
-
-
-                        const sortBy = sortFilter ? String(sortFilter['value'] || 'newest') : 'newest';
-
-
-
-
-
-                        const filtered = sourceList.filter(item => {
-
-
-                            const haystack = `${item.title} ${item.courseCode} ${item.keywords || ''} ${item.description}`.toLowerCase();
-
-
-                            const matchesQuery = !query || haystack.includes(query);
-
-
-                            const matchesDept = dept === 'all' || String(item.department).toUpperCase() === dept.toUpperCase();
-
-
-                            const matchesType = type === 'all' || String(item.fileType).toLowerCase() === type;
-
-
-                            const matchesCategory = selectedCategory === 'all' || String(item.category).toLowerCase() === selectedCategory.toLowerCase();
-
-
-
-
-
-                            return matchesQuery && matchesDept && matchesType && matchesCategory;
-
-
-                        });
-
-
-
-
-
-                        filtered.sort((a, b) => {
-
-
-                            if (sortBy === 'title') {
-
-
-                                return String(a.title).localeCompare(String(b.title));
-
-
-                            }
-
-
-                            const timeA = new Date(a.uploadedAt || 0).getTime();
-
-
-                            const timeB = new Date(b.uploadedAt || 0).getTime();
-
-
-                            return sortBy === 'oldest' ? timeA - timeB : timeB - timeA;
-
-
-                        });
-
-
-
-
-
-                        renderResourceCards(filtered);
-
-
-                    }
-
-
-
-
-
-                    async function executeSearch() {
-
-
-                        const query = searchInput ? String(searchInput['value'] || '').trim() : '';
-
-
-                        const dept = deptFilter ? String(deptFilter['value'] || 'all') : 'all';
-
-
-                        const type = typeFilter ? String(typeFilter['value'] || 'all') : 'all';
-
-
-                        const sortBy = sortFilter ? String(sortFilter['value'] || 'newest') : 'newest';
-
-
-
-
-
-                        const baseUrl = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.API_BASE_URL)
-
-
-                            ? APP_CONFIG.API_BASE_URL
-
-
-                            : 'https://localhost:7195';
-
-
-
-
-
-                        const params = new URLSearchParams();
-
-
-                        if (query) params.set('keyword', query);
-
-
-                        if (dept !== 'all') params.set('department', dept);
-
-
-                        if (type !== 'all') params.set('fileType', type);
-
-
-                        if (selectedCategory !== 'all') params.set('category', selectedCategory);
-
-
-                        params.set('sortBy', sortBy);
-
-
-
-
-
-                        try {
-
-
-                            const endpoint = params.toString()
-
-
-                                ? `${baseUrl}/api/resources/search?${params.toString()}`
-
-
-                                : `${baseUrl}/api/resources`;
-
-
-
-
-
-                            const response = await fetch(endpoint);
-
-
-                            if (!response.ok) throw new Error(`Server returned ${response.status}`);
-
-
-
-
-
-                            const data = await response.json();
-
-
-                            const rawItems = Array.isArray(data) ? data : (data.data || data.resources || data.items || []);
-
-
-        const items = rawItems.map(r => ({
-
-
-          ...r,
-
-
-          id: r.id ?? r.resourceId,
-
-
-          courseCode: r.courseCode ?? r.course ?? '',
-
-
-          department: r.departmentCode ?? r.department ?? '',
-
-
-          category: r.category ?? '',
-                    description: r.description ?? '',
-                    keywords: r.keywords ?? '',
-
-
-          fileType: r.fileType ?? 'pdf',
-
-
-          uploadedAt: r.uploadedAt ?? r.uploadDate ?? null,
-
-
-          uploadedLabel: r.uploadedLabel ?? (r.uploadDate ? new Date(r.uploadDate).toLocaleDateString() : 'Recently')
-
-
-        }));
-
-
-                            allResources = items;
-
-
-                            applyLocalFilterAndSort(allResources);
-
-
-                        } catch (err) {
-
-
-                            console.error('Resource search failed:', err);
-                                                        allResources = [];
-
-
-                            applyLocalFilterAndSort(allResources);
-
-
-                        }
-
-
-                    }
-
-
-
-
-
-                    // Debounced search input
-
-
-                    if (searchInput) {
-
-
-                        searchInput.addEventListener('input', function () {
-
-
-                            clearTimeout(debounceTimer);
-
-
-                            debounceTimer = setTimeout(executeSearch, 250);
-
-
-                        });
-
-
-                    }
-
-
-
-
-
-                    if (deptFilter) deptFilter.addEventListener('change', executeSearch);
-
-
-                    if (typeFilter) typeFilter.addEventListener('change', executeSearch);
-
-
-                    if (sortFilter) sortFilter.addEventListener('change', executeSearch);
-
-
-                    if (searchBtn) searchBtn.addEventListener('click', executeSearch);
-
-
-
-
-
-                    // Category chip tabs
-
-
-                    const catChips = document.querySelectorAll('.cat-chip');
-
-
-                    catChips.forEach(chip => {
-
-
-                        chip.addEventListener('click', function () {
-
-
-                            catChips.forEach(c => c.classList.remove('active'));
-
-
-                            chip.classList.add('active');
-
-
-                            selectedCategory = chip.getAttribute('data-category') || 'all';
-
-
-                            executeSearch();
-
-
-                        });
-
-
-                    });
-
-
-
-
-
-                    // Grid vs List view toggle
-
-
-                    const gridViewBtn = document.getElementById('gridViewBtn');
-
-
-                    const listViewBtn = document.getElementById('listViewBtn');
-
-
-
-
-
-                    if (gridViewBtn && listViewBtn && resourcesGrid) {
-
-
-                        gridViewBtn.addEventListener('click', function () {
-
-
-                            resourcesGrid.classList.remove('list-view');
-
-
-                            gridViewBtn.classList.add('active');
-
-
-                            listViewBtn.classList.remove('active');
-
-
-                        });
-
-
-
-
-
-                        listViewBtn.addEventListener('click', function () {
-
-
-                            resourcesGrid.classList.add('list-view');
-
-
-                            listViewBtn.classList.add('active');
-
-
-                            gridViewBtn.classList.remove('active');
-
-
-                        });
-
-
-                    }
-
-
-
-
-
-                    // Load active user profile state
-
-
-                    const userData = JSON.parse(localStorage.getItem("cb_user") || "null");
-
-
-
-
-
-                    const navName = document.getElementById('navName');
-
-
-                    const navAvatar = document.getElementById('navAvatar');
-
-
-
-
-
-                    if (userData) {
-
-
-                        if (navName) {
-
-
-                            navName.textContent = userData.name || userData.regNo || 'User';
-
-
-                        }
-
-
-                        if (navAvatar && userData.avatar) {
-
-
-                            navAvatar.setAttribute('src', userData.avatar);
-
-
-                        }
-
-
-                    }
-
-
-
-
-
-                    // Logout button handler
-
-
-                    const logoutBtn = document.getElementById('logoutBtn');
-
-
-                    if (logoutBtn) {
-
-
-                        logoutBtn.addEventListener('click', function () {
-
-
-                            localStorage.removeItem('currentUser');
-
-
-                            sessionStorage.removeItem('campus_bazaar_token');
-
-
-                            alert('You have logged out.');
-
-
-                            window.location.href = 'login.html';
-
-
-                        });
-
-
-                    }
-
-
-
-
-
-                    // Initial load
-
-
-                    executeSearch();
-
-
-                })();
+                ;
 
 
         (function () {
@@ -2943,6 +2296,7 @@
 
 
             const deptFilter = document.getElementById("deptFilter");
+            const courseFilter = document.getElementById("courseFilter");
 
 
             const typeFilter = document.getElementById("typeFilter");
@@ -3145,6 +2499,7 @@
 
 
             const dept = deptFilter instanceof HTMLSelectElement ? String(deptFilter.value || "all").trim() : "all";
+            const courseCode = courseFilter instanceof HTMLSelectElement ? String(courseFilter.value || "all").trim().toUpperCase() : "all";
 
 
             const type = typeFilter instanceof HTMLSelectElement ? String(typeFilter.value || "all").trim().toLowerCase() : "all";
@@ -3306,7 +2661,7 @@
 
 
 
-                return matchesQuery && matchesDept && matchesType && matchesCategory;
+                return matchesQuery && matchesDept && matchesCourse && matchesType && matchesCategory;
 
 
             });
@@ -3376,6 +2731,7 @@
 
 
                 if (dept !== "all") params.set("department", normDept(dept));
+                if (courseFilter && courseFilter.value !== "all") params.set("courseCode", courseFilter.value);
 
 
                 if (type !== "all") params.set("fileType", type);
@@ -3476,6 +2832,7 @@
 
 
             if (deptFilter) deptFilter.addEventListener("change", executeSearch);
+            if (courseFilter) courseFilter.addEventListener("change", executeSearch);
 
 
             if (typeFilter) typeFilter.addEventListener("change", executeSearch);
@@ -5255,6 +4612,143 @@
 
 </script>
 
+
+
+<script>
+(function () {
+    const apiBase = (typeof API_CONFIG !== "undefined" && API_CONFIG.MAIN_API_URL)
+        ? API_CONFIG.MAIN_API_URL
+        : ((typeof APP_CONFIG !== "undefined" && APP_CONFIG.API_BASE_URL) ? APP_CONFIG.API_BASE_URL : window.location.origin);
+    const courseSelect = document.getElementById("courseFilter");
+    let courseCatalog = [];
+    let analyticsResources = [];
+
+    function safeText(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[character]);
+    }
+
+    async function loadCourseCatalog() {
+        if (!courseSelect) return;
+        try {
+            const response = await fetch(`${apiBase}/api/courses`);
+            if (!response.ok) throw new Error(`Course catalog returned ${response.status}`);
+            const payload = await response.json();
+            const courses = Array.isArray(payload) ? payload : (payload.data || payload.courses || []);
+            if (!Array.isArray(courses)) return;
+            courseCatalog = courses.map(course => ({
+                code: String(course.courseCode ?? course.CourseCode ?? "").trim(),
+                name: String(course.courseName ?? course.CourseName ?? "").trim(),
+                department: String(course.departmentCode ?? course.DepartmentCode ?? "Other").trim().toUpperCase(),
+                departmentName: String(course.departmentName ?? course.DepartmentName ?? "").trim()
+            })).filter(course => course.code);
+
+            const selected = courseSelect.value;
+            courseSelect.replaceChildren(new Option("All Subjects", "all"));
+            const groups = new Map();
+            courseCatalog.forEach(course => {
+                if (!groups.has(course.department)) {
+                    const group = document.createElement("optgroup");
+                    group.label = `${course.department} — ${course.departmentName || course.department}`;
+                    groups.set(course.department, group);
+                    courseSelect.appendChild(group);
+                }
+                groups.get(course.department).appendChild(new Option(`${course.code} — ${course.name}`, course.code));
+            });
+            if ([...courseSelect.options].some(option => option.value === selected)) courseSelect.value = selected;
+            courseSelect.dispatchEvent(new Event("change", { bubbles: true }));
+        } catch (error) {
+            console.warn("Course filter could not load the database catalog:", error);
+        }
+    }
+
+    function renderInsights(resources) {
+        const kpiRoot = document.getElementById("resourceInsightKpis");
+        const chartRoot = document.getElementById("subjectCoverageChart");
+        if (!kpiRoot || !chartRoot) return;
+
+        const list = Array.isArray(resources) ? resources : [];
+        const counts = new Map();
+        list.forEach(item => {
+            const code = String(item.courseCode ?? item.CourseCode ?? "Unassigned").trim() || "Unassigned";
+            counts.set(code, (counts.get(code) || 0) + 1);
+        });
+        const knownCourses = courseCatalog.length ? courseCatalog : [...counts.keys()].map(code => ({ code, name: code }));
+        const covered = knownCourses.filter(course => (counts.get(course.code) || 0) > 0).length;
+        const gaps = knownCourses.length - covered;
+        const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 7);
+        const top = sorted[0];
+        const topShare = top && list.length ? Math.round((top[1] / list.length) * 100) : 0;
+
+        kpiRoot.innerHTML = `
+            <article class="insight-kpi"><span>Published resources</span><strong>${list.length}</strong></article>
+            <article class="insight-kpi"><span>Subjects with resources</span><strong>${covered} <small>/ ${knownCourses.length || 0}</small></strong></article>
+            <article class="insight-kpi"><span>Subjects with no resources</span><strong>${gaps}</strong></article>`;
+
+        if (!sorted.length) {
+            chartRoot.innerHTML = '<p class="insights-empty">No published resources are available for analysis yet.</p>';
+        } else {
+            chartRoot.innerHTML = sorted.map(([code, count]) => {
+                const course = knownCourses.find(item => item.code === code);
+                const name = course?.name || code;
+                const width = Math.max(3, Math.round((count / sorted[0][1]) * 100));
+                const share = list.length ? Math.round((count / list.length) * 100) : 0;
+                return `<div class="coverage-row">
+                    <div class="coverage-label"><strong>${safeText(code)}</strong><span>${safeText(name)}</span><b>${count} · ${share}%</b></div>
+                    <div class="coverage-track"><span style="width:${width}%"></span></div>
+                </div>`;
+            }).join("");
+        }
+
+        const insight = document.getElementById("resourceInsightNarrative");
+        if (insight) insight.textContent = top
+            ? `${top[0]} currently accounts for ${topShare}% of published resources. This is a descriptive snapshot, not a measure of academic quality.`
+            : "Upload resources to begin measuring subject coverage.";
+    }
+
+    async function renderTopDownloads() {
+        const root = document.getElementById("popularResourcesList");
+        if (!root) return;
+        try {
+            const response = await fetch(`${apiBase}/api/resources/dsa/top-downloads?k=5`);
+            if (!response.ok) throw new Error(`Popularity endpoint returned ${response.status}`);
+            const payload = await response.json();
+            const items = Array.isArray(payload) ? payload : (payload.data || []);
+            if (!items.length) {
+                root.innerHTML = '<p class="insights-empty">No download activity has been recorded yet.</p>';
+                return;
+            }
+            root.innerHTML = items.map((item, index) => {
+                const title = item.title ?? item.Title ?? "Untitled resource";
+                const code = item.courseCode ?? item.CourseCode ?? "";
+                const downloads = Number(item.downloadCount ?? item.DownloadCount ?? 0);
+                return `<div class="popular-row"><span class="popular-rank">${index + 1}</span><div><strong>${safeText(title)}</strong><small>${safeText(code)}</small></div><b>${downloads}</b></div>`;
+            }).join("");
+        } catch (error) {
+            root.innerHTML = '<p class="insights-empty">Popularity ranking is temporarily unavailable.</p>';
+            console.warn("Could not load top resources:", error);
+        }
+    }
+
+    async function loadAnalyticsResources() {
+        try {
+            const response = await fetch(`${apiBase}/api/resources`);
+            if (!response.ok) throw new Error(`Resource analytics returned ${response.status}`);
+            const payload = await response.json();
+            analyticsResources = Array.isArray(payload) ? payload : (payload.data || payload.resources || []);
+            renderInsights(analyticsResources);
+        } catch (error) {
+            console.warn("Resource coverage analytics could not load:", error);
+            renderInsights([]);
+        }
+    }
+
+    window.addEventListener("cb:resources-loaded", renderTopDownloads);
+    loadCourseCatalog().finally(loadAnalyticsResources);
+    renderTopDownloads();
+})();
+</script>
 
 </body>
 

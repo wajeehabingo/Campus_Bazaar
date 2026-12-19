@@ -4271,6 +4271,7 @@
 
 
 
+    <script src="js/deployment-config.js"></script>
     <script src="js/config.js"></script>
 
 
@@ -5172,22 +5173,6 @@
 
 
 
-            const ML_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.ML_API_URL)
-
-
-
-                ? API_CONFIG.ML_API_URL
-
-
-
-                : "http://127.0.0.1:8000";
-
-
-
-
-
-
-
             const MAIN_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.MAIN_API_URL)
 
 
@@ -5452,7 +5437,7 @@
 
 
 
-            // Diagnostic Health Check (ML FastAPI :8000 + C# Backend :5000)
+            // Diagnostic Health Check (StudyBot via backend health proxy + C# API)
 
 
 
@@ -5500,7 +5485,7 @@
 
 
 
-                    const mlRes = await fetch(`${ML_API_BASE}/`);
+                    const mlRes = await fetch(`${MAIN_API_BASE}/api/ai/health`);
 
 
 

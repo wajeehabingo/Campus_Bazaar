@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -9,6 +9,7 @@ using Campus_Bazaar_v1.DTOs;
 using Campus_Bazaar_v1.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -97,6 +98,19 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+// The production reverse proxy (Nginx) terminates HTTPS and forwards the original scheme.
+// The API is kept on the private Docker network, behind that proxy.
+if (!app.Environment.IsDevelopment())
+{
+    var forwardedHeaders = new ForwardedHeadersOptions
+    {
+        ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost
+    };
+    forwardedHeaders.KnownNetworks.Clear();
+    forwardedHeaders.KnownProxies.Clear();
+    app.UseForwardedHeaders(forwardedHeaders);
+}
+
 // Global Exception Handling Middleware
 app.UseExceptionHandler(errorApp =>
 {
@@ -127,7 +141,8 @@ app.UseExceptionHandler(errorApp =>
 if (!app.Environment.IsDevelopment())
 {
     app.UseHsts();
-    app.UseHttpsRedirection();
+    if (builder.Configuration.GetValue<bool>("Security:EnableHttpsRedirection", true))
+        app.UseHttpsRedirection();
 }
 
 app.UseStaticFiles();

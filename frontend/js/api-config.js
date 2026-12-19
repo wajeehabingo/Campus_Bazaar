@@ -1,6 +1,10 @@
+const apiConfiguredBaseUrl = String(window.CAMPUS_BAZAAR_API_URL || "").trim().replace(/\/$/, "");
+const apiLocalBaseUrl = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+  ? "http://localhost:5195"
+  : window.location.origin;
+
 const API_CONFIG = {
-  ML_API_URL: "http://127.0.0.1:8000",
-  MAIN_API_URL: "http://localhost:5195",
+  MAIN_API_URL: apiConfiguredBaseUrl || apiLocalBaseUrl,
   STUDENT_PORT: "5500",
   ADMIN_PORT: "5501",
   TOKEN_KEY: "cb_token",
@@ -17,7 +21,8 @@ const DEPARTMENTS = [
 ];
 
 function isAdminPortal() {
-  return window.location.port === API_CONFIG.ADMIN_PORT;
+  return window.location.port === API_CONFIG.ADMIN_PORT ||
+    /^\/admin(?:-|\/|$)/i.test(window.location.pathname);
 }
 
 function enforcePortalPort(expectedPortal) {

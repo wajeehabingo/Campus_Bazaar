@@ -1,4 +1,4 @@
-USE [CampusBazaarDb];
+cdUSE [CampusBazaarDb];
 GO
 
 IF OBJECT_ID(N'dbo.Departments', N'U') IS NULL

@@ -1121,9 +1121,9 @@
                 <div class="card-top">
                     <h2 id="rosterInviteHeading">Import Class Roster</h2>
                 </div>
-                <p>Upload a CSV with the columns Reg No, Names, and Program Code. Each student receives a unique, single-use code that expires in 30 days. Re-importing an unused roster entry rotates its code.</p>
+                <p>Upload a CSV or Excel (.xlsx) roster with the columns Reg No, Names, and Program Code. Each student receives a unique, single-use code that expires in 30 days. Re-importing an unused roster entry rotates its code.</p>
                 <div class="filters-row">
-                    <input type="file" id="rosterCsvInput" accept=".csv,text/csv" aria-label="Class roster CSV file">
+                    <input type="file" id="rosterCsvInput" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="Class roster CSV or Excel file">
                     <button type="button" class="btn-sm" id="importRosterBtn">Import roster and download codes</button>
                 </div>
                 <p id="rosterImportStatus" role="status" aria-live="polite"></p>
@@ -1391,7 +1391,7 @@
             rosterImportButton.addEventListener("click", async function () {
                 const file = rosterInput.files && rosterInput.files[0];
                 if (!file) {
-                    rosterImportStatus.textContent = "Choose the class roster CSV first.";
+                    rosterImportStatus.textContent = "Choose the class roster CSV or XLSX file first.";
                     return;
                 }
 
@@ -1401,7 +1401,7 @@
                 const token = localStorage.getItem("cb_admin_token");
                 if (token) headers.set("Authorization", `Bearer ${token}`);
                 rosterImportButton.disabled = true;
-                rosterImportStatus.textContent = "Validating roster and creating invitations...";
+                rosterImportStatus.textContent = "Validating roster and creating one-time invitations...";
 
                 try {
                     const response = await fetch(`${MAIN_API_BASE}/api/admin/student-invitations/import`, {

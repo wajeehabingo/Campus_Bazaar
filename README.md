@@ -89,13 +89,17 @@ dotnet run --project ".\Campus_Bazaar v1\Campus_Bazaar v1.csproj" -- --update-ad
 ```
 
 The command asks for the existing Admin ID/email, new ID/email, and new password, displays the configured database target, and requires the exact confirmation `UPDATE ADMIN CREDENTIALS`. The password is hidden during entry and stored only as an ASP.NET Identity hash. This does not create an account or modify other users. For class testing, apply `16_StudentInvitations.sql`,
-then use Admin > Student Directory > Import Class Roster to upload a UTF-8 CSV with `Reg No`, `Names`, and `Program Code` columns. The API validates registration/program consistency, stores each unique invitation code as an ASP.NET Identity hash, and returns each code only once in the downloaded CSV; codes expire after 30 days. Keep that download private and distribute each student's code individually. Re-importing an unused roster entry rotates its invitation code. Students register with their own registration number, one-time code, email, and chosen password; the roster supplies their verified name/program and a valid code activates the account immediately. The permanent password is also stored only as an ASP.NET Identity hash. An existing student account with the same registration number and program can redeem its roster code to synchronize its roster name, set its email/password, and become Active; Suspended accounts stay suspended, and accounts with a different program or non-student role cannot be claimed. Admin access requires an active admin account.
+then use Admin > Student Directory > Import Class Roster to upload a UTF-8 CSV or XLSX workbook with `Reg No`, `Names`, and `Program Code` columns. The API validates registration/program consistency, stores each unique invitation code as an ASP.NET Identity hash, and returns each code only once in the downloaded CSV; codes expire after 30 days. Keep that download private and distribute each student's code individually. Re-importing an unused roster entry rotates its invitation code. Students register with their own registration number, one-time code, email, and chosen password; the roster supplies their verified name/program and a valid code activates the account immediately. The permanent password is also stored only as an ASP.NET Identity hash. An existing student account with the same registration number and program can redeem its roster code to synchronize its roster name, set its email/password, and become Active; Suspended accounts stay suspended, and accounts with a different program or non-student role cannot be claimed. Admin access requires an active admin account.
 
 
 
 ## Repairing the ML Vector Index
 
 Vector index and metadata are now saved together as one atomic bundle. If an older installation reports a vector/metadata count mismatch, stop the ML service and run `py .\rebuild_vector_index.py` from the `ml-service` directory. The tool asks for explicit confirmation, validates the stored text chunks, writes a new bundle, and preserves the original legacy files. If its metadata checks fail, restore a known-good backup or rebuild from original trusted documents; do not delete the index files as a workaround.
+
+## Deployment
+
+A Docker Compose deployment layout for the frontend, ASP.NET Core API, ML/StudyBot service, and SQL Server is provided in `docker-compose.yml` and `DEPLOYMENT.md`. The bundled SQL Server Developer container is for development/testing only; use a properly licensed or managed SQL Server database for production.
 
 ## Health Endpoint
 
@@ -120,7 +124,7 @@ The endpoint returns HTTP 200 when the application is running and the request is
 
 - Keep generated build output such as `bin/` and `obj/` out of version control.
 - Do not commit passwords, API keys, or other secrets.
-- Add database configuration, API features, and setup instructions as those features are implemented.
+- Keep documentation aligned with implemented APIs and deployment configuration. Never commit production secrets or database credentials.
 
 ## Contributors
 
@@ -140,3 +144,15 @@ Developed by **Member 1 (Frontend & User Experience)** for the Institute of Data
 - Uses `GET /api/resources` for resource discovery and `POST /api/ai/ask` for AI requests. The backend proxies AI requests to the ML/RAG service at port 8000.
 - Supports Loading, Success, Empty, and Error states.
 
+
+
+## Subject catalogue and resource analytics
+
+The upload form and resource browser read the subject catalogue from `GET /api/courses`. Courses are grouped by department, and resource search accepts `courseCode` as a filter. Apply `Database/Scripts/19_CourseCatalogConsistency.sql` after the existing database seed scripts to normalize the DSA course code and ensure the current DS subject list. The current catalog is the list already present in the project; add verified SE/BDA course codes only from the department's official course outline.
+
+The resource page includes live descriptive analytics: resources per subject, subject coverage gaps, and a top-K popularity ranking. The popularity endpoint uses the DSA module's size-K min-heap (O(n log K) time, O(K) extra space). These are explainable, data-backed features rather than decorative mock metrics.
+
+For the no-credit-card Azure student deployment path, see `deploy/azure/README.md`. Public deployment is not ready until local document storage and the ML vector index are made restart-safe using durable storage.
+
+
+Before merging or deploying, follow [`VALIDATION-CHECKLIST.md`](VALIDATION-CHECKLIST.md). Static checks are not a substitute for a .NET build, SQL migration run, and end-to-end tests.
