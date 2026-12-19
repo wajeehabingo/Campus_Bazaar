@@ -1,4 +1,4 @@
-﻿using System.Data;
+using System.Data;
 using System.Security.Claims;
 using Campus_Bazaar_v1.Data;
 using Campus_Bazaar_v1.DTOs;
@@ -163,10 +163,20 @@ namespace Campus_Bazaar_v1.Controllers
                     new { accountStatus = user.AccountStatus },
                     "Your roster invitation was accepted. Your account is active; you can now sign in."));
             }
+            catch (SqlException exception) when (exception.Number == 207)
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, ApiResponse<object>.FailureResult(
+                    "The StudentInvitations table exists but its columns do not match the current application. Back up the table and run the invitation schema diagnostic in Database/Scripts/16_StudentInvitations.sql."));
+            }
             catch (SqlException exception) when (exception.Number == 208)
             {
                 return StatusCode(StatusCodes.Status503ServiceUnavailable, ApiResponse<object>.FailureResult(
-                    "Roster invitations are not configured in the database. Apply Database/Scripts/16_StudentInvitations.sql."));
+                    "Student invitations are not configured in the database. Run Database/Scripts/16_StudentInvitations.sql against the database used by the API."));
+            }
+            catch (SqlException exception) when (exception.Number == 547)
+            {
+                return Conflict(ApiResponse<object>.FailureResult(
+                    "The invitation references a department that no longer exists. Ask an administrator to verify the student roster and department records."));
             }
             catch (SqlException exception) when (exception.Number is 2601 or 2627)
             {

@@ -15,15 +15,21 @@ Core academic departments standardized across `dbo.Departments` and seed scripts
 - **`ACP`** — Applied Computing
 
 ## Script Execution Order
-Run scripts against `(localdb)\MSSQLLocalDB` in sequence using defensive/idempotent conventions (`PascalCase`, `SYSUTCDATETIME()`, explicit `PK`/`FK`/`CK`/`DF` constraints):
+Run scripts against `(localdb)\MSSQLLocalDB` in the following order for a fresh database:
 
-1. Database creation (`01_CreateDatabase.sql`) — creates `CampusBazaarDb`.
-2. Core & feature tables (`02_CreateTables.sql` and subsequent schema/feature scripts) — creates `Departments`, `Users`, `Courses`, `Resources`, activity/messaging/moderation tables, `Mentors`, `ResourceReports`, and `AdminAuditLogs`.
-3. Constraints (`03_AddConstraints.sql`) — enforces primary keys, foreign keys, unique constraints, check constraints, and defaults.
-4. Indexes (`04_CreateIndexes.sql`) — adds nonclustered indexes on foreign keys and lookup columns.
-5. Seed data (`05_SeedData.sql`) — populates baseline academic departments (`DS`, `SE`, `BDA`, `ACP`), courses, users, sample resources, and directory/lookup records.
-6. Integrity verification (`06_VerifyIntegrity.sql`) — validates department seed coverage (`DS`, `SE`, `BDA`, `ACP`), foreign key enforcement, unique constraint enforcement, check/default behavior, and referential actions[cite: 13].
-7. Performance tuning (`11_PerformanceTuning.sql`) — inspects indexes, execution plans, and I/O/timing statistics for search, filtering, and reporting queries[cite: 13].
+1. `01_CreateDatabase.sql` — creates `CampusBazaarDb`.
+2. `02_CreateTables.sql` — creates core tables.
+3. `03_AddConstraints.sql` — adds primary keys, foreign keys, unique constraints, checks, and defaults.
+4. `04_CreateIndexes.sql` — adds indexes.
+5. `05_SeedData.sql` — inserts baseline departments, courses, users, and sample records.
+6. Feature schema scripts: `06_ActivityTracking.sql`, `07_Messaging.sql`, `08_Moderation.sql`, `09_Mentorship.sql`, `10_ReportingAndAdminAudit.sql`.
+7. `12_ChatMessages_24h.sql` where required by the current chat schema.
+8. `13_ResourceRatings.sql`, `14_Announcements.sql`, and `15_AllowPendingAccounts.sql`.
+9. `16_StudentInvitations.sql` — creates/validates the invitation workflow schema.
+10. `17_StudentCourseCatalog.sql` — adds the current DS course catalog.
+11. `19_CourseCatalogConsistency.sql` — normalizes the DSA code to `CSC200` and safely redirects any resources attached to the legacy `CSC-200` course row. Back up the database before running it.
+
+Run diagnostics and tuning separately after setup: `18_StudentInvitations_Diagnostics.sql`, `06_VerifyIntegrity.sql`, and `11_PerformanceTuning.sql`. Do not rerun non-idempotent core schema scripts on an existing database. For an existing database, back it up and apply only the migration/feature scripts appropriate to its current schema.
 
 ## Running Scripts in SSMS
 1. Open SSMS and connect to `(localdb)\MSSQLLocalDB`.

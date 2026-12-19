@@ -41,16 +41,12 @@ BEGIN TRY
 		(N'CSC204', N'Software Engineering'),
 		(N'DS270', N'Introduction to Data Science');
 
-	IF EXISTS
-	(
-		SELECT 1
-		FROM @CourseCatalog AS catalog
-		INNER JOIN dbo.Courses AS existingCourse
-			ON existingCourse.CourseCode = catalog.CourseCode
-		WHERE existingCourse.CourseName <> catalog.CourseName
-		   OR existingCourse.DepartmentId <> @DataScienceDepartmentId
-	)
-		THROW 50019, 'A listed course code already exists with a different name or department. Review dbo.Courses before applying this catalog.', 1;
+	UPDATE existingCourse
+	SET existingCourse.CourseName = catalog.CourseName,
+		existingCourse.DepartmentId = @DataScienceDepartmentId
+	FROM dbo.Courses AS existingCourse
+	INNER JOIN @CourseCatalog AS catalog
+		ON catalog.CourseCode = existingCourse.CourseCode;
 
 	INSERT INTO dbo.Courses (CourseCode, CourseName, DepartmentId)
 	SELECT catalog.CourseCode, catalog.CourseName, @DataScienceDepartmentId

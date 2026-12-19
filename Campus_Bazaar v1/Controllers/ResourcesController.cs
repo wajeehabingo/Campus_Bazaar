@@ -63,6 +63,7 @@ namespace Campus_Bazaar_v1.Controllers
             [FromQuery] string? q = null,
             [FromQuery] string? keyword = null,
             [FromQuery] int? courseId = null,
+            [FromQuery] string? courseCode = null,
             [FromQuery] string? departmentCode = null,
             [FromQuery] string? department = null,
             [FromQuery] string? fileType = null,
@@ -74,6 +75,7 @@ namespace Campus_Bazaar_v1.Controllers
             var items = await QueryPublishedResourcesAsync(
                 searchTerm,
                 courseId,
+                courseCode,
                 departmentCode ?? department,
                 fileType,
                 category,
@@ -91,6 +93,7 @@ namespace Campus_Bazaar_v1.Controllers
             [FromQuery] string? q = null,
             [FromQuery] string? keyword = null,
             [FromQuery] int? courseId = null,
+            [FromQuery] string? courseCode = null,
             [FromQuery] string? departmentCode = null,
             [FromQuery] string? department = null,
             [FromQuery] string? fileType = null,
@@ -102,6 +105,7 @@ namespace Campus_Bazaar_v1.Controllers
             var items = await QueryPublishedResourcesAsync(
                 searchTerm,
                 courseId,
+                courseCode,
                 departmentCode ?? department,
                 fileType,
                 category,
@@ -741,6 +745,7 @@ namespace Campus_Bazaar_v1.Controllers
         private async Task<List<ResourceResponseDto>> QueryPublishedResourcesAsync(
             string? searchTerm,
             int? courseId,
+            string? courseCode,
             string? departmentCode,
             string? fileType,
             string? category,
@@ -757,6 +762,13 @@ namespace Campus_Bazaar_v1.Controllers
             if (courseId.HasValue && courseId.Value > 0)
             {
                 query = query.Where(r => r.CourseId == courseId.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(courseCode))
+            {
+                var normalizedCourseCode = courseCode.Trim().ToUpperInvariant().Replace("-", string.Empty);
+                query = query.Where(r => r.Course != null &&
+                    r.Course.CourseCode.ToUpper().Replace("-", string.Empty) == normalizedCourseCode);
             }
 
             if (!string.IsNullOrWhiteSpace(departmentCode))

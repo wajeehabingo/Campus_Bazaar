@@ -1,4 +1,4 @@
-﻿using System.Data;
+using System.Data;
 using System.Security.Claims;
 using Campus_Bazaar_v1.DTOs;
 using Campus_Bazaar_v1.Services;
@@ -350,7 +350,7 @@ public class ChatController : ControllerBase
             FROM dbo.Messages m
             LEFT JOIN dbo.Users u ON m.SenderId = u.UserId
             WHERE m.ConversationId = @ConvId
-            ORDER BY m.SentAt ASC, m.MessageId ASC;";
+            ORDER BY m.SentAt DESC, m.MessageId DESC;";
 
         await using var cmd = new SqlCommand(sql, conn);
         cmd.Parameters.Add("@Limit", SqlDbType.Int).Value = limit;
@@ -372,6 +372,8 @@ public class ChatController : ControllerBase
                 ModerationStatus = reader.GetString(8)
             });
         }
+
+        messages.Reverse(); // Query the newest N rows, then return them oldest-to-newest for the UI.
 
         return Ok(new
         {

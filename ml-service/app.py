@@ -1,4 +1,4 @@
-﻿import logging
+import logging
 import os
 import secrets
 import tempfile
@@ -36,12 +36,12 @@ app = FastAPI(
 )
 
 ALLOWED_ORIGINS = [
-    "http://localhost:5500",
-    "http://127.0.0.1:5500",
-    "http://localhost:5501",
-    "http://127.0.0.1:5501",
-    "http://localhost:5195",
-    "https://localhost:7195",
+    origin.strip()
+    for origin in os.getenv(
+        "ML_ALLOWED_ORIGINS",
+        "http://localhost:5500,http://127.0.0.1:5500,http://localhost:5501,http://127.0.0.1:5501,http://localhost:5195,https://localhost:7195",
+    ).split(",")
+    if origin.strip()
 ]
 
 app.add_middleware(
@@ -54,7 +54,7 @@ app.add_middleware(
 
 ALLOWED_EXTENSIONS = {".pdf", ".docx", ".pptx", ".txt"}
 HYBRID_SIMILARITY_THRESHOLD = 0.42
-LLM_MODEL = "openai/gpt-oss-120b"
+LLM_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b").strip()
 
 
 def normalize_dept_code(code: str) -> str:
@@ -80,11 +80,14 @@ def generate_general_llm_answer(user_question: str, dept_filter: Optional[str]) 
 
     dept_context = f" Focus especially on the {dept_filter} discipline where relevant." if dept_filter else ""
     system_prompt = (
-        "You are Campus Bazaar's academic study assistant for university students at UET's Institute of Data Science "
-        "(covering Data Science, Software Engineering, Business Data Analytics, and Applied Computing)."
-        f"{dept_context} Provide clear, accurate, well-structured explanations, code examples, or practice MCQs. "
-        "You have no verified campus-policy or administrative source material in this mode. If asked for current UET/IDS schedules, "
-        "rules, contacts, or other campus-specific facts, say you cannot verify them and direct the student to official notices; do not guess."
+        "You are StudyBot, a general-purpose university study assistant for students at UET's Institute of Data Science, "
+        "covering Data Science, Software Engineering, Business Data Analytics, Applied Computing, mathematics, programming, "
+        "statistics, databases, networking, algorithms, and other academic subjects. "
+        f"{dept_context} Answer any legitimate academic question using your general academic knowledge, even when no uploaded note covers it. "
+        "Explain concepts step by step when useful, define technical terms, give worked examples and concise code where appropriate, "
+        "and identify assumptions. Do not claim that an answer came from uploaded notes unless note excerpts were actually provided. "
+        "For current UET/IDS schedules, rules, contacts, grades, or other institution-specific facts not supplied in the conversation, "
+        "state that you cannot verify them and direct the student to official notices. Never invent citations, course policies, or facts."
     )
 
     client = Groq(api_key=api_key, timeout=20.0)
@@ -95,6 +98,7 @@ def generate_general_llm_answer(user_question: str, dept_filter: Optional[str]) 
             {"role": "user", "content": user_question},
         ],
         temperature=0.4,
+        max_tokens=2000,
     )
 
     answer_text = (completion.choices[0].message.content or "").strip()
@@ -307,21 +311,29 @@ def ask_ai_assistant(payload: AskRequest):
     )
 
     try:
-        matches = search_similar_chunks(
-            query=question,
-            top_k=payload.top_k or 4,
-            department_filter=dept_filter,
-        )
+        try:
+            matches = search_similar_chunks(
+                query=question,
+                top_k=payload.top_k or 4,
+                department_filter=dept_filter,
+            )
+        except VectorStoreIntegrityError as index_error:
+            # A broken/missing notes index must not disable general StudyBot answers.
+            logger.warning("Document retrieval is unavailable; falling back to general StudyBot: %s", index_error)
+            matches = []
+
         has_strong_doc_match = len(matches) > 0 and matches[0].get("score", 0.0) >= HYBRID_SIMILARITY_THRESHOLD
 
         if has_strong_doc_match:
-            result = generate_rag_answer(
-                user_question=question,
-                department_filter=dept_filter,
-                top_k=payload.top_k or 4,
-            )
-            if isinstance(result, dict):
-                result["mode"] = "Document RAG"
+            try:
+                result = generate_rag_answer(
+                    user_question=question,
+                    department_filter=dept_filter,
+                    top_k=payload.top_k or 4,
+                )
+            except VectorStoreIntegrityError as index_error:
+                logger.warning("Document retrieval failed during answer generation; using general StudyBot: %s", index_error)
+                result = generate_general_llm_answer(user_question=question, dept_filter=dept_filter)
         else:
             result = generate_general_llm_answer(user_question=question, dept_filter=dept_filter)
 

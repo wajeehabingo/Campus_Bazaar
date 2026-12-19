@@ -1,6 +1,10 @@
-﻿const APP_CONFIG = {
-    API_BASE_URL: "http://localhost:5195",
-    ML_SERVICE_URL: "http://localhost:8000",
+const appConfiguredBaseUrl = String(window.CAMPUS_BAZAAR_API_URL || "").trim().replace(/\/$/, "");
+const appLocalBaseUrl = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+    ? "http://localhost:5195"
+    : window.location.origin;
+
+const APP_CONFIG = {
+    API_BASE_URL: appConfiguredBaseUrl || appLocalBaseUrl,
     ENDPOINTS: {
         RESOURCES: "/api/resources",
         AUTH_LOGIN: "/api/auth/login",

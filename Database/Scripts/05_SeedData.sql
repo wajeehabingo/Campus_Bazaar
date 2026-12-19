@@ -1,4 +1,4 @@
-﻿-- =========================================================================
+-- =========================================================================
 -- 05_SeedData.sql
 -- Seed data for CampusBazaarDb (idempotent so re-running won't fail)
 -- Includes DS, SE, BDA, and APC
@@ -461,8 +461,8 @@ DECLARE @SeDeptId INT = (SELECT DepartmentId FROM dbo.Departments WHERE Departme
 DECLARE @BdaDeptId INT = (SELECT DepartmentId FROM dbo.Departments WHERE DepartmentCode = N'BDA');
 DECLARE @ApcDeptId INT = (SELECT DepartmentId FROM dbo.Departments WHERE DepartmentCode = N'APC');
 
-IF NOT EXISTS (SELECT 1 FROM dbo.Courses WHERE CourseCode = N'CSC-200')
-    INSERT INTO dbo.Courses (CourseCode, CourseName, DepartmentId) VALUES (N'CSC-200', N'Data Structures and Algorithms', @DsDeptId);
+IF NOT EXISTS (SELECT 1 FROM dbo.Courses WHERE CourseCode = N'CSC200')
+    INSERT INTO dbo.Courses (CourseCode, CourseName, DepartmentId) VALUES (N'CSC200', N'Data Structures and Algorithms (DSA)', @DsDeptId);
 
 IF NOT EXISTS (SELECT 1 FROM dbo.Courses WHERE CourseCode = N'SE-301')
     INSERT INTO dbo.Courses (CourseCode, CourseName, DepartmentId) VALUES (N'SE-301', N'Software Engineering Principles', @SeDeptId);
@@ -478,7 +478,7 @@ GO
 DECLARE @User1Id INT = (SELECT UserId FROM dbo.Users WHERE RegistrationNumber = N'2025-DS-4');
 DECLARE @User2Id INT = (SELECT UserId FROM dbo.Users WHERE RegistrationNumber = N'2025-DS-14');
 DECLARE @UserApcId INT = (SELECT UserId FROM dbo.Users WHERE RegistrationNumber = N'2025-APC-01');
-DECLARE @Csc200Id INT = (SELECT CourseId FROM dbo.Courses WHERE CourseCode = N'CSC-200');
+DECLARE @Csc200Id INT = (SELECT CourseId FROM dbo.Courses WHERE CourseCode = N'CSC200');
 DECLARE @Se301Id INT = (SELECT CourseId FROM dbo.Courses WHERE CourseCode = N'SE-301');
 DECLARE @Apc101Id INT = (SELECT CourseId FROM dbo.Courses WHERE CourseCode = N'APC-101');
 

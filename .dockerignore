@@ -1,0 +1,11 @@
+.git
+.vs
+**/bin
+**/obj
+**/__pycache__
+**/*.pyc
+**/venv
+**/.venv
+.env
+runtime
+session-state

@@ -7,3 +7,98 @@ __pycache__/
 *.pyc
 
 session-state/
+
+# Local deployment data and secrets
+runtime/
+.env.*
+!.env.example
+ml-service/.cache/
+
+
+# .NET build output
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+
+# Python generated files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Local environment variables and secrets
+.env
+.env.*
+!.env.example
+**/secrets.json
+**/*.pfx
+**/*.key
+
+# Local development configuration
+**/appsettings.Development.json
+**/appsettings.Production.json
+
+# Frontend dependencies and build output
+node_modules/
+dist/
+build/
+
+# Test and temporary output
+TestResults/
+*.log
+*.tmp
+
+# Local database files and backups
+*.mdf
+*.ldf
+*.bak
+*.sqlite
+*.db
+
+# IDE and OS files
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local secrets
+.env
+.env.*
+!.env.example
+**/secrets.json
+
+# Local ASP.NET settings
+**/appsettings.Development.json
+**/appsettings.Production.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# .NET
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+
+# Frontend
+node_modules/
+dist/
+
+# Database and backups
+*.mdf
+*.ldf
+*.bak
+*.db
+*.sqlite
+
+# Private certificates
+*.pfx
+*.key
+# Local ML backups
+ml-service/data/faiss_index_backup_*/

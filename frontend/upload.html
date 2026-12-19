@@ -2220,7 +2220,7 @@
 
 
 
-                            <label for="courseCodeInput">Course Code *</label>
+                            <label for="courseCodeInput">Subject / Course Code *</label>
 
 
 
@@ -2325,7 +2325,7 @@
 
 
 
-                            <input type="text" id="titleInput" class="form-control" placeholder="e.g. CS-201 Linked Lists Lecture Notes" required>
+                            <input type="text" id="titleInput" class="form-control" placeholder="e.g. CSC200 — Data Structures and Algorithms notes" required>
 
 
 
@@ -2477,6 +2477,8 @@
 
 
 
+    <script src="js/deployment-config.js"></script>
+    <script src="js/api-config.js"></script>
     <script src="js/config.js"></script>
 
 
@@ -3412,21 +3414,7 @@
 
             const ALLOWED_EXTENSIONS = [".pdf", ".docx", ".pptx"];
 
-
-
-            const ML_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.ML_API_URL)
-
-
-
-                ? API_CONFIG.ML_API_URL
-
-
-
-                : "http://127.0.0.1:8000";
-
-
-
-            const MAIN_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.MAIN_API_URL)
+const MAIN_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.MAIN_API_URL)
 
 
 
@@ -3610,7 +3598,7 @@
 
 
 
-                    const response = await fetch(`${ML_API_BASE}/check-duplicate`, {
+                    const response = await fetch(`${MAIN_API_BASE}/api/resources/check-duplicate`, {
 
 
 
@@ -3618,7 +3606,7 @@
 
 
 
-                        headers: { "Content-Type": "application/json" },
+                        headers: getAuthHeaders({ "Content-Type": "application/json" }),
 
 
 
@@ -4151,7 +4139,7 @@
 
 
 
-            // 1) Analyze & Index in Python ML/FAISS Service (POST /analyze-upload)
+            // 1) Analyze & Index through the authenticated backend proxy (POST /api/resources/analyze-upload)
 
 
 
@@ -4186,8 +4174,50 @@
 
             if (courseCodeSelect && subjectNameInput) {
                 courseCodeSelect.addEventListener("change", function () {
-                    subjectNameInput["value"] = courseSubjects[courseCodeSelect["value"]] || "";
+                    const selected = courseCodeSelect.options[courseCodeSelect.selectedIndex];
+                    subjectNameInput.value = courseSubjects[courseCodeSelect.value] || selected?.dataset.courseName || "";
                 });
+
+                // Load the canonical catalog from SQL Server through the public API.
+                // The existing HTML options remain available as a local-development fallback.
+                const catalogBase = (typeof API_CONFIG !== "undefined" && API_CONFIG.MAIN_API_URL)
+                    ? API_CONFIG.MAIN_API_URL
+                    : ((typeof APP_CONFIG !== "undefined" && APP_CONFIG.API_BASE_URL) ? APP_CONFIG.API_BASE_URL : window.location.origin);
+                fetch(`${catalogBase}/api/courses`)
+                    .then(response => {
+                        if (!response.ok) throw new Error(`Course catalog returned ${response.status}`);
+                        return response.json();
+                    })
+                    .then(payload => {
+                        const courses = Array.isArray(payload) ? payload : (payload.data || payload.courses || []);
+                        if (!Array.isArray(courses) || courses.length === 0) return;
+
+                        const previousValue = courseCodeSelect.value;
+                        courseCodeSelect.replaceChildren(new Option("Select a subject / course code", ""));
+                        const groups = new Map();
+                        courses.forEach(course => {
+                            const departmentCode = String(course.departmentCode || course.DepartmentCode || "Other").toUpperCase();
+                            const departmentName = course.departmentName || course.DepartmentName || departmentCode;
+                            if (!groups.has(departmentCode)) {
+                                const group = document.createElement("optgroup");
+                                group.label = `${departmentCode} — ${departmentName}`;
+                                groups.set(departmentCode, group);
+                                courseCodeSelect.appendChild(group);
+                            }
+                            const code = String(course.courseCode || course.CourseCode || "").trim();
+                            const name = String(course.courseName || course.CourseName || "").trim();
+                            if (!code) return;
+                            const option = new Option(`${code} — ${name}`, code);
+                            option.dataset.courseName = name;
+                            groups.get(departmentCode).appendChild(option);
+                            courseSubjects[code] = name;
+                        });
+                        if (courses.some(course => String(course.courseCode || course.CourseCode) === previousValue)) {
+                            courseCodeSelect.value = previousValue;
+                        }
+                        courseCodeSelect.dispatchEvent(new Event("change"));
+                    })
+                    .catch(error => console.warn("Using bundled course list because the API catalog is unavailable:", error));
             }
 
 
@@ -4307,14 +4337,12 @@
 
 
 
-                        const mlResponse = await fetch(`${ML_API_BASE}/analyze-upload`, {
+                        const mlResponse = await fetch(`${MAIN_API_BASE}/api/resources/analyze-upload`, {
 
 
 
                             method: "POST",
-
-
-
+                            headers: getAuthHeaders(),
                             body: mlFormData
 
 

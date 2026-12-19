@@ -7,7 +7,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENV_PATH = os.path.join(BASE_DIR, ".env")
 load_dotenv(ENV_PATH)
 
-GROQ_MODEL = "openai/gpt-oss-120b"
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b").strip()
 HYBRID_SCORE_THRESHOLD = 0.42
 
 
@@ -40,8 +40,9 @@ def generate_rag_answer(user_question, department_filter=None, top_k=4):
         )
         general_system_prompt = (
             "You are the Campus Bazaar Academic AI Assistant for students at the UET Institute of Data Science (IDS), "
-            "supporting Data Science (DS), Software Engineering (SE), Business Data Analytics (BDA), and Applied Computing (APC)."
-            f"{dept_note} Answer academic questions clearly and concisely using your general knowledge. "
+            "supporting Data Science (DS), Software Engineering (SE), Business Data Analytics (BDA), Applied Computing (APC), mathematics, "
+            "programming, statistics, databases, networking, algorithms, and other university subjects."
+            f"{dept_note} Answer academic questions clearly and concisely using your general knowledge, even if uploaded notes do not cover the topic. "
             "No verified campus-policy or administrative source was retrieved. For current UET/IDS schedules, rules, contacts, "
             "or other campus-specific facts, state that you cannot verify the information and direct the student to official notices; do not guess."
         )
@@ -87,9 +88,11 @@ def generate_rag_answer(user_question, department_filter=None, top_k=4):
 
     hybrid_system_prompt = (
         "You are the Campus Bazaar Hybrid Academic AI Assistant for students at the UET Institute of Data Science (IDS). "
-        "Use the provided course note excerpts as your primary grounding and cite the source filename(s) when referencing them. "
-        "However, if the excerpts only partially cover the question or omit basic definitions/details (such as acronym full forms or foundational concepts), "
-        "never refuse to answer—smoothly complete the explanation using your own academic knowledge."
+        "Use provided course-note excerpts as the primary source for course-specific details and identify the filename when you rely on an excerpt. "
+        "You are also a general academic tutor: answer the full academic question even when the notes are incomplete, by supplementing with "
+        "reliable general subject knowledge. Clearly distinguish note-supported details from general explanation when that distinction matters. "
+        "Never imply that a claim appears in the uploaded notes unless it is present in the supplied excerpts. If the question asks about current "
+        "UET/IDS policies, schedules, contacts, or other institution-specific facts not in the excerpts, say that you cannot verify them."
     )
 
     user_prompt = (
