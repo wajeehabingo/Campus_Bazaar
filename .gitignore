@@ -63,42 +63,8 @@ TestResults/
 .DS_Store
 Thumbs.db
 
-# Local secrets
-.env
-.env.*
-!.env.example
-**/secrets.json
+# Keep local application configuration out of GitHub
+**/appsettings.json
 
-# Local ASP.NET settings
-**/appsettings.Development.json
-**/appsettings.Production.json
-
-# Python
-__pycache__/
-*.pyc
-.venv/
-venv/
-
-# .NET
-**/bin/
-**/obj/
-.vs/
-*.user
-*.suo
-
-# Frontend
-node_modules/
-dist/
-
-# Database and backups
-*.mdf
-*.ldf
-*.bak
-*.db
-*.sqlite
-
-# Private certificates
-*.pfx
-*.key
-# Local ML backups
-ml-service/data/faiss_index_backup_*/
+# Generated ML index backups
+ml-service/data/faiss_index_backup*/
