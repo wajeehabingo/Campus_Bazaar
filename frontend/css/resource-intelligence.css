@@ -1,0 +1,43 @@
+
+/* Campus Bazaar resource intelligence — white, navy and yellow brand system. */
+.resource-insights {
+    margin: 26px 0 30px;
+    padding: clamp(18px, 3vw, 28px);
+    border: 1px solid #e5ebf2;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #ffffff 0%, #fbfdff 70%, #fffaf0 100%);
+    box-shadow: 0 12px 34px rgba(23, 54, 83, .07);
+}
+.insights-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:18px; }
+.insights-eyebrow { color:#9b7600; font-size:10px; font-weight:900; letter-spacing:1.6px; }
+.insights-heading h2 { margin:4px 0 3px; color:#173653; font-size:clamp(20px,2.5vw,25px); }
+.insights-heading p { margin:0; color:#718096; font-size:13px; }
+.insights-method { flex-shrink:0; padding:7px 11px; border:1px solid #f0df9b; border-radius:999px; background:#fff8dc; color:#735700; font-size:11px; font-weight:800; }
+.insights-kpis { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:14px; }
+.insight-kpi { padding:15px 17px; border:1px solid #e8edf3; border-radius:14px; background:#fff; }
+.insight-kpi span { display:block; color:#738195; font-size:11px; font-weight:700; }
+.insight-kpi strong { display:block; margin-top:5px; color:#173653; font-size:27px; line-height:1.1; }
+.insight-kpi small { color:#8b98a8; font-size:14px; }
+.insights-panels { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); gap:14px; }
+.insight-panel { min-width:0; padding:17px; border:1px solid #e8edf3; border-radius:15px; background:#fff; }
+.insight-panel-title { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; }
+.insight-panel-title h3 { margin:0; color:#173653; font-size:14px; }
+.insight-panel-title span { color:#8a96a5; font-size:10px; font-weight:700; }
+.coverage-row { margin:12px 0; }
+.coverage-label { display:grid; grid-template-columns:76px minmax(0,1fr) auto; align-items:center; gap:8px; margin-bottom:6px; font-size:11px; }
+.coverage-label strong { color:#173653; }
+.coverage-label span { overflow:hidden; color:#778496; text-overflow:ellipsis; white-space:nowrap; }
+.coverage-label b { color:#46566a; font-variant-numeric:tabular-nums; }
+.coverage-track { height:8px; overflow:hidden; border-radius:99px; background:#edf2f7; }
+.coverage-track span { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#173653,#3675a8); }
+.popular-row { display:grid; grid-template-columns:28px minmax(0,1fr) auto; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid #eef1f5; }
+.popular-row:last-child { border-bottom:0; }
+.popular-rank { display:grid; width:26px; height:26px; place-items:center; border-radius:8px; background:#fff4c7; color:#755700; font-size:11px; font-weight:900; }
+.popular-row strong { display:block; overflow:hidden; color:#26384a; font-size:11px; text-overflow:ellipsis; white-space:nowrap; }
+.popular-row small { display:block; margin-top:2px; color:#8793a1; font-size:10px; }
+.popular-row > b { color:#173653; font-size:12px; font-variant-numeric:tabular-nums; }
+.insights-narrative { margin:13px 0 0; padding:11px 13px; border-left:3px solid #ffd447; border-radius:0 9px 9px 0; background:#fff9e4; color:#5f4c12; font-size:12px; }
+.insights-explainer { margin:10px 0 0; color:#778496; font-size:11px; line-height:1.65; }
+.insights-empty { margin:8px 0; color:#8491a0; font-size:12px; }
+#courseFilter { min-width:220px; }
+@media(max-width:760px) { .insights-heading { align-items:flex-start; flex-direction:column; } .insights-kpis { grid-template-columns:1fr; } .insights-panels { grid-template-columns:1fr; } .insight-kpi { padding:12px 14px; } }

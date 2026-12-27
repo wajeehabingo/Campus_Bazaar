@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Community Chat | Campus Bazaar</title>
+
+    <style>
+        :root {
+            --blue: #153e63;
+            --blue-dark: #0e2e4c;
+            --blue-light: #e8f1fa;
+            --yellow: #ffd84d;
+            --yellow-hover: #ffcd24;
+            --grey: #f1f3f5;
+            --white: #ffffff;
+            --text: #252a30;
+            --muted: #687582;
+            --border: #e0e5ea;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            font-family: Arial, Helvetica, sans-serif;
+            color: var(--text);
+            background: var(--grey);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button, input, select {
+            font: inherit;
+        }
+
+        .container {
+            width: min(1150px, 92%);
+            max-width: 1150px;
+            margin: 0 auto;
+        }
+
+        /* NAVIGATION BAR */
+
+        .navbar {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            width: 100%;
+        }
+
+        .nav-content {
+            min-height: 78px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--blue);
+            white-space: nowrap;
+        }
+
+        .logo-mark {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            background: var(--yellow);
+            color: var(--blue);
+            border-radius: 10px;
+            font-size: 20px;
+            font-weight: 900;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+            .nav-links a {
+                font-size: 14px;
+                font-weight: 600;
+                color: #485563;
+                transition: color 0.2s;
+            }
+
+                .nav-links a:hover,
+                .nav-links a.active-link {
+                    color: var(--blue);
+                }
+
+        .user-nav-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 4px 10px 4px 6px;
+            border-radius: 30px;
+            background: var(--grey);
+            border: 1px solid var(--border);
+        }
+
+        .nav-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--yellow);
+            background: var(--white);
+        }
+
+        .nav-user-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--blue);
+        }
+
+        .btn-logout {
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            padding-left: 4px;
+        }
+
+            .btn-logout:hover {
+                color: #d93838;
+            }
+
+        .menu-toggle {
+            display: none;
+            border: 1px solid var(--border);
+            background: var(--white);
+            color: var(--blue);
+            padding: 8px 12px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        /* UNIFIED SINGLE CHAT LAYOUT */
+
+        .chat-container {
+            flex: 1;
+            padding: 26px 0 48px;
+            width: 100%;
+        }
+
+        .chat-card {
+            width: 100%;
+            height: 580px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(21, 62, 99, 0.06);
+        }
+
+        .chat-main {
+            display: flex;
+            flex-direction: column;
+            background: var(--white);
+            min-width: 0;
+            height: 100%;
+        }
+
+        .chat-main-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: var(--white);
+        }
+
+        .header-title-area h3 {
+            font-size: 16px;
+            color: var(--blue);
+            font-weight: 800;
+        }
+
+        .header-title-area p {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .connection-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 20px;
+            background: var(--blue-light);
+            color: var(--blue);
+        }
+
+        /* MESSAGES AREA */
+
+        .chat-conversation-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .chat-conversation-controls select {
+            max-width: 190px;
+            padding: 8px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: white;
+        }
+
+        .messages-area {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: #fafbfc;
+        }
+
+        .msg-row {
+            display: flex;
+            gap: 12px;
+            max-width: 76%;
+        }
+
+            .msg-row.outbound {
+                margin-left: auto;
+                flex-direction: row-reverse;
+            }
+
+        .msg-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid var(--blue);
+            flex-shrink: 0;
+        }
+
+        .msg-bubble {
+            background: var(--white);
+            border: 1px solid var(--border);
+            padding: 12px 16px;
+            border-radius: 12px;
+            border-top-left-radius: 2px;
+        }
+
+        .msg-row.outbound .msg-bubble {
+            background: var(--blue);
+            color: var(--white);
+            border-color: var(--blue);
+            border-top-left-radius: 12px;
+            border-top-right-radius: 2px;
+        }
+
+        .msg-sender {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--blue);
+            margin-bottom: 4px;
+        }
+
+        .msg-row.outbound .msg-sender {
+            color: var(--yellow);
+            text-align: right;
+        }
+
+        .msg-text {
+            font-size: 13px;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        .msg-time {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 5px;
+            display: block;
+        }
+
+        .msg-row.outbound .msg-time {
+            color: #d6e0e9;
+            text-align: right;
+        }
+
+        /* CHAT INPUT AREA */
+
+        .chat-input-area {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border);
+            background: var(--white);
+        }
+
+        .chat-input-form {
+            display: flex;
+            gap: 12px;
+        }
+
+        .chat-input-field {
+            flex: 1;
+            height: 44px;
+            padding: 0 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            outline: none;
+            font-size: 13px;
+        }
+
+            .chat-input-field:focus {
+                border-color: var(--blue);
+            }
+
+        .btn-send {
+            background: var(--yellow);
+            color: var(--blue);
+            border: none;
+            padding: 0 22px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+            .btn-send:hover {
+                background: var(--yellow-hover);
+            }
+
+        /* FOOTER */
+
+        .footer {
+            background: #202a34;
+            color: var(--white);
+            padding: 16px 0;
+            margin-top: auto;
+            width: 100%;
+        }
+
+        .footer-bottom {
+            color: #bdc7d0;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 760px) {
+            .nav-content {
+                min-height: 70px;
+                flex-wrap: wrap;
+                padding: 14px 0;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .nav-links {
+                display: none;
+                order: 3;
+                width: 100%;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0;
+                padding: 10px 0;
+            }
+
+                .nav-links.active {
+                    display: flex;
+                }
+
+                .nav-links a {
+                    padding: 10px 0;
+                    border-top: 1px solid var(--border);
+                }
+        }
+    </style>
+    <link rel="stylesheet" href="css/polish.css">
+</head>
+<body>
+
+    <!-- NAVIGATION BAR -->
+
+    <header class="navbar">
+        <div class="container nav-content">
+
+            <a href="dashboard.html" class="logo" aria-label="Campus Bazaar homepage">
+                <span class="logo-mark">CB</span>
+                <span>Campus Bazaar</span>
+            </a>
+
+            <button class="menu-toggle" id="menuToggle" aria-label="Open navigation menu" aria-expanded="false">
+                Menu
+            </button>
+
+            <nav class="nav-links" id="navLinks">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="resources.html">Resources</a>
+                <a href="upload.html">Upload</a>
+                <a href="mentorship.html">Mentorship</a>
+                <a href="profile.html">My Profile</a>
+                <a href="chat.html" class="active-link">Messages</a>
+                <a href="ai-assistant.html">AI Assistant</a>
+            </nav>
+
+            <div class="user-nav-profile">
+                <img id="navAvatar" src="assets/male.jpg" alt="Profile Avatar" class="nav-avatar">
+                <span id="navName" class="nav-user-name">Student</span>
+                <button type="button" class="btn-logout" id="logoutBtn">Log out</button>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- MAIN CHAT INTERFACE -->
+
+    <main class="chat-container">
+        <div class="container">
+
+            <div class="chat-card">
+
+                <section class="chat-main">
+
+                    <div class="chat-main-header">
+                        <div class="header-title-area">
+                            <h3>Campus Community Study Chat</h3>
+                            <p>Unified peer-to-peer chat across DS, SE, BDA, and APC &bull; 24-hour message history</p>
+                        </div>
+                        <div class="chat-conversation-controls">
+                            <select id="conversationSelect" aria-label="Choose conversation">
+                                <option value="">No conversations</option>
+                            </select>
+                            <select id="studentSelect" aria-label="Choose a student to message">
+                                <option value="">Loading students...</option>
+                            </select>
+                            <button type="button" id="startConversationBtn" class="btn-send">New chat</button>
+                            <span id="socketStatus" class="connection-badge">Connecting...</span>
+                        </div>
+                    </div>
+
+                    <!-- MESSAGES CONTAINER -->
+
+                    <div class="messages-area" id="messagesArea"></div>
+
+                    <!-- CHAT INPUT FORM -->
+
+                    <div class="chat-input-area">
+                        <form class="chat-input-form" id="chatInputForm">
+                            <input type="text" id="chatInput" class="chat-input-field" placeholder="Message your classmates across all departments..." required autocomplete="off">
+                            <button type="submit" class="btn-send">Send</button>
+                        </form>
+                    </div>
+
+                </section>
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+        <div class="container footer-bottom">
+            &copy; 2026 Campus Bazaar. Built for students, by students.
+        </div>
+    </footer>
+
+    <script src="js/deployment-config.js"></script>
+    <script src="js/api-config.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/main.js"></script>
+
+    <script>
+        (function () {
+            const MAIN_API_BASE = (typeof API_CONFIG !== "undefined" && API_CONFIG.MAIN_API_URL)
+                ? API_CONFIG.MAIN_API_URL
+                : "http://localhost:5195";
+            const authToken = localStorage.getItem("cb_token");
+            if (!authToken) {
+                window.location.href = "login.html";
+                return;
+            }
+
+            const userData = JSON.parse(localStorage.getItem("cb_user") || "null");
+            const myRegNo = userData ? (userData.registrationNumber || userData.regNo || "Student") : "Student";
+            const myName = userData ? (userData.fullName || userData.name || myRegNo) : myRegNo;
+            const myDept = userData ? (userData.departmentCode || userData.department || "") : "";
+            const myAvatar = (userData && userData.avatar) ? userData.avatar : "assets/male.jpg";
+
+            let chatMessages = [];
+            let activeConversationId = null;
+
+            // Mobile navigation toggle
+            const menuToggle = document.getElementById("menuToggle");
+            const navLinks = document.getElementById("navLinks");
+
+            if (menuToggle && navLinks) {
+                menuToggle.addEventListener("click", function () {
+                    navLinks.classList.toggle("active");
+                    const isOpen = navLinks.classList.contains("active");
+                    menuToggle.setAttribute("aria-expanded", String(isOpen));
+                    menuToggle.textContent = isOpen ? "Close" : "Menu";
+                });
+            }
+
+            // Logout button listener
+            const logoutBtn = document.getElementById("logoutBtn");
+            if (logoutBtn) {
+                logoutBtn.addEventListener("click", function () {
+                    localStorage.removeItem("cb_token");
+                    localStorage.removeItem("cb_user");
+                    localStorage.removeItem("currentUser");
+                    sessionStorage.removeItem("campus_bazaar_token");
+                    alert("You have logged out.");
+                    window.location.href = "login.html";
+                });
+            }
+
+            // Populate navbar identity
+            if (userData) {
+                const navName = document.getElementById("navName");
+                const navAvatar = document.getElementById("navAvatar");
+                if (navName) navName.textContent = myName;
+                if (navAvatar && userData.avatar) navAvatar.setAttribute("src", userData.avatar);
+            }
+
+            function appendMessageToDom(msg) {
+                const messagesArea = document.getElementById("messagesArea");
+                if (!messagesArea) return;
+
+                const isOutbound = msg.senderRegNo === myRegNo;
+
+                const row = document.createElement("div");
+                row.className = isOutbound ? "msg-row outbound" : "msg-row";
+
+                const avatarImg = document.createElement("img");
+                avatarImg.className = "msg-avatar";
+                avatarImg.src = isOutbound ? myAvatar : (msg.avatar || "assets/female.jpg");
+                avatarImg.alt = msg.senderName || "Student";
+
+                const bubble = document.createElement("div");
+                bubble.className = "msg-bubble";
+
+                const senderDiv = document.createElement("div");
+                senderDiv.className = "msg-sender";
+                if (isOutbound) {
+                    senderDiv.textContent = "You";
+                } else {
+                    const senderDetails = [msg.senderRegNo, msg.department].filter(Boolean).join(" • ");
+                    senderDiv.textContent = (msg.senderName || "Student") + (senderDetails ? " (" + senderDetails + ")" : "");
+                }
+
+                const textDiv = document.createElement("div");
+                textDiv.className = "msg-text";
+                textDiv.textContent = msg.messageText || msg.text || "";
+
+                const timeSpan = document.createElement("span");
+                timeSpan.className = "msg-time";
+                timeSpan.textContent = msg.sentAt || msg.time || "";
+
+                bubble.appendChild(senderDiv);
+                bubble.appendChild(textDiv);
+                bubble.appendChild(timeSpan);
+
+                row.appendChild(avatarImg);
+                row.appendChild(bubble);
+
+                messagesArea.appendChild(row);
+                messagesArea.scrollTop = messagesArea.scrollHeight;
+            }
+
+            function renderAllMessages() {
+                const messagesArea = document.getElementById("messagesArea");
+                if (!messagesArea) return;
+                messagesArea.innerHTML = "";
+
+                for (let i = 0; i < chatMessages.length; i++) {
+                    appendMessageToDom(chatMessages[i]);
+                }
+            }
+
+            const socketStatus = document.getElementById("socketStatus");
+            if (socketStatus) {
+                socketStatus.textContent = "Database Chat";
+            }
+
+            function toDisplayMessage(message) {
+                const senderId = String(message.senderId || "");
+                const currentUserId = String(userData && (userData.userId || userData.id) || "");
+                return {
+                    senderRegNo: senderId && senderId === currentUserId ? myRegNo : "",
+                    senderName: message.senderName || "Student",
+                    department: "",
+                    messageText: message.content || "",
+                    sentAt: message.sentAt ? new Date(message.sentAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""
+                };
+            }
+
+            async function loadConversation(conversationId) {
+                const headers = { Authorization: "Bearer " + authToken };
+                const status = document.getElementById("socketStatus");
+                const messagesArea = document.getElementById("messagesArea");
+                const id = Number(conversationId);
+                if (!Number.isInteger(id) || id <= 0) return;
+
+                try {
+                    const response = await fetch(`${MAIN_API_BASE}/api/chat/conversations/${id}/messages`, { headers });
+                    const payload = await response.json();
+                    if (!response.ok) throw new Error(payload.message || "Could not load messages.");
+                    activeConversationId = id;
+                    chatMessages = (payload.data || []).map(toDisplayMessage);
+                    renderAllMessages();
+                    if (status) status.textContent = "Database Chat";
+                } catch (error) {
+                    console.error("Conversation messages could not be loaded:", error);
+                    activeConversationId = null;
+                    chatMessages = [];
+                    renderAllMessages();
+                    if (messagesArea) messagesArea.textContent = "This conversation could not be loaded.";
+                    if (status) status.textContent = "Chat unavailable";
+                    alert(String(error) || "Chat service is unavailable. Please try again later.");
+                }
+            }
+
+            async function loadChatHistory() {
+                const headers = { Authorization: "Bearer " + authToken };
+                const status = document.getElementById("socketStatus");
+                const selector = document.getElementById("conversationSelect");
+                try {
+                    const response = await fetch(MAIN_API_BASE + "/api/chat/conversations", { headers });
+                    const payload = await response.json();
+                    if (!response.ok) throw new Error(payload.message || "Could not load conversations.");
+                    const conversations = payload.data || [];
+                    if (!Array.isArray(conversations)) throw new Error("Conversation response was invalid.");
+                    selector.replaceChildren();
+
+                    if (conversations.length === 0) {
+                        activeConversationId = null;
+                        chatMessages = [];
+                        renderAllMessages();
+                        selector['add'](new Option("No conversations", ""));
+                        if (status) status.textContent = "No conversations yet";
+                        return;
+                    }
+
+                    conversations.forEach(conversation => {
+                        const id = Number(conversation.conversationId);
+                        if (Number.isInteger(id) && id > 0) {
+                            const label = conversation.title || `Conversation ${id}`;
+                            selector['add'](new Option(label, String(id)));
+                        }
+                    });
+                    const chosenId = selector['value'] || selector['options'][0]?.value;
+                    if (chosenId) {
+                        selector['value'] = chosenId;
+                        await loadConversation(chosenId);
+                    }
+                } catch (error) {
+                    console.error("Chat history could not be loaded:", error);
+                    chatMessages = [];
+                    renderAllMessages();
+                    if (status) status.textContent = "Chat unavailable";
+                    alert(String(error) || "Chat service is unavailable. Please try again later.");
+                }
+            }
+
+            async function loadStudents() {
+                const selector = document.getElementById("studentSelect");
+                try {
+                    const response = await fetch(MAIN_API_BASE + "/api/chat/students", {
+                        headers: { Authorization: "Bearer " + authToken }
+                    });
+                    const payload = await response.json();
+                    if (!response.ok) throw new Error(payload.message || "Could not load students.");
+                    selector.replaceChildren(new Option("Choose a student...", ""));
+                    (payload.data || []).forEach(student => {
+                        selector['add'](new Option(`${student.fullName} (${student.departmentCode || 'Student'})`, String(student.userId)));
+                    });
+                    if (selector['options'].length === 1) selector['options'][0].textContent = "No active students available";
+                } catch (error) {
+                    console.error("Student directory could not be loaded:", error);
+                    selector.replaceChildren(new Option("Student directory unavailable", ""));
+                }
+            }
+
+            const conversationSelect = document.getElementById("conversationSelect");
+            if (conversationSelect) {
+                conversationSelect.addEventListener("change", () => loadConversation(conversationSelect['value']));
+            }
+
+            const startConversationBtn = document.getElementById("startConversationBtn");
+            if (startConversationBtn) {
+                startConversationBtn.addEventListener("click", async function () {
+                    const studentSelect = document.getElementById("studentSelect");
+                    const userId = Number(studentSelect && studentSelect['value']);
+                    if (!Number.isInteger(userId) || userId <= 0) {
+                        alert("Choose a student before starting a chat.");
+                        return;
+                    }
+
+                    startConversationBtn['disabled'] = true;
+                    try {
+                        const response = await fetch(MAIN_API_BASE + "/api/chat/conversations", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json", Authorization: "Bearer " + authToken },
+                            body: JSON.stringify({
+                                conversationType: "Direct",
+                                title: studentSelect['options'][studentSelect['selectedIndex']].text,
+                                participantUserIds: [userId]
+                            })
+                        });
+                        const payload = await response.json();
+                        if (!response.ok) throw new Error(payload.message || "Could not start conversation.");
+                        await loadChatHistory();
+                        const newConversationId = Number(payload.data && payload.data.conversationId);
+                        if (Number.isInteger(newConversationId) && newConversationId > 0) {
+                            const selector = document.getElementById("conversationSelect");
+                            if (selector && !Array.from(selector['options']).some(option => option['value'] === String(newConversationId))) {
+                                selector['add'](new Option(studentSelect['options'][studentSelect['selectedIndex']].text, String(newConversationId)));
+                            }
+                            if (selector) selector['value'] = String(newConversationId);
+                            await loadConversation(newConversationId);
+                        }
+                    } catch (error) {
+                        console.error("Conversation could not be created:", error);
+                        alert(String(error) || "Could not start conversation.");
+                    } finally {
+                        startConversationBtn['disabled'] = false;
+                    }
+                });
+            }
+
+            // Send Message Handler
+            const chatInputForm = document.getElementById("chatInputForm");
+            if (chatInputForm) {
+                chatInputForm.addEventListener("submit", async function (event) {
+                    event.preventDefault();
+                    const input = document.getElementById("chatInput");
+                    if (!input) return;
+
+                    const messageText = String(input['value'] || "").trim();
+                    if (!messageText) return;
+
+                    if (!activeConversationId) {
+                        alert("There are no conversations available for this account yet.");
+                        return;
+                    }
+
+                    try {
+                        const response = await fetch(MAIN_API_BASE + "/api/chat/messages", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                                Authorization: "Bearer " + authToken
+                            },
+                            body: JSON.stringify({ conversationId: activeConversationId, content: messageText })
+                        });
+                        const payload = await response.json();
+                        if (!response.ok) throw new Error(payload.message || "Message could not be sent.");
+
+                        const displayMessage = toDisplayMessage(payload.data);
+                        displayMessage.senderRegNo = myRegNo;
+                        chatMessages.push(displayMessage);
+                        appendMessageToDom(displayMessage);
+                        input['value'] = "";
+                    } catch (error) {
+                        console.error("Chat message could not be sent:", error);
+                        alert(String(error) || "Message could not be sent. Please try again.");
+                    }
+                });
+            }
+
+            loadChatHistory();
+            loadStudents();
+        })();
+    </script>
+</body>
+</html>

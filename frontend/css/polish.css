@@ -1,0 +1,169 @@
+/* Shared visual refinement for student and admin pages. */
+:root {
+    --cb-surface-radius: 16px;
+    --cb-control-radius: 10px;
+    --cb-surface-shadow: 0 8px 26px rgba(23, 54, 83, 0.07);
+    --cb-focus-ring: 0 0 0 3px rgba(255, 212, 71, 0.34);
+}
+
+html {
+    scroll-behavior: smooth;
+    text-size-adjust: 100%;
+}
+
+body {
+    font-family: "DM Sans", "Segoe UI", Arial, sans-serif;
+    line-height: 1.6;
+    color: #273747;
+    background-color: #f3f6fa !important;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4 {
+    font-family: Manrope, "Segoe UI", Arial, sans-serif;
+    line-height: 1.25;
+    text-wrap: pretty;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+    transition-timing-function: ease;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+    outline: 2px solid var(--blue, #173653);
+    outline-offset: 3px;
+    box-shadow: var(--cb-focus-ring);
+}
+
+input,
+select,
+textarea {
+    border-radius: var(--cb-control-radius);
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--blue, #173653);
+    box-shadow: var(--cb-focus-ring);
+}
+
+.card,
+.section-card,
+.kpi-card,
+.module-card,
+.login-card,
+.register-card,
+.chat-card,
+.ai-card,
+.upload-card,
+.mentor-card,
+.resource-card,
+.profile-card,
+.action-card,
+.welcome-banner,
+.welcome {
+    border-radius: var(--cb-surface-radius);
+    background-color: #fff;
+    box-shadow: var(--cb-surface-shadow);
+    transition: box-shadow 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.welcome {
+    background: var(--blue, #173653) !important;
+    color: #fff;
+}
+
+.card:hover,
+.section-card:hover,
+.kpi-card:hover,
+.module-card:hover,
+.chat-card:hover,
+.ai-card:hover,
+.upload-card:hover,
+.mentor-card:hover,
+.resource-card:hover,
+.profile-card:hover,
+.action-card:hover {
+    border-color: #cbd9e8;
+    box-shadow: 0 14px 32px rgba(23, 54, 83, 0.12);
+    transform: translateY(-2px);
+}
+
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 3px solid var(--yellow, #ffd447);
+    box-shadow: 0 5px 18px rgba(23, 54, 83, 0.09);
+    backdrop-filter: blur(12px);
+}
+
+.nav-links a {
+    transition: color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+
+.nav-links a:hover {
+    transform: translateY(-1px);
+}
+
+button,
+.button,
+.btn,
+.primary-button,
+.primary-btn {
+    transition: box-shadow 160ms ease, transform 160ms ease, background-color 160ms ease;
+}
+
+button:hover,
+.button:hover,
+.btn:hover,
+.primary-button:hover,
+.primary-btn:hover {
+    box-shadow: 0 7px 16px rgba(23, 54, 83, 0.15);
+}
+
+button:active,
+.button:active,
+.btn:active,
+.primary-button:active,
+.primary-btn:active {
+    transform: translateY(1px);
+}
+
+@media (max-width: 640px) {
+    :root {
+        --cb-surface-radius: 13px;
+    }
+}
+
+img,
+svg,
+video {
+    max-width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

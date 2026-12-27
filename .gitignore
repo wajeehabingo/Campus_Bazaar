@@ -1,11 +1,81 @@
-# Visual Studio
+﻿bin/
+obj/
+.vs/
+.env
+venv/
+__pycache__/
+*.pyc
+
+session-state/
+
+# Local deployment data and secrets
+runtime/
+.env.*
+!.env.example
+ml-service/.cache/
+
+
+# .NET build output
+**/bin/
+**/obj/
 .vs/
 *.user
 *.suo
 
-# .NET build output
-bin/
-obj/
+# Python generated files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
 
-# User-specific configuration
-appsettings.Development.json
+# Local environment variables and secrets
+.env
+.env.*
+!.env.example
+**/secrets.json
+**/*.pfx
+**/*.key
+
+# Local development configuration
+**/appsettings.Development.json
+**/appsettings.Production.json
+
+# Frontend dependencies and build output
+node_modules/
+dist/
+build/
+
+# Test and temporary output
+TestResults/
+*.log
+*.tmp
+
+# Local database files and backups
+*.mdf
+*.ldf
+*.bak
+*.sqlite
+*.db
+
+# IDE and OS files
+.idea/
+.DS_Store
+Thumbs.db
+
+# Keep local application configuration out of GitHub
+**/appsettings.json
+
+# Files excluded from the public source-code branch
+/Database.zip
+/Database/Scripts.zip
+/backend-deploy.zip
+/backend-fix.zip
+/frontend-deploy.zip
+/publish/
+ml-service/data/uploads/
+ml-service/data/faiss_index_backup_*/
+ml-service/legacy_index_backup/
+
+# User-uploaded resource documents
+Campus_Bazaar v1/Storage/Resources/uploads/
